@@ -35,5 +35,6 @@
 
 | 功能 | 負責 | 狀態 | 位置 |
 |---|---|---|---|
-| #9 手動打卡、#8 GPS 打卡 | 本人 | console 練習版完成，**還缺畫面版 Demo** | `simple/Main.java` |
+| #9 手動打卡、#8 GPS 打卡 | 本人 | **畫面版 Demo 完成**（開會用這個） | `simple/CheckInApp.java` |
+| #9、#8 文字練習版 | 本人 | console 版（學習用） | `simple/Main.java` |
 | #9、#8 後端 API | 本人 | Spring Boot 版完成（之後用） | `backend/` |
