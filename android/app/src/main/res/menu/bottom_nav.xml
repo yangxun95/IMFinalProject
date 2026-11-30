@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 【共用】下方五個分頁 / [SHARED] The five bottom tabs -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_map" android:icon="@drawable/ic_tab_map" android:title="@string/tab_map" />
+    <item android:id="@+id/nav_checkin" android:icon="@drawable/ic_tab_checkin" android:title="@string/tab_checkin" />
+    <item android:id="@+id/nav_achievement" android:icon="@drawable/ic_tab_achievement" android:title="@string/tab_achievement" />
+    <item android:id="@+id/nav_social" android:icon="@drawable/ic_tab_social" android:title="@string/tab_social" />
+    <item android:id="@+id/nav_profile" android:icon="@drawable/ic_tab_profile" android:title="@string/tab_profile" />
+</menu>

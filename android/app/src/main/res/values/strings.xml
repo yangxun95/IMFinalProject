@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  【共用】App 名稱與分頁名稱。各功能的文字請放在自己的 strings_<功能>.xml，避免大家改同一個檔案衝突。
+  [SHARED] App and tab names. Put feature text in your own strings_<feature>.xml to avoid merge conflicts.
+-->
+<resources>
+    <string name="app_name">戶外成就地圖</string>
+    <string name="tab_map">地圖</string>
+    <string name="tab_checkin">打卡</string>
+    <string name="tab_achievement">成就</string>
+    <string name="tab_social">社群</string>
+    <string name="tab_profile">我的</string>
+</resources>

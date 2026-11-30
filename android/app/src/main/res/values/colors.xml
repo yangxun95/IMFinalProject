@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  【共用】全 App 顏色。程式和畫面都只能用這裡的名稱，不要自己寫色碼。新增顏色請先在群組討論。
+  [SHARED] App-wide colors. Use these names only; never hard-code colors. Discuss before adding.
+-->
+<resources>
+    <!-- 品牌色 / Brand -->
+    <color name="brand_primary">#2E7D32</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_background">#FAFAF5</color>
+
+    <!-- 四大類別（地圖 pin、徽章都用這組） / Categories (pins, badges) -->
+    <color name="category_hiking">#2EA043</color>
+    <color name="category_running">#F08C00</color>
+    <color name="category_water">#1E78DC</color>
+    <color name="category_cycling">#9646C8</color>
+    <color name="unvisited">#AAAAAA</color>
+
+    <!-- 訊息 / Messages -->
+    <color name="success">#148232</color>
+    <color name="error">#C81E1E</color>
+    <color name="text_secondary">#666666</color>
+</resources>

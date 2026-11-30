@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 打卡分頁的文字 / Text for the check-in tab -->
+<resources>
+    <string name="checkin_select_place">1. 選擇地點</string>
+    <string name="checkin_manual_title">2. #9 手動打卡（補登以前去過的地方）</string>
+    <string name="checkin_manual_button">手動打卡</string>
+    <string name="checkin_gps_title">3. #8 GPS 打卡（要在現場）</string>
+    <string name="checkin_real_gps">取得我的真實位置</string>
+    <string name="checkin_sim_hint">Demo 模擬：</string>
+    <string name="checkin_sim_onsite">在現場</string>
+    <string name="checkin_sim_taipei">在台北車站</string>
+    <string name="checkin_sim_weak">訊號很差</string>
+    <string name="checkin_gps_button">GPS 打卡</string>
+    <string name="checkin_no_location">我的位置：尚未定位</string>
+    <string name="checkin_result_title">4. 結果</string>
+    <string name="checkin_result_hint">選好地點後按打卡</string>
+    <string name="checkin_records_title">我的打卡紀錄</string>
+</resources>

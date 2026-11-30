@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 地圖分頁的文字 / Text for the map tab -->
+<resources>
+    <string name="map_temp_note">（暫時版）地圖負責人會換成真正的地圖。灰色 = 還沒去過，彩色 = 已點亮。到「打卡」分頁打卡後回來看看！</string>
+</resources>

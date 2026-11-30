@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 【共用】App 主題 / [SHARED] App theme -->
+<resources>
+    <style name="Theme.OutdoorMap" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
+        <item name="android:windowBackground">@color/brand_background</item>
+    </style>
+
+    <!-- 區塊標題樣式，各分頁共用 / Section title style shared by all tabs -->
+    <style name="SectionTitle">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/brand_primary</item>
+        <item name="android:layout_marginTop">@dimen/section_gap</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+</resources>
