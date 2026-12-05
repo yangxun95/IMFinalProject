@@ -1,0 +1,53 @@
+// App 模組建置檔：所有套件版本統一在這裡，不要各自加不同版本。
+// App module build file: every library version is pinned here; do not add other versions elsewhere.
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace = "com.sportmap.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.sportmap.app"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // 介面元件 / UI components
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.0")
+    implementation("androidx.fragment:fragment:1.8.5")
+
+    // 呼叫後端 API / Calling the backend API
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    // 地圖（OpenStreetMap，免金鑰）/ Map (OpenStreetMap, no API key)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
+    // 定位（GPS 打卡）/ Location (GPS check-in)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+
+    // 讀照片 EXIF（照片補登）/ Read photo EXIF (photo check-in)
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    // 載入圖片（日誌相簿）/ Image loading (journal photos)
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+}

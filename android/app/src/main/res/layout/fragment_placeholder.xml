@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 尚未開發的分頁先顯示這個畫面，負責人之後換成自己的版面。
+     Placeholder for tabs not built yet; each owner replaces it with their own layout. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/page_padding">
+
+    <TextView
+        android:id="@+id/placeholder_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_page_title"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/placeholder_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <TextView
+        android:id="@+id/placeholder_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_gap"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_body" />
+</LinearLayout>

@@ -1,6 +1,6 @@
 # 運動地圖 UI 風格規範 / UI Style Guide
 
-所有畫面都照這份規範做，**不要自己挑顏色或字級**。Android 專案請直接引用 `docs/ui/android/` 裡的 `colors.xml`、`dimens.xml`、`themes.xml`，不要在版面裡手寫色碼。
+所有畫面都照這份規範做，**不要自己挑顏色或字級**。Android 專案已經內建這些設定（`android/app/src/main/res/values/` 的 `colors.xml`、`dimens.xml`、`themes.xml`），版面裡直接引用名稱，不要手寫色碼。這三個檔案只有組長能改。
 
 互動原型（定稿版）：https://claude.ai/artifact/8UubJRkMxCZjnqx566JhLs
 畫面清單與對應功能：見 [SCREENS.md](SCREENS.md)

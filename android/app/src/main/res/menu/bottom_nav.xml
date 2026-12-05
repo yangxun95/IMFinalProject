@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部選單 5 個分頁，順序與 UI 原型相同 / Five tabs in the same order as the UI prototype -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_map" android:icon="@drawable/ic_nav_map" android:title="@string/nav_map" />
+    <item android:id="@+id/nav_footprints" android:icon="@drawable/ic_nav_footprints" android:title="@string/nav_footprints" />
+    <item android:id="@+id/nav_achievements" android:icon="@drawable/ic_nav_achievements" android:title="@string/nav_achievements" />
+    <item android:id="@+id/nav_social" android:icon="@drawable/ic_nav_social" android:title="@string/nav_social" />
+    <item android:id="@+id/nav_profile" android:icon="@drawable/ic_nav_profile" android:title="@string/nav_profile" />
+</menu>
