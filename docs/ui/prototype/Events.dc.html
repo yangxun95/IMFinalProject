@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>賽事日曆</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Main.dc.html" aria-label="返回地圖" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">行程與賽事</p></header><nav role="tablist" aria-label="行程分類" style="display: flex; margin: 0 20px; border-bottom: 1px solid #E2DAC6"><a href="Trips.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">我的行程</a><span role="tab" aria-selected="true" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-bottom: 3px solid #2F5D3A">賽事日曆</span></nav>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 108px; bottom: 0; padding: 14px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div role="group" style="display: flex; gap: 8px; overflow-x: auto">
+<sc-for list="{{months}}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex: none; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; gap: 6px"><sc-if value="{{c.hasDot}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{c.dot}}"></span></sc-if>{{c.label}}</button>
+</sc-for></div><div role="group" style="display: flex; gap: 8px; overflow-x: auto">
+<sc-for list="{{sports}}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex: none; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; gap: 6px"><sc-if value="{{c.hasDot}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{c.dot}}"></span></sc-if>{{c.label}}</button>
+</sc-for></div>
+<p style="margin: 0; font-size: 12px; color: #5E6658">{{countLabel}} · 示範資料，報名請以官方網站為準</p>
+<sc-for list="{{events}}" as="e" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 12px">
+<a href="EventDetail.dc.html" style="flex: 1; display: flex; gap: 12px; color: #1E2A20; min-width: 0">
+<div style="width: 52px; flex: none; border-radius: 12px; background: #F4F0E6; text-align: center; padding: 6px 0"><p style="margin: 0; font-size: 11px; color: #5E6658">{{e.mon}}</p><p style="margin: 0; font-size: 22px; font-weight: 700">{{e.day}}</p><p style="margin: 0; font-size: 11px; color: #5E6658">{{e.wd}}</p></div>
+<div style="min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5E6658"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{e.color}}"></span>{{e.sport}} · {{e.county}}</div>
+<p style="margin: 3px 0 0; font-size: 16px; font-weight: 700">{{e.name}}</p>
+<p style="margin: 3px 0 0; font-size: 12px; color: {{e.regFg}}">{{e.reg}}</p>
+</div>
+</a>
+<button type="button" onClick="{{e.toggle}}" aria-pressed="{{e.savedStr}}" aria-label="{{e.saveAria}}" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: {{e.saveBg}}; color: {{e.saveFg}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="{{e.fill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+</div>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 20px 0; text-align: center; font-size: 14px; color: #5E6658">這個月份沒有這類賽事</p></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { month: 1, sport: 'all', saved: { 2: true } }; }
+  renderVals() {
+    const s = this.state;
+    const SP = { hike: ['登山', '#2E8540'], water: ['水上', '#2F6DA8'], run: ['路跑', '#D07A34'], bike: ['自行車', '#8E5BB5'] };
+    const E = [['2026-12-20', 'bike', '日月潭環湖自行車節', '南投縣', '報名已截止'], ['2026-12-27', 'water', '北海岸冬泳挑戰', '新北市', '報名至 12/15'],
+      ['2027-01-10', 'run', '淡水河岸半程馬拉松', '新北市', '報名至 12/20 · 剩 15 天'], ['2027-01-24', 'hike', '合歡山雪地健行日', '南投縣', '報名至 1/10'],
+      ['2027-02-14', 'run', '雙人情人節路跑', '台中市', '1/5 開放報名'], ['2027-02-28', 'bike', '花東縱谷單車挑戰', '台東縣', '1/15 開放報名'],
+      ['2027-03-08', 'water', '墾丁海泳 1500 m', '屏東縣', '2/1 開放報名'], ['2027-03-21', 'hike', '玉山步道淨山健行', '南投縣', '2/10 開放報名']];
+    const MONTHS = [[12, '12 月'], [1, '1 月'], [2, '2 月'], [3, '3 月']];
+    const WD = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    const chip = (label, on, pick, dot) => ({ label, on: String(on), pick, hasDot: !!dot, dot: dot || '', bg: on ? '#1F3B26' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#1F3B26' : '#E2DAC6' });
+    const events = E.map((e, i) => ({ e, i })).filter(({ e }) => +e[0].split('-')[1] === s.month && (s.sport === 'all' || e[1] === s.sport)).map(({ e: [date, sp, name, county, reg], i }) => {
+      const [y, m, d] = date.split('-').map(Number); const saved = !!s.saved[i];
+      return { mon: m + ' 月', day: d, wd: WD[new Date(y, m - 1, d).getDay()], sport: SP[sp][0], color: SP[sp][1], name, county, reg,
+        regFg: reg.includes('截止') ? '#5E6658' : '#1F3B26', savedStr: String(saved), saveAria: saved ? '取消收藏 ' + name : '收藏 ' + name,
+        saveBg: saved ? '#F3E6C8' : '#F4F0E6', saveFg: saved ? '#8A5A0E' : '#5E6658', fill: saved ? 'currentColor' : 'none',
+        toggle: () => this.setState({ saved: { ...s.saved, [i]: !saved } }) }; });
+    return {
+      months: MONTHS.map(([m, label]) => chip(label, s.month === m, () => this.setState({ month: m }))),
+      sports: [['all', '全部', null], ...Object.entries(SP).map(([k, v]) => [k, v[0], v[1]])].map(([id, label, dot]) => chip(label, s.sport === id, () => this.setState({ sport: id }), dot)),
+      events, empty: events.length === 0, countLabel: '共 ' + events.length + ' 場',
+    };
+  }
+}
+</script>
+</body>
+</html>

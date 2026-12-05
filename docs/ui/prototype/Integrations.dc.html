@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Strava／Garmin 串接</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Profile.dc.html" aria-label="返回我的" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">Strava／Garmin 串接</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 6px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13px; color: #5E6658; line-height: 1.6">連結運動手錶或 App 後，新的運動紀錄會自動匯入，軌跡經過的地點由你確認後點亮。匯入的軌跡有時間與 GPS，算已驗證打卡。</p>
+<sc-for list="{{services}}" as="v" hint-placeholder-count="2">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: #E9E3D3; color: #1E2A20; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center">{{v.short}}</span>
+<span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">{{v.name}}</span><span style="display: block; margin-top: 2px; font-size: 12px; color: {{v.statusFg}}">{{v.status}}</span></span>
+<button type="button" onClick="{{v.toggle}}" style="height: 38px; padding: 0 16px; border-radius: 19px; font-size: 14px; border: 1px solid {{v.btnBorder}}; background: {{v.btnBg}}; color: {{v.btnFg}}">{{v.btn}}</button>
+</div>
+<sc-if value="{{v.on}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #EEE8DA">
+<span style="flex: 1; font-size: 14px">自動同步新活動</span><button type="button" role="switch" aria-checked="{{v.sw.onStr}}" aria-label="{{v.sw.label}}" onClick="{{v.sw.toggle}}" style="flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; background: {{v.sw.track}}; display: flex; justify-content: {{v.sw.knob}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8"></span></button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">待確認的地點</h2>
+<sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; overflow: hidden">
+<div style="padding: 12px 14px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #EEE8DA">
+<svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect width="56" height="40" rx="8" fill="#EAF0E2"></rect><path d="M6 32c8-4 10-14 18-14s10 8 18 4 6-14 8-16" fill="none" stroke="#8E5BB5" stroke-width="2.5" stroke-linecap="round"></path></svg>
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 700">週六晨騎</span><span style="display: block; font-size: 12px; color: #5E6658">Strava · 11/30 06:12 · 自行車 42.3 km · 2 時 05 分</span></span>
+</div>
+<sc-for list="{{places}}" as="p" hint-placeholder-count="3">
+<button type="button" role="checkbox" aria-checked="{{p.onStr}}" onClick="{{p.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-bottom: {{p.line}}; background: none; text-align: left; color: #1E2A20">
+<span style="width: 24px; height: 24px; border-radius: 6px; flex: none; border: 2px solid {{p.box}}; background: {{p.fill}}; color: #FFFDF8; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+<span style="flex: 1"><span style="display: block; font-size: 15px">{{p.name}}</span><span style="display: block; font-size: 12px; color: #5E6658">{{p.detail}}</span></span>
+</button>
+</sc-for>
+<p style="margin: 0; padding: 10px 14px; font-size: 12px; color: #5E6658; background: #F8F5EE">停留超過 5 分鐘的地點會先幫你勾選；只是路過的地點預設不勾。</p>
+<div style="padding: 12px 14px"><button type="button" onClick="{{confirm}}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 15px; font-weight: 700">點亮 {{count}} 個地點</button></div>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="background: #DDE7D2; border-radius: 16px; padding: 16px; display: flex; gap: 12px; align-items: center; color: #1F3B26">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 700">已點亮 {{count}} 個地點</span><span style="display: block; font-size: 12px">已加入足跡與日誌</span></span>
+<button type="button" onClick="{{undo}}" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #1F3B26; background: none; color: #1F3B26; font-size: 13px">重新示範</button>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { strava: true, garmin: false, autoStrava: true, autoGarmin: true, done: false, pick: { 0: false, 1: true, 2: true } }; }
+  renderVals() {
+    const s = this.state;
+    const sw = (key, label, extra) => { const on = !!this.state[key];
+      return { label, onStr: String(on), track: on ? '#2F5D3A' : '#C8BFA9', knob: on ? 'flex-end' : 'flex-start', toggle: () => this.setState({ [key]: !on }), ...(extra || {}) }; };
+    const svc = (key, name, short, autoKey) => { const on = s[key];
+      return { name, short, on, status: on ? '已連結 · 上次同步 10 分鐘前' : '尚未連結', statusFg: on ? '#1F3B26' : '#5E6658',
+        btn: on ? '解除連結' : '連結帳號', btnBg: on ? 'transparent' : '#1F3B26', btnFg: on ? '#7A4020' : '#FFFDF8', btnBorder: on ? '#E2DAC6' : '#1F3B26',
+        toggle: () => this.setState({ [key]: !on }), sw: sw(autoKey, name + ' 自動同步') }; };
+    const P = [['大稻埕碼頭', '路過 · 停留 0 分鐘'], ['關渡自然公園', '停留 25 分鐘'], ['淡水漁人碼頭', '終點 · 停留 40 分鐘']];
+    const places = P.map(([name, detail], i) => { const on = !!s.pick[i];
+      return { name, detail, onStr: String(on), box: on ? '#2F5D3A' : '#C8BFA9', fill: on ? '#2F5D3A' : 'transparent', line: '1px solid #EEE8DA',
+        toggle: () => this.setState({ pick: { ...s.pick, [i]: !on } }) }; });
+    return { services: [svc('strava', 'Strava', 'S', 'autoStrava'), svc('garmin', 'Garmin Connect', 'G', 'autoGarmin')],
+      places, count: places.filter(p => p.onStr === 'true').length, pending: !s.done, done: s.done,
+      confirm: () => this.setState({ done: true }), undo: () => this.setState({ done: false }) };
+  }
+}
+</script>
+</body>
+</html>

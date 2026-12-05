@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>登入</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Welcome.dc.html" aria-label="返回" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">{{headTitle}}</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 6px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 4px 0 0; font-size: 24px; font-weight: 700">歡迎回來</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6658">登入後繼續點亮你的地圖。</p>
+<label style="display: block; font-size: 14px; font-weight: 700">Email<input type="email" autocomplete="email" value="{{email}}" onChange="{{onEmail}}" placeholder="you@example.com" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid {{errBorder}}"/></label>
+<label style="display: block; font-size: 14px; font-weight: 700">密碼<input type="{{pwType}}" autocomplete="current-password" value="{{pw}}" onChange="{{onPw}}" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid {{errBorder}}"/></label>
+<div style="display: flex; justify-content: space-between; margin-top: -6px">
+<button type="button" onClick="{{togglePw}}" style="height: 36px; padding: 0; border: 0; background: none; color: #2F5D3A; font-size: 13px">{{pwToggleLabel}}</button>
+<button type="button" onClick="{{toForgot}}" style="height: 36px; padding: 0; border: 0; background: none; color: #2F5D3A; font-size: 13px; font-weight: 700">忘記密碼？</button>
+</div>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F2E1D3; color: #7A4020; font-size: 13px; line-height: 1.5">{{errText}}</p>
+</sc-if>
+<button type="button" onClick="{{submit}}" style="height: 52px; border-radius: 26px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">登入</button>
+<p style="margin: 0; text-align: center; font-size: 14px; color: #5E6658">還沒有帳號？<a href="Register.dc.html" style="color: #2F5D3A; font-weight: 700">建立帳號</a></p>
+<div style="margin-top: 8px; padding: 12px; border-radius: 12px; border: 1px dashed #8FA88A; font-size: 12px; color: #5E6658; line-height: 1.6">示範帳號：trail@example.com／hiking2026<br/>輸入錯的密碼可以看到錯誤提示。
+<button type="button" onClick="{{fillDemo}}" style="display: block; margin-top: 6px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid #8FA88A; background: none; color: #2F5D3A; font-size: 13px">填入示範帳號</button></div>
+</sc-if>
+<sc-if value="{{isOk}}" hint-placeholder-val="{{ false }}">
+<div style="padding-top: 60px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span style="width: 84px; height: 84px; border-radius: 42px; background: #2F5D3A; color: #FFFDF8; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center">山</span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">嗨，山林小徑</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6658">你離開的這段時間，好友點亮了 4 個新地點。</p>
+<a href="Main.dc.html" style="height: 52px; border-radius: 26px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 16px">進入地圖</a>
+<button type="button" onClick="{{reset}}" style="height: 40px; border: 0; background: none; color: #2F5D3A; font-size: 14px">重新示範</button>
+</div>
+</sc-if>
+<sc-if value="{{isForgot}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 4px 0 0; font-size: 24px; font-weight: 700">重設密碼</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5E6658">輸入註冊時的 Email，我們會寄一封重設密碼的連結給你，連結 30 分鐘內有效。</p>
+<label style="display: block; font-size: 14px; font-weight: 700">Email<input type="email" autocomplete="email" value="{{email}}" onChange="{{onEmail}}" placeholder="you@example.com" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid #E2DAC6"/></label>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; padding: 12px; border-radius: 10px; background: #DDE7D2; color: #1F3B26; font-size: 13px; line-height: 1.5">已寄出！如果這個 Email 有註冊過，幾分鐘內會收到信。</p>
+</sc-if>
+<button type="button" onClick="{{send}}" style="height: 52px; border-radius: 26px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{sendLabel}}</button>
+<button type="button" onClick="{{toLogin}}" style="height: 44px; border: 0; background: none; color: #2F5D3A; font-size: 14px">回到登入</button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'login', email: '', pw: '', showPw: false, err: '', fails: 0, sent: false }; }
+  renderVals() {
+    const s = this.state;
+    const submit = () => {
+      if (!s.email || !s.pw) return this.setState({ err: '請輸入 Email 和密碼。' });
+      if (s.email === 'trail@example.com' && s.pw === 'hiking2026') return this.setState({ view: 'ok', err: '', fails: 0 });
+      const fails = s.fails + 1;
+      this.setState({ fails, err: fails >= 5 ? '密碼錯誤 5 次，帳號已暫時鎖定 15 分鐘，以保護你的帳號安全。'
+        : 'Email 或密碼不正確（還可以再試 ' + (5 - fails) + ' 次）。' });
+    };
+    return {
+      headTitle: { login: '登入', ok: '登入', forgot: '忘記密碼' }[s.view],
+      isLogin: s.view === 'login', isOk: s.view === 'ok', isForgot: s.view === 'forgot',
+      email: s.email, pw: s.pw, onEmail: e => this.setState({ email: e.target.value, err: '' }), onPw: e => this.setState({ pw: e.target.value, err: '' }),
+      pwType: s.showPw ? 'text' : 'password', pwToggleLabel: s.showPw ? '隱藏密碼' : '顯示密碼', togglePw: () => this.setState({ showPw: !s.showPw }),
+      hasErr: !!s.err, errText: s.err, errBorder: s.err ? '#A85F32' : '#E2DAC6', submit,
+      fillDemo: () => this.setState({ email: 'trail@example.com', pw: 'hiking2026', err: '' }),
+      reset: () => this.setState({ view: 'login', pw: '', fails: 0 }),
+      toForgot: () => this.setState({ view: 'forgot', sent: false, err: '' }), toLogin: () => this.setState({ view: 'login' }),
+      sent: s.sent, sendLabel: s.sent ? '重新寄送' : '寄送重設連結', send: () => this.setState({ sent: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>

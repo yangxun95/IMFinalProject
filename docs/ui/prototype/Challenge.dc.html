@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>團體挑戰</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="padding: 18px 20px 0">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">社群</h1>
+<button type="button" aria-label="新增好友" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E2DAC6; background: #FFFDF8; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"></path></svg></button>
+</div>
+<nav role="tablist" aria-label="社群分類" style="display: flex; margin-top: 8px; border-bottom: 1px solid #E2DAC6">
+<a href="Social.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">動態</a>
+<a href="Leaderboard.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">排行榜</a>
+<a href="Groups.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">揪團</a>
+<span role="tab" aria-selected="true" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-bottom: 3px solid #2F5D3A">挑戰</span>
+</nav>
+</header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 122px; bottom: 72px; padding: 14px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<section style="background: #1F3B26; color: #FFFDF8; border-radius: 18px; padding: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9"><span>合力達標 · 週末登山社 · 12 人</span><span>剩 26 天</span></div>
+<h1 style="margin: 6px 0 12px; font-size: 20px; font-weight: 700">12 月合力點亮 30 個地點</h1>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; height: 10px; border-radius: 5px; background: rgba(255,253,248,0.25)"><div style="width: 60%; height: 10px; border-radius: 5px; background: #FFFDF8"></div></div><b style="font-size: 16px">18 / 30</b></div>
+<p style="margin: 10px 0 0; font-size: 13px; opacity: 0.9; line-height: 1.5">照目前速度（每天 3.6 個），預計 12/9 就能達標。</p>
+<div style="display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,253,248,0.12)">
+<span style="width: 40px; height: 40px; border-radius: 20px; background: #DCE6F2; color: #2F6DA8; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><circle cx="16" cy="8" r="3"></circle><path d="M2 20c0-3 3-5 6-5s6 2 6 5M10 20c0-3 3-5 6-5s6 2 6 5"></path></svg></span>
+<div><p style="margin: 0; font-size: 12px; opacity: 0.9">達標後全員獲得</p><p style="margin: 1px 0 0; font-size: 15px; font-weight: 700">同心協力徽章 · 稀有</p></div>
+</div>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 700">成員貢獻</h2>
+<p style="margin: 0 0 10px; font-size: 12px; color: #5E6658">只計算已驗證的打卡；同一地點只算第一次</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{members}}" as="m" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 6px; margin: 0 -6px; border-radius: 8px; background: {{m.bg}}">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: {{m.color}}; color: #FFFDF8; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{m.initial}}</span>
+<span style="width: 40px; flex: none; font-weight: {{m.weight}}">{{m.name}}</span>
+<span style="flex: 1; height: 12px"><span style="display: block; height: 12px; width: {{m.pct}}; background: #2F5D3A; border-radius: 0 4px 4px 0"></span></span>
+<span style="width: 20px; text-align: right; font-weight: 700">{{m.n}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">其他挑戰</h2>
+<sc-for list="{{others}}" as="c" hint-placeholder-count="2">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #5E6658"><span>{{c.group}}</span><span>{{c.left}}</span></div>
+<p style="margin: 4px 0 8px; font-size: 16px; font-weight: 700">{{c.title}}</p>
+<sc-if value="{{c.joined}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; height: 8px; border-radius: 4px; background: #E2DAC6"><div style="height: 8px; border-radius: 4px; width: {{c.pct}}; background: #2F5D3A"></div></div><b style="font-size: 14px">{{c.progress}}</b></div>
+</sc-if>
+<sc-if value="{{c.notJoined}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; font-size: 13px; color: #5E6658">{{c.desc}}</span>
+<button type="button" onClick="{{c.join}}" style="height: 40px; padding: 0 18px; border-radius: 20px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 14px; font-weight: 700">加入</button></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="Nav" active="social" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { joinedNY: false }; }
+  renderVals() {
+    const M = [['阿哲', '#8E5BB5', 5], ['小美', '#2F6DA8', 4], ['我', '#2F5D3A', 3], ['大熊', '#A85F32', 3], ['小安', '#5E6658', 2], ['阿凱', '#D07A34', 1]];
+    const members = M.map(([name, color, n]) => ({ name, color, n, initial: name.slice(0, 1), pct: Math.round(n / 5 * 100) + '%',
+      bg: name === '我' ? '#DDE7D2' : 'transparent', weight: name === '我' ? 700 : 400 }));
+    const j = this.state.joinedNY;
+    const others = [
+      { group: '好友圈 · 8 人', left: '剩 26 天', title: '12 月合計移動 500 km', joined: true, notJoined: false, progress: '312 / 500', pct: '62%' },
+      { group: '全站活動', left: '12/20 開始', title: '跨年衝刺：合力點亮 22 縣市', joined: j, notJoined: !j, progress: '0 / 22', pct: '0%',
+        desc: '和隊友一起在跨年前蓋滿集章冊', join: () => this.setState({ joinedNY: true }) },
+    ];
+    return { members, others };
+  }
+}
+</script>
+</body>
+</html>

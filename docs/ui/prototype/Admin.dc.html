@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>管理後台</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 100%; min-height: 1000px">
+<div style="display: flex; flex-wrap: wrap; min-height: 1000px; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<aside style="flex: 1 1 220px; max-width: 100%; background: #1F3B26; color: #FFFDF8; padding: 24px 16px; box-sizing: border-box">
+<p style="margin: 0 8px; font-size: 18px; font-weight: 700">運動地圖</p>
+<p style="margin: 2px 8px 20px; font-size: 12px; opacity: 0.85">管理後台</p>
+<nav aria-label="後台選單" style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{menu}}" as="m" hint-placeholder-count="4">
+<button type="button" onClick="{{m.pick}}" aria-current="{{m.current}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 0; background: {{m.bg}}; color: #FFFDF8; font-size: 15px; font-weight: {{m.weight}}; display: flex; align-items: center; gap: 10px; text-align: left">
+<span style="flex: 1">{{m.label}}</span><sc-if value="{{m.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="min-width: 22px; height: 22px; border-radius: 11px; background: #F2E1D3; color: #7A4020; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{m.badge}}</span></sc-if></button>
+</sc-for>
+</nav>
+<p style="margin: 28px 8px 0; font-size: 12px; opacity: 0.85">登入身分：管理員 admin01</p>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box">
+<div style="max-width: 1120px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700">{{title}}</h1><span style="font-size: 13px; color: #5E6658">{{subtitle}} · 示範資料</span></div>
+<sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px"><p style="margin: 0; font-size: 13px; color: #5E6658">{{k.label}}</p><p style="margin: 4px 0 0; font-size: 30px; font-weight: 700">{{k.value}}</p><p style="margin: 2px 0 0; font-size: 13px; color: {{k.fg}}">{{k.delta}}</p></div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px; flex: 2 1 480px; min-width: 0">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">每日打卡數 · 近 14 天</h2><span style="font-size: 13px; color: #5E6658"><b style="color: #1E2A20">{{day.label}}</b> {{day.value}} 次</span></div>
+<div style="position: relative; height: 200px; margin-top: 24px; border-bottom: 1px solid #C8BFA9">
+<div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed #E2DAC6"></div><span style="position: absolute; right: 0; top: -18px; font-size: 11px; color: #5E6658">1,500</span>
+<div style="position: absolute; left: 0; right: 0; top: 100px; border-top: 1px dashed #E2DAC6"></div><span style="position: absolute; right: 0; top: 82px; font-size: 11px; color: #5E6658">750</span>
+<div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="14">
+<button type="button" onClick="{{d.pick}}" onMouseEnter="{{d.pick}}" aria-label="{{d.aria}}" style="flex: 1; height: 100%; padding: 0; border: 0; background: {{d.hover}}; border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center"><span style="width: 70%; height: {{d.h}}; background: #2F5D3A; border-radius: 4px 4px 0 0"></span></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 6px"><sc-for list="{{days}}" as="d" hint-placeholder-count="14"><span style="flex: 1; text-align: center; font-size: 11px; color: #5E6658">{{d.short}}</span></sc-for></div>
+<p style="margin: 10px 0 0; font-size: 13px; color: #5E6658">週末打卡量約為平日的 2.3 倍。</p>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px; flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">運動類型比例 · 本月</h2>
+<div role="img" aria-label="{{shareAria}}" style="display: flex; gap: 2px; height: 18px"><sc-for list="{{share}}" as="s" hint-placeholder-count="4"><span style="width: {{s.pct}}; background: {{s.color}}; border-radius: 4px"></span></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px">
+<sc-for list="{{share}}" as="s" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{s.color}}"></span><span style="flex: 1">{{s.label}}</span><b>{{s.pct}}</b></div></sc-for>
+</div>
+<h2 style="margin: 20px 0 8px; font-size: 16px; font-weight: 700">熱門地點 Top 5</h2>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 2">
+<li>大佳河濱公園 · 2,140 次</li><li>七星山 · 1,382 次</li><li>日月潭環湖 · 1,105 次</li><li>合歡山主峰 · 968 次</li><li>墾丁南灣 · 744 次</li>
+</ol>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{isPlaces}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<label style="flex: 1 1 260px; font-size: 13px; color: #5E6658">搜尋地點<input type="search" placeholder="輸入地點或縣市" value="{{query}}" onChange="{{onQuery}}" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; color: #1E2A20"></label>
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 14px; font-weight: 700; align-self: flex-end">新增地點</button>
+</div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px; padding: 4px 0; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse"><thead><tr><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">地點</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">縣市</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">類型</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">累積打卡</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">來源</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">狀態</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">操作</th></tr></thead>
+<tbody><sc-for list="{{places}}" as="p" hint-placeholder-count="6"><tr>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap; font-weight: 700">{{p.name}}</td><td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap">{{p.county}}</td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{p.color}}"></span>{{p.sport}}</span></td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap">{{p.count}}</td><td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap; color: #5E6658">{{p.source}}</td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; color: {{p.tagFg}}; background: {{p.tagBg}}">{{p.status}}</span></td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap"><button type="button" onClick="{{p.toggle}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 13px">{{p.action}}</button></td>
+</tr></sc-for></tbody></table>
+</div>
+</sc-if>
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #5E6658">系統自動標記的可疑打卡。通過後才會列入排行榜；駁回會改為「補登」，地點仍保留在使用者的地圖上。</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px">
+<sc-for list="{{reviews}}" as="r" hint-placeholder-count="4">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; background: #F2E1D3; color: #7A4020; display: inline-flex; align-items: center; gap: 4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8M12 18h.01"></path></svg>{{r.rule}}</span><span style="margin-left: auto; font-size: 12px; color: #5E6658">{{r.when}}</span></div>
+<p style="margin: 10px 0 0; font-size: 16px; font-weight: 700">{{r.user}} · {{r.place}}</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: #1E2A20">{{r.detail}}</p>
+<sc-if value="{{r.pending}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; margin-top: 12px"><button type="button" onClick="{{r.reject}}" style="flex: 1; height: 40px; border-radius: 20px; border: 1px solid #7A4020; background: none; color: #7A4020; font-size: 14px">駁回（改為補登）</button><button type="button" onClick="{{r.approve}}" style="flex: 1; height: 40px; border-radius: 20px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 14px; font-weight: 700">通過</button></div>
+</sc-if>
+<sc-if value="{{r.decided}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: {{r.resBg}}; color: {{r.resFg}}; font-size: 14px"><b style="flex: 1">{{r.result}}</b><button type="button" onClick="{{r.undo}}" style="height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid currentColor; background: none; color: inherit; font-size: 12px">復原</button></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isUsers}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px; padding: 4px 0; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse"><thead><tr><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">使用者</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">註冊日</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">點亮地點</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">可疑打卡</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">被檢舉</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">狀態</th><th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5E6658; font-weight: 500; border-bottom: 1px solid #E2DAC6; white-space: nowrap">操作</th></tr></thead>
+<tbody><sc-for list="{{users}}" as="u" hint-placeholder-count="6"><tr>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap; font-weight: 700">{{u.name}}</td><td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap">{{u.joined}}</td><td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap">{{u.lit}}</td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap; color: {{u.flagFg}}; font-weight: {{u.flagWeight}}">{{u.flags}}</td><td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap">{{u.reports}}</td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap"><span style="font-size: 12px; padding: 3px 10px; border-radius: 10px; color: {{u.tagFg}}; background: {{u.tagBg}}">{{u.status}}</span></td>
+<td style="padding: 12px; font-size: 14px; border-bottom: 1px solid #EEE8DA; white-space: nowrap"><button type="button" onClick="{{u.toggle}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid {{u.btnColor}}; background: none; color: {{u.btnColor}}; font-size: 13px">{{u.action}}</button></td>
+</tr></sc-for></tbody></table>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sec: 'overview', day: 13, query: '', live: { 3: false, 5: false }, decisions: {}, banned: { 4: true } }; }
+  renderVals() {
+    const s = this.state;
+    const SP = { hike: ['登山', '#2E8540'], water: ['水上', '#2F6DA8'], run: ['路跑', '#D07A34'], bike: ['自行車', '#8E5BB5'] };
+    // 可疑打卡佇列 / Flagged check-in queue
+    const R = [['阿凱', '合歡山主峰', '瞬移', '10 分鐘內從台北移動到合歡山（約 120 km），推算時速 720 km。', '今天 08:12'],
+      ['user_2231', '墾丁南灣', '照片位置不符', '照片 EXIF 位置距離墾丁南灣 8.4 km，拍攝時間比打卡早 3 天。', '今天 07:40'],
+      ['trail_kid', '玉山主峰', '同裝置多帳號', '同一支手機 24 小時內登入 3 個帳號，皆在玉山主峰打卡。', '昨天 21:05'],
+      ['Mia', '小琉球浮潛', '定位精準度低', 'GPS 精準度 ±650 m，超過 200 m 的打卡門檻。', '昨天 15:30']];
+    const pendingCount = R.filter((_, i) => !s.decisions[i]).length;
+    const SEC = { overview: ['數據總覽', '2026/12/05 更新'], places: ['地點管理', '共 1,286 個地點'], review: ['打卡審核', pendingCount + ' 筆待審核'], users: ['使用者管理', '共 12,480 位使用者'] };
+    const D = [512, 498, 620, 701, 688, 1240, 1385, 540, 525, 610, 598, 702, 1302, 1420];
+    const dayLabel = i => { const d = new Date(2026, 10, 22 + i); return (d.getMonth() + 1) + '/' + d.getDate(); };
+    const P = [['大佳河濱公園', '台北市', 'run', '2,140', '官方資料', true], ['七星山', '台北市', 'hike', '1,382', '官方資料', true], ['日月潭環湖', '南投縣', 'bike', '1,105', '官方資料', true],
+      ['外木山海泳區', '基隆市', 'water', '0', '使用者提報', false], ['合歡山主峰', '南投縣', 'hike', '968', '官方資料', true], ['蘭陽溪自行車道', '宜蘭縣', 'bike', '0', '使用者提報', false]];
+    const U = [['山林小徑', '2025/03/02', 23, 0, 0], ['阿哲', '2024/11/18', 42, 0, 1], ['阿凱', '2025/06/30', 12, 4, 2], ['user_2231', '2026/11/02', 3, 6, 5], ['trail_kid', '2026/11/20', 9, 11, 7], ['Mia', '2025/09/14', 8, 1, 0]];
+    const q = s.query.trim();
+    const share = [['hike', 22], ['water', 9], ['run', 41], ['bike', 28]].map(([k, v]) => ({ label: SP[k][0], color: SP[k][1], pct: v + '%' }));
+    return {
+      title: SEC[s.sec][0], subtitle: SEC[s.sec][1],
+      isOverview: s.sec === 'overview', isPlaces: s.sec === 'places', isReview: s.sec === 'review', isUsers: s.sec === 'users',
+      menu: Object.entries(SEC).map(([id, [label]]) => { const on = s.sec === id;
+        return { label, current: on ? 'page' : 'false', bg: on ? 'rgba(255,253,248,0.16)' : 'transparent', weight: on ? 700 : 400,
+          hasBadge: id === 'review' && pendingCount > 0, badge: pendingCount, pick: () => this.setState({ sec: id }) }; }),
+      kpis: [{ label: '註冊使用者', value: '12,480', delta: '+6.2% 比上月', fg: '#1F3B26' }, { label: '本月活躍使用者', value: '3,215', delta: '+4.8% 比上月', fg: '#1F3B26' },
+        { label: '本月打卡數', value: '18,906', delta: '+11.3% 比上月', fg: '#1F3B26' }, { label: '可疑打卡比例', value: '1.8%', delta: '−0.4 個百分點 比上月', fg: '#1F3B26' }],
+      days: D.map((v, i) => ({ short: dayLabel(i), h: (v / 1500 * 100).toFixed(1) + '%', hover: i === s.day ? '#EFEADF' : 'transparent',
+        aria: dayLabel(i) + ' 打卡 ' + v + ' 次', pick: () => this.setState({ day: i }) })),
+      day: { label: dayLabel(s.day), value: D[s.day].toLocaleString() },
+      share, shareAria: '運動類型比例：' + share.map(x => x.label + ' ' + x.pct).join('、'),
+      query: s.query, onQuery: e => this.setState({ query: e.target.value }),
+      places: P.map((p, i) => ({ p, i })).filter(({ p }) => !q || p[0].includes(q) || p[1].includes(q)).map(({ p: [name, county, sp, count, source, def], i }) => {
+        const live = i in s.live ? s.live[i] : def;
+        return { name, county, sport: SP[sp][0], color: SP[sp][1], count, source, status: live ? '上架中' : '待審核', tagFg: live ? '#1F3B26' : '#7A4020', tagBg: live ? '#DDE7D2' : '#F2E1D3',
+          action: live ? '下架' : '審核通過並上架', toggle: () => this.setState({ live: { ...s.live, [i]: !live } }) }; }),
+      reviews: R.map(([user, place, rule, detail, when], i) => { const d = s.decisions[i];
+        return { user, place, rule, detail, when, pending: !d, decided: !!d, result: d === 'ok' ? '已通過，列入排行榜' : '已駁回，改為補登',
+          resBg: d === 'ok' ? '#DDE7D2' : '#F2E1D3', resFg: d === 'ok' ? '#1F3B26' : '#7A4020',
+          approve: () => this.setState({ decisions: { ...s.decisions, [i]: 'ok' } }), reject: () => this.setState({ decisions: { ...s.decisions, [i]: 'no' } }),
+          undo: () => { const n = { ...s.decisions }; delete n[i]; this.setState({ decisions: n }); } }; }),
+      users: U.map(([name, joined, lit, flags, reports], i) => { const b = !!s.banned[i];
+        return { name, joined, lit, flags, reports, flagFg: flags >= 4 ? '#7A4020' : '#1E2A20', flagWeight: flags >= 4 ? 700 : 400,
+          status: b ? '停權中' : '正常', tagFg: b ? '#7A4020' : '#1F3B26', tagBg: b ? '#F2E1D3' : '#DDE7D2',
+          action: b ? '解除停權' : '停權', btnColor: b ? '#2F5D3A' : '#7A4020', toggle: () => this.setState({ banned: { ...s.banned, [i]: !b } }) }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

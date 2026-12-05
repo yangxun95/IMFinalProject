@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>底部導覽列</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<nav aria-label="主選單" style="width: 390px; height: 72px; box-sizing: border-box; background: #FFFDF8; border-top: 1px solid #E2DAC6; display: flex; justify-content: space-around; align-items: center; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; padding-bottom: 6px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; min-height: 48px; justify-content: center; color: {{mapColor}}; font-weight: {{mapWeight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"></path><path d="M9 4v14M15 6v14"></path></svg>地圖</a>
+<a href="Footprints.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; min-height: 48px; justify-content: center; color: {{fpColor}}; font-weight: {{fpWeight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20c-2 0-3-2-3-4s1-4 3-4 3 2 3 4-1 4-3 4zM17 14c-2 0-3-2-3-4s1-4 3-4 3 2 3 4-1 4-3 4z"></path></svg>足跡</a>
+<a href="Achievements.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; min-height: 48px; justify-content: center; color: {{achColor}}; font-weight: {{achWeight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14 7 22l5-3 5 3-1.5-8"></path></svg>成就</a>
+<a href="Social.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; min-height: 48px; justify-content: center; color: {{socColor}}; font-weight: {{socWeight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 20c0-4 3-6 7-6s7 2 7 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.6 4 6"></path></svg>社群</a>
+<a href="Profile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; min-height: 48px; justify-content: center; color: {{meColor}}; font-weight: {{meWeight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>我的</a>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["map","footprints","achievements","social","me"],"default":"map"},"$preview":{"width":390,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'map';
+    const on = '#2F5D3A', off = '#5E6658';
+    return {
+      mapColor: a === 'map' ? on : off, mapWeight: a === 'map' ? 700 : 400,
+      fpColor: a === 'footprints' ? on : off, fpWeight: a === 'footprints' ? 700 : 400,
+      achColor: a === 'achievements' ? on : off,
+      meColor: a === 'me' ? on : off, meWeight: a === 'me' ? 700 : 400,
+      socColor: a === 'social' ? on : off, socWeight: a === 'social' ? 700 : 400, achWeight: a === 'achievements' ? 700 : 400,
+    };
+  }
+}
+</script>
+</body>
+</html>

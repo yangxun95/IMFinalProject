@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>賽事詳情</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Events.dc.html" aria-label="返回賽事日曆" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">賽事詳情</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 86px; padding: 6px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5E6658"><span style="width: 8px; height: 8px; border-radius: 4px; background: #D07A34"></span>路跑 · 新北市 · 示範資料</div>
+<h1 style="margin: 4px 0 0; font-size: 24px; font-weight: 700">淡水河岸半程馬拉松</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #5E6658">2027/1/10 週日 06:30 起跑</p>
+</div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px; padding: 4px 14px">
+<sc-for list="{{info}}" as="i" hint-placeholder-count="4"><div style="display: flex; gap: 12px; padding: 10px 0; border-bottom: {{i.line}}; font-size: 14px"><span style="width: 64px; flex: none; color: #5E6658">{{i.k}}</span><span style="flex: 1">{{i.v}}</span></div></sc-for>
+</div>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">組別</h2>
+<div role="group" aria-label="組別" style="display: flex; gap: 6px">
+<sc-for list="{{divisions}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1; height: 56px; border-radius: 14px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: #1E2A20; display: flex; flex-direction: column; align-items: center; justify-content: center"><b style="font-size: 15px">{{o.label}}</b><span style="font-size: 11px; color: #5E6658">{{o.fee}}</span></button></sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #5E6658">{{divNote}}</p>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px; padding: 0 14px">
+<sc-for list="{{reminders}}" as="t" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: {{t.line}}"><span style="flex: 1; font-size: 15px">{{t.label}}</span><button type="button" role="switch" aria-checked="{{t.onStr}}" aria-label="{{t.label}}" onClick="{{t.toggle}}" style="flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; background: {{t.track}}; display: flex; justify-content: {{t.knob}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8"></span></button></div>
+</sc-for>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">完賽點亮</h2>
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="width: 56px; height: 56px; border-radius: 28px; flex: none; background: {{badgeTint}}; color: {{badgeInk}}; border: 2px {{badgeRing}} {{badgeInk}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span>
+<div><p style="margin: 0; font-size: 15px; font-weight: 700">淡水河岸半馬 2027 完賽</p><p style="margin: 2px 0 0; font-size: 12px; color: #8A5A0E">賽事限定 · 只有這一天拿得到</p></div>
+</div>
+<p style="margin: 10px 0 0; font-size: 13px; color: #5E6658; line-height: 1.6">比賽當天在終點 200 m 內 GPS 打卡，或匯入 Strava／Garmin 紀錄且距離符合組別，就會點亮。</p>
+<sc-if value="{{finished}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #DDE7D2; color: #1F3B26; font-size: 13px; line-height: 1.5">完賽！{{division}} 1:52:08，已點亮「淡水河岸」並獲得限定徽章。</p>
+</sc-if>
+<button type="button" onClick="{{toggleFinish}}" style="margin-top: 10px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed #8FA88A; background: none; color: #2F5D3A; font-size: 13px">{{finishLabel}}</button>
+</section>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: #F4F0E6; border-top: 1px solid #E2DAC6; display: flex; gap: 10px">
+<a href="Trips.dc.html" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid #2F5D3A; color: #2F5D3A; font-size: 15px; display: flex; align-items: center; justify-content: center">加入我的行程</a>
+<button type="button" style="flex: 1; height: 50px; border-radius: 25px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 15px; font-weight: 700">前往官方報名頁</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { div: '21K', remindReg: true, remindRace: true, fav: true, finished: false }; }
+  renderVals() {
+    const s = this.state;
+    const sw = (key, label, extra) => { const on = !!this.state[key];
+      return { label, onStr: String(on), track: on ? '#2F5D3A' : '#C8BFA9', knob: on ? 'flex-end' : 'flex-start', toggle: () => this.setState({ [key]: !on }), ...(extra || {}) }; };
+    const D = { '21K': ['報名費 NT$900', '關門時間 3 小時 30 分'], '10K': ['報名費 NT$700', '關門時間 1 小時 40 分'], '5K': ['報名費 NT$500', '適合第一次參賽'] };
+    const I = [['地點', '新北市 淡水河岸自行車道（起終點：漁人碼頭）'], ['報名期間', '即日起至 12/20，額滿為止'], ['名額', '3,000 人 · 已報名約 2,410 人'], ['主辦', '示範用賽事，非真實活動']];
+    const rem = [sw('fav', '收藏這場賽事'), sw('remindReg', '報名截止前 3 天提醒我'), sw('remindRace', '賽前一天提醒我（含天氣）')];
+    return {
+      info: I.map(([k, v], i) => ({ k, v, line: i < I.length - 1 ? '1px solid #EEE8DA' : '0' })),
+      divisions: Object.entries(D).map(([label, [fee]]) => { const on = s.div === label;
+        return { label, fee, on: String(on), border: on ? '#1F3B26' : '#E2DAC6', bg: on ? '#FFFDF8' : '#F8F5EE', pick: () => this.setState({ div: label }) }; }),
+      divNote: D[s.div][1], division: s.div,
+      reminders: rem.map((t, i) => ({ ...t, line: i < rem.length - 1 ? '1px solid #EEE8DA' : '0' })),
+      finished: s.finished, finishLabel: s.finished ? '重新示範' : '示範：模擬完賽',
+      badgeTint: s.finished ? '#F3E6C8' : '#F4F0E6', badgeInk: s.finished ? '#8A5A0E' : '#8A8F86', badgeRing: s.finished ? 'solid' : 'dashed',
+      toggleFinish: () => this.setState({ finished: !s.finished }),
+    };
+  }
+}
+</script>
+</body>
+</html>

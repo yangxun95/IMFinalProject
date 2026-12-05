@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>社群動態</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="padding: 18px 20px 0">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">社群</h1>
+<button type="button" aria-label="新增好友" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E2DAC6; background: #FFFDF8; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"></path></svg></button>
+</div>
+<nav role="tablist" aria-label="社群分類" style="display: flex; margin-top: 8px; border-bottom: 1px solid #E2DAC6">
+<span role="tab" aria-selected="true" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-bottom: 3px solid #2F5D3A">動態</span>
+<a href="Leaderboard.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">排行榜</a>
+<a href="Groups.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">揪團</a>
+<a href="Challenge.dc.html" role="tab" aria-selected="false" style="flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #5E6658; border-bottom: 3px solid transparent">挑戰</a>
+</nav>
+</header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 122px; bottom: 72px; padding: 14px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<a href="Challenge.dc.html" style="background: #1F3B26; color: #FFFDF8; border-radius: 16px; padding: 14px 16px; display: block">
+<div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9"><span>團體挑戰 · 週末登山社</span><span>剩 26 天</span></div>
+<p style="margin: 4px 0 8px; font-size: 16px; font-weight: 700">12 月合力點亮 30 個地點</p>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; height: 8px; border-radius: 4px; background: rgba(255,253,248,0.25)"><div style="width: 60%; height: 8px; border-radius: 4px; background: #FFFDF8"></div></div><b style="font-size: 14px">18 / 30</b></div>
+</a>
+<sc-for list="{{posts}}" as="p" hint-placeholder-count="4">
+<article style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 40px; height: 40px; border-radius: 20px; flex: none; background: {{p.avatarBg}}; color: #FFFDF8; display: flex; align-items: center; justify-content: center; font-weight: 700">{{p.initial}}</span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-size: 14px"><b>{{p.who}}</b> {{p.action}}</p><p style="margin: 1px 0 0; font-size: 12px; color: #5E6658">{{p.when}}</p></div>
+</div>
+<sc-if value="{{p.hasPhoto}}" hint-placeholder-val="{{ true }}">
+<div style="height: 150px; margin-top: 10px; border-radius: 12px; background: {{p.sky}}; position: relative; overflow: hidden">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 62 30 32l22 20 22-26 26 30v44H0z" fill="{{p.mid}}"></path><path d="M0 82 40 66l30 12 30-14v36H0z" fill="{{p.dark}}"></path></svg>
+</div>
+</sc-if>
+<sc-if value="{{p.hasBadge}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 10px; padding: 12px; border-radius: 12px; background: #F3E6C8; display: flex; align-items: center; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 22px; background: #FFFDF8; color: #8A5A0E; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5.5 17.5a3.5 3.5 0 1 0 0-.01M18.5 17.5a3.5 3.5 0 1 0 0-.01M5.5 17.5 9 9h6l3.5 8.5M9 9l3 8.5"></path></svg></span>
+<div><p style="margin: 0; font-size: 15px; font-weight: 700">環島騎士</p><p style="margin: 1px 0 0; font-size: 12px; color: #8A5A0E">傳說 · 全站只有 2% 玩家擁有</p></div>
+</div>
+</sc-if>
+<sc-if value="{{p.hasGroup}}" hint-placeholder-val="{{ false }}">
+<a href="GroupDetail.dc.html" style="margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid #E2DAC6; display: block; color: #1E2A20">
+<p style="margin: 0; font-size: 15px; font-weight: 700">12/14 七星山日出團</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #5E6658">週日 04:30 · 小油坑停車場集合 · 已報名 6 / 10</p>
+</a>
+</sc-if>
+<p style="margin: 10px 0 0; font-size: 14px; line-height: 1.6">{{p.text}}</p>
+<div style="display: flex; gap: 6px; margin-top: 8px">
+<button type="button" onClick="{{p.like}}" aria-pressed="{{p.liked}}" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #E2DAC6; background: {{p.likeBg}}; color: {{p.likeFg}}; font-size: 13px; display: flex; align-items: center; gap: 6px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="{{p.heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"></path></svg>加油 {{p.likes}}</button>
+<button type="button" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #E2DAC6; background: #FFFDF8; color: #1E2A20; font-size: 13px">留言 {{p.comments}}</button>
+</div>
+</article>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="Nav" active="social" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { liked: {} }; }
+  renderVals() {
+    const P = [
+      { id: 1, who: '小美', initial: '美', avatarBg: '#2F6DA8', action: '點亮了 玉山主峰', when: '3 小時前 · GPS 已驗證', text: '終於登頂東北亞第一高峰！風超大但值得。', photo: ['#CFDCE8', '#9FB3C6', '#2F5D3A'], likes: 12, comments: 3 },
+      { id: 2, who: '阿哲', initial: '哲', avatarBg: '#8E5BB5', action: '獲得新徽章', when: '昨天', text: '花了三個月，自行車東西部各點亮 6 個地點。', badge: true, likes: 25, comments: 8 },
+      { id: 3, who: '阿哲', initial: '哲', avatarBg: '#8E5BB5', action: '發起了揪團', when: '昨天', text: '有人要一起看日出嗎？新手友善，會慢慢走。', group: true, likes: 4, comments: 2 },
+      { id: 4, who: '小美', initial: '美', avatarBg: '#2F6DA8', action: '寫了日誌 墾丁南灣', when: '11/28', text: '第一次玩 SUP，跌下水三次。', photo: ['#D6E6F0', '#7FB0D0', '#2F6DA8'], likes: 9, comments: 1 },
+    ];
+    const liked = this.state.liked;
+    return { posts: P.map(p => { const on = !!liked[p.id];
+      return { ...p, hasPhoto: !!p.photo, hasBadge: !!p.badge, hasGroup: !!p.group,
+        sky: p.photo ? p.photo[0] : '', mid: p.photo ? p.photo[1] : '', dark: p.photo ? p.photo[2] : '',
+        likes: p.likes + (on ? 1 : 0), liked: String(on), likeBg: on ? '#DDE7D2' : '#FFFDF8', likeFg: on ? '#1F3B26' : '#1E2A20', heartFill: on ? 'currentColor' : 'none',
+        like: () => this.setState({ liked: { ...liked, [p.id]: !on } }) }; }) };
+  }
+}
+</script>
+</body>
+</html>

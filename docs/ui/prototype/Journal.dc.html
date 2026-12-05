@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>日誌詳情</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 8px; padding: 14px 16px 6px">
+<a href="Footprints.dc.html" aria-label="返回足跡" style="width: 44px; height: 44px; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a>
+<p style="margin: 0; flex: 1; font-size: 15px; font-weight: 700">{{headerTitle}}</p>
+<button type="button" onClick="{{toggle}}" style="height: 36px; padding: 0 16px; border-radius: 18px; border: 0; background: {{btnBg}}; color: {{btnFg}}; font-size: 14px; font-weight: 700">{{btnLabel}}</button>
+</header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 6px 20px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{isView}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{photos}}" as="ph" hint-placeholder-count="6">
+<div style="aspect-ratio: 1; border-radius: 10px; background: {{ph.sky}}; overflow: hidden; position: relative; grid-column: span {{ph.span}}; grid-row: span {{ph.span}}">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="{{ph.back}}" fill="{{ph.mid}}"></path><path d="{{ph.front}}" fill="{{ph.dark}}"></path></svg>
+</div>
+</sc-for>
+</div>
+<div>
+<p style="margin: 0; font-size: 12px; color: #5E6658">2026/01/18 週日 · 南投縣 · 登山</p>
+<h1 style="margin: 2px 0 0; font-size: 24px; font-weight: 700">合歡山主峰 雪季登頂</h1>
+<div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap">
+<sc-for list="{{viewTags}}" as="t" hint-placeholder-count="3"><span style="font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #E9E3D3">{{t}}</span></sc-for>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.7">清晨五點從松雪樓出發，步道上的積雪大概到腳踝。登頂時剛好雲海散開，可以看到奇萊北峰。這是第三次來，但第一次遇到下雪！</p>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; overflow: hidden">
+<div style="height: 170px; background: #EAF0E2; position: relative">
+<svg width="350" height="170" viewBox="0 0 350 170" aria-label="登山軌跡：從松雪樓出發到合歡山主峰" role="img" style="display: block; width: 100%">
+<g fill="none" stroke="#C7D5BC" stroke-width="1"><path d="M-10 150C60 120 120 140 180 110S300 60 360 70"></path><path d="M-10 120C50 95 110 110 170 82S290 35 360 40"></path><path d="M-10 90C40 70 100 80 160 55S280 12 360 12"></path></g>
+<path d="M40 148 C70 140 80 120 110 118 S150 100 170 92 S210 70 230 64 S270 44 300 34" fill="none" stroke="#1F3B26" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 0"></path>
+<circle cx="40" cy="148" r="7" fill="#FFFDF8" stroke="#1F3B26" stroke-width="3"></circle>
+<circle cx="300" cy="34" r="8" fill="#A85F32" stroke="#FFFDF8" stroke-width="2"></circle>
+<text x="52" y="160" font-size="11" fill="#1E2A20">松雪樓</text>
+<text x="262" y="24" font-size="11" fill="#1E2A20">主峰 3,417 m</text>
+</svg>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 12px 6px">
+<div style="text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">距離</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">2.2 km</p></div>
+<div style="text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">時間</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">1:48</p></div>
+<div style="text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">爬升</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">+312 m</p></div>
+<div style="text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">最高</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">3,417 m</p></div>
+</div>
+<div style="padding: 0 14px 14px">
+<p style="margin: 0 0 4px; font-size: 12px; color: #5E6658">海拔變化</p>
+<svg width="320" height="60" viewBox="0 0 320 60" role="img" aria-label="海拔從 3,105 公尺逐步爬升到 3,417 公尺" style="display: block; width: 100%">
+<line x1="0" y1="58" x2="320" y2="58" stroke="#E2DAC6"></line>
+<path d="M0 54 L40 50 L80 44 L120 38 L160 30 L200 26 L240 18 L280 10 L320 4 L320 58 L0 58Z" fill="#DDE7D2"></path>
+<path d="M0 54 L40 50 L80 44 L120 38 L160 30 L200 26 L240 18 L280 10 L320 4" fill="none" stroke="#2E8540" stroke-width="2"></path>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #5E6658"><span>3,105 m</span><span>3,417 m</span></div>
+</div>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 12px 14px">
+<h2 style="margin: 0 0 8px; font-size: 14px; font-weight: 700">打卡紀錄</h2>
+<div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0"><span style="color: #5E6658">驗證方式</span><span style="color: #1F3B26; font-weight: 700">GPS 已驗證</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0"><span style="color: #5E6658">抵達時間</span><span>06:42</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0"><span style="color: #5E6658">與地點距離</span><span>38 m</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0"><span style="color: #5E6658">這次獲得</span><span>雪季限定徽章（史詩）</span></div>
+</section>
+<div style="display: flex; gap: 10px">
+<a href="PlaceDetail.dc.html" style="flex: 1; height: 48px; border-radius: 24px; border: 1px solid #2F5D3A; color: #2F5D3A; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center">查看地點</a>
+<button type="button" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 14px; font-weight: 700">分享日誌</button>
+</div>
+</sc-if>
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{ false }}">
+<section>
+<h2 style="margin: 0 0 8px; font-size: 14px; font-weight: 700">照片 · 12 張</h2>
+<div style="display: flex; gap: 8px; overflow-x: auto">
+<button type="button" style="flex: none; width: 76px; height: 76px; border-radius: 12px; border: 2px dashed #8FA88A; background: none; color: #2F5D3A; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>加入照片</button>
+<sc-for list="{{photos}}" as="ph" hint-placeholder-count="4">
+<div style="flex: none; width: 76px; height: 76px; border-radius: 12px; background: {{ph.sky}}; position: relative; overflow: hidden">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="{{ph.back}}" fill="{{ph.mid}}"></path><path d="{{ph.front}}" fill="{{ph.dark}}"></path></svg>
+</div>
+</sc-for>
+</div>
+</section>
+<label style="font-size: 14px; font-weight: 700">標題<input type="text" value="合歡山主峰 雪季登頂" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"></label>
+<label style="font-size: 14px; font-weight: 700">心得<textarea rows="5" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 10px 12px; font: inherit; font-weight: 400; line-height: 1.6; color: #1E2A20; resize: none">清晨五點從松雪樓出發，步道上的積雪大概到腳踝。登頂時剛好雲海散開，可以看到奇萊北峰。</textarea></label>
+<sc-for list="{{tagGroups}}" as="g" hint-placeholder-count="3">
+<div role="group" aria-label="{{g.name}}">
+<p style="margin: 0 0 6px; font-size: 14px; font-weight: 700">{{g.name}}</p>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F5D3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3-6 5 0 8-6s5-2 8-8"></path><circle cx="4" cy="18" r="1.5"></circle><circle cx="20" cy="4" r="1.5"></circle></svg>
+<div style="flex: 1"><p style="margin: 0; font-size: 14px; font-weight: 500">軌跡已連結</p><p style="margin: 1px 0 0; font-size: 12px; color: #5E6658">打卡時的 GPS 紀錄 · 2.2 km</p></div>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { edit: false, tags: { 天氣: '晴', 心情: '超開心', 難度感受: '輕鬆' } }; }
+  renderVals() {
+    const { edit, tags } = this.state;
+    // 照片示意圖（不同色調的山景）/ Photo placeholders: mountain scenes in varied tones
+    const P = [['#CFDCE8', '#9FB3C6', '#E9EEF2'], ['#C9D8BE', '#8FA88A', '#2F5D3A'], ['#E8DFC9', '#C9B48E', '#7A5B34'],
+      ['#D6E2EC', '#FFFFFF', '#8FA88A'], ['#C9D8BE', '#6F8F6A', '#1F3B26'], ['#F2E1D3', '#C99A78', '#7A4020']];
+    const photos = P.map(([sky, mid, dark], i) => ({ sky, mid, dark, span: i === 0 ? 2 : 1,
+      back: i % 2 ? 'M0 70 30 35l25 22 20-25 25 30v68H0z' : 'M0 60 40 30l30 25 30-20v65H0z',
+      front: i % 2 ? 'M0 85 40 66l30 14 30-18v38H0z' : 'M0 80 30 70l40 10 30-14v34H0z' }));
+    const GROUPS = { 天氣: ['晴', '多雲', '雨', '雪'], 心情: ['超開心', '還不錯', '好累'], 難度感受: ['輕鬆', '剛好', '吃力'] };
+    const tagGroups = Object.entries(GROUPS).map(([name, opts]) => ({ name, opts: opts.map(label => {
+      const on = tags[name] === label;
+      return { label, on: String(on), bg: on ? '#2F5D3A' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#2F5D3A' : '#E2DAC6',
+        pick: () => this.setState({ tags: { ...tags, [name]: label } }) };
+    }) }));
+    return {
+      isView: !edit, isEdit: edit, photos, tagGroups,
+      viewTags: ['天氣 ' + tags.天氣 + ' · -2°C', '心情 ' + tags.心情, '難度 ' + tags.難度感受],
+      headerTitle: edit ? '編輯日誌' : '日誌',
+      btnLabel: edit ? '儲存' : '編輯', btnBg: edit ? '#1F3B26' : '#E9E3D3', btnFg: edit ? '#FFFDF8' : '#1E2A20',
+      toggle: () => this.setState({ edit: !edit }),
+    };
+  }
+}
+</script>
+</body>
+</html>

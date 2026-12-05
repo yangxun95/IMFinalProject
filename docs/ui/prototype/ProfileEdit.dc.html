@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>編輯個人資料</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Profile.dc.html" aria-label="返回我的" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">編輯個人資料</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 86px; padding: 6px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="width: 72px; height: 72px; border-radius: 36px; background: #2F5D3A; color: #FFFDF8; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center">山</span>
+<button type="button" style="height: 38px; padding: 0 16px; border-radius: 19px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 14px">更換頭像</button>
+</div>
+<label style="display: block; font-size: 14px; font-weight: 700">暱稱<input type="text" value="山林小徑" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"></label>
+<label style="display: block; font-size: 14px; font-weight: 700">自我介紹<textarea rows="3" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20; height: auto; padding: 10px 12px; line-height: 1.6; resize: none">週末爬山、平日晨跑。目標是蓋滿 22 縣市的章！</textarea></label>
+<div role="group" aria-label="常玩的運動"><span style="display: block; font-size: 14px; font-weight: 700">常玩的運動（可複選）</span><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
+<sc-for list="{{sports}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for></div></div>
+<div role="group" aria-label="配戴稱號"><span style="display: block; font-size: 14px; font-weight: 700">配戴稱號</span><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
+<sc-for list="{{titles}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for></div></div>
+<div role="group" aria-label="紀念牆精選徽章">
+<span style="display: block; font-size: 14px; font-weight: 700">紀念牆精選徽章（已選 {{featCount}} / 3）</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+<sc-for list="{{badges}}" as="b" hint-placeholder-count="4">
+<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="padding: 10px 4px; border-radius: 14px; background: #FFFDF8; border: 2px solid {{b.border}}; color: #1E2A20; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative">
+<span style="width: 40px; height: 40px; border-radius: 20px; background: {{b.tint}}; color: {{b.ink}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg></span>
+<span style="font-size: 12px; font-weight: 700">{{b.name}}</span>
+<span style="position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; border-radius: 9px; background: {{b.checkBg}}; color: #FFFDF8; font-size: 11px; display: flex; align-items: center; justify-content: center">{{b.order}}</span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 6px 0 0; font-size: 12px; color: #5E6658">{{hint}}</p>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: #F4F0E6; border-top: 1px solid #E2DAC6">
+<button type="button" onClick="{{save}}" style="width: 100%; height: 50px; border-radius: 25px; border: 0; background: {{saveBg}}; color: #FFFDF8; font-size: 15px; font-weight: 700">{{saveLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sports: ['登山', '路跑'], title: '北台灣山友', feat: ['雪季限定', '百岳初登', '夜行者'], saved: false, warn: false }; }
+  renderVals() {
+    const s = this.state;
+    const chip = (label, on, pick) => ({ label, on: String(on), bg: on ? '#2F5D3A' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#2F5D3A' : '#E2DAC6', pick });
+    const B = [['雪季限定', '#6E3FA0', '#E8DEF2', 'M12 2v20M3.5 7l17 10M20.5 7l-17 10'], ['百岳初登', '#2F6DA8', '#DCE6F2', 'm3 19 6-10 4 6 3-4 5 8z'],
+      ['夜行者', '#5E6658', '#ECE8DD', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'], ['初次點亮', '#5E6658', '#ECE8DD', 'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z']];
+    return {
+      sports: ['登山', '路跑', '水上', '自行車'].map(x => { const on = s.sports.includes(x);
+        return chip(x, on, () => this.setState({ saved: false, sports: on ? s.sports.filter(y => y !== x) : [...s.sports, x] })); }),
+      titles: ['北台灣山友', '雪地行者', '破曉跑者'].map(x => chip(x, s.title === x, () => this.setState({ title: x, saved: false }))),
+      featCount: s.feat.length,
+      badges: B.map(([name, ink, tint, icon]) => { const i = s.feat.indexOf(name), on = i >= 0;
+        return { name, ink, tint, icon, on: String(on), border: on ? '#2F5D3A' : '#E2DAC6', checkBg: on ? '#2F5D3A' : 'transparent', order: on ? i + 1 : '',
+          pick: () => on ? this.setState({ feat: s.feat.filter(n => n !== name), saved: false, warn: false })
+            : s.feat.length >= 3 ? this.setState({ warn: true }) : this.setState({ feat: [...s.feat, name], saved: false, warn: false }) }; }),
+      hint: s.warn ? '最多選 3 枚，請先取消一枚再選。' : '點選徽章加入或移除，數字是在紀念牆上的順序。',
+      saveLabel: s.saved ? '已儲存' : '儲存', saveBg: s.saved ? '#4F7A58' : '#1F3B26', save: () => this.setState({ saved: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>足跡</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="padding: 20px 20px 10px; display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">我的足跡</h1>
+<div role="tablist" aria-label="足跡檢視" style="display: flex; background: #E9E3D3; border-radius: 18px; padding: 3px">
+<span role="tab" aria-selected="true" style="height: 30px; padding: 0 16px; border-radius: 15px; background: #FFFDF8; font-size: 13px; font-weight: 700; display: flex; align-items: center">日誌</span>
+<a href="Stats.dc.html" role="tab" aria-selected="false" style="height: 30px; padding: 0 16px; border-radius: 15px; color: #5E6658; font-size: 13px; display: flex; align-items: center">統計</a>
+</div>
+</header>
+<div style="position: absolute; left: 0; right: 0; top: 70px; bottom: 72px; overflow-y: auto; padding: 4px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<a href="YearReview.dc.html" style="flex: none; background: #1F3B26; color: #FFFDF8; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1"><p style="margin: 0; font-size: 12px; opacity: 0.85">年度回顧已完成</p><p style="margin: 2px 0 0; font-size: 17px; font-weight: 700">你的 2026 運動年</p></div>
+<span style="font-size: 13px; display: flex; align-items: center; gap: 4px">播放<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg></span>
+</a>
+<div style="flex: none; background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; overflow: hidden; display: flex">
+<div style="width: 96px; flex: none; background: #C9D8BE; position: relative">
+<svg width="96" height="100%" viewBox="0 0 96 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; inset: 0; height: 100%"><path d="M0 70 30 40l20 16 22-26 24 30v36H0z" fill="#8FA88A"></path><path d="M0 84 36 66l26 12 34-16v34H0z" fill="#2F5D3A"></path></svg>
+</div>
+<div style="padding: 12px 14px; flex: 1">
+<p style="margin: 0; font-size: 12px; color: #A85F32; font-weight: 700">去年今天 · 2025/12/05</p>
+<p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">七星山 冬日芒草</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #5E6658">這是你第 3 次登上七星山，之後又去了 2 次。</p>
+</div>
+</div>
+<div role="group" aria-label="運動類型篩選" style="flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 2px 0">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{c.dot}}"></span>{{c.label}}</button>
+</sc-for>
+</div>
+<sc-for list="{{entries}}" as="e" hint-placeholder-count="5">
+<sc-if value="{{e.showMonth}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 6px 0 0; font-size: 14px; color: #5E6658; font-weight: 500">{{e.month}}</h2>
+</sc-if>
+<a href="Journal.dc.html" style="flex: none; display: flex; gap: 12px; color: #1E2A20">
+<div style="width: 44px; flex: none; text-align: center; padding-top: 4px"><p style="margin: 0; font-size: 20px; font-weight: 700">{{e.day}}</p><p style="margin: 0; font-size: 11px; color: #5E6658">{{e.weekday}}</p></div>
+<div style="flex: 1; background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 12px 14px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{e.color}}"></span><span style="font-size: 12px; color: #5E6658">{{e.sportLabel}}</span><span style="margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 10px; color: #1F3B26; background: #DDE7D2">{{e.verify}}</span></div>
+<p style="margin: 4px 0 0; font-size: 16px; font-weight: 700">{{e.place}}</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5E6658">{{e.title}}</p>
+<div style="display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: #1E2A20"><span>{{e.dist}}</span><span>{{e.time}}</span><span>{{e.extra}}</span><span style="margin-left: auto; color: #5E6658">{{e.photos}}</span></div>
+</div>
+</a>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="Nav" active="footprints" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sport: 'all' }; }
+  renderVals() {
+    // 運動類型與固定配色（已通過色盲檢查）/ Sport types with fixed, CVD-checked colors
+    const SP = { hike: ['登山', '#2E8540'], water: ['水上', '#2F6DA8'], run: ['路跑', '#D07A34'], bike: ['自行車', '#8E5BB5'] };
+    const E = [
+      ['2026-11-29', 'run', '大佳河濱路跑', '週日晨跑，破 10K 個人紀錄', '10.5 km', '58 分', "配速 5'31\"", 2, 'GPS'],
+      ['2026-11-15', 'bike', '太魯閣峽谷', '從新城騎到天祥', '18.6 km', '1 時 40 分', '+420 m', 9, 'GPS'],
+      ['2026-10-25', 'bike', '日月潭環湖', '環湖一圈，風很大', '30.2 km', '2 時 15 分', '+260 m', 8, '照片驗證'],
+      ['2026-10-04', 'hike', '七星山', '主東峰連走', '4.1 km', '2 時 30 分', '+540 m', 6, 'GPS'],
+      ['2026-01-18', 'hike', '合歡山主峰', '雪季登頂', '2.2 km', '1 時 48 分', '+312 m', 12, 'GPS'],
+    ];
+    const WD = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    const sport = this.state.sport;
+    let last = '';
+    const entries = E.filter(e => sport === 'all' || e[1] === sport).map(([date, sp, place, title, dist, time, extra, n, verify]) => {
+      const [y, m, d] = date.split('-').map(Number);
+      const month = y + ' 年 ' + m + ' 月';
+      const showMonth = month !== last; last = month;
+      return { month, showMonth, day: d, weekday: WD[new Date(y, m - 1, d).getDay()], place, title, dist, time, extra,
+        photos: n + ' 張照片', verify, sportLabel: SP[sp][0], color: SP[sp][1] };
+    });
+    const chips = [['all', '全部', '#5E6658'], ...Object.entries(SP).map(([k, v]) => [k, v[0], v[1]])].map(([id, label, dot]) => {
+      const on = sport === id;
+      return { label, dot, on: String(on), bg: on ? '#1F3B26' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#1F3B26' : '#E2DAC6',
+        pick: () => this.setState({ sport: id }) };
+    });
+    return { chips, entries };
+  }
+}
+</script>
+</body>
+</html>

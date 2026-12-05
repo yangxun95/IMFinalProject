@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪團詳情</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px"><a href="Groups.dc.html" aria-label="返回揪團列表" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a>
+<p style="margin: 0; font-size: 15px; font-weight: 700">揪團詳情</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 86px; padding: 6px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5E6658"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2E8540"></span>登山 · 新手友善</div>
+<h1 style="margin: 4px 0 0; font-size: 24px; font-weight: 700">12/14 七星山日出團</h1>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 8px"><span style="width: 28px; height: 28px; border-radius: 14px; background: #8E5BB5; color: #FFFDF8; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">哲</span><span style="font-size: 13px">阿哲 發起 · 已帶團 7 次</span></div>
+</div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 4px 14px">
+<sc-for list="{{info}}" as="i" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; padding: 10px 0; border-bottom: {{i.line}}; font-size: 14px"><span style="width: 64px; flex: none; color: #5E6658">{{i.k}}</span><span style="flex: 1">{{i.v}}</span></div>
+</sc-for>
+</div>
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 700">參加成員</h2><span style="font-size: 13px; color: #5E6658">{{count}} / 10 人</span></div>
+<div style="height: 6px; border-radius: 3px; background: #E2DAC6; margin: 8px 0 10px"><div style="height: 6px; border-radius: 3px; width: {{pct}}; background: #2F5D3A"></div></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{members}}" as="m" hint-placeholder-count="6">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 48px"><span style="width: 40px; height: 40px; border-radius: 20px; background: {{m.bg}}; color: #FFFDF8; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid {{m.ring}}">{{m.initial}}</span><span style="font-size: 11px">{{m.name}}</span></span>
+</sc-for>
+</div>
+</section>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F2E1D3; color: #7A4020; font-size: 13px; line-height: 1.6">注意事項：請攜帶頭燈與保暖衣物。山上清晨約 8°C，下雨會在前一天晚上 8 點通知取消。</p>
+<section>
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">留言 · 2</h2>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<p style="margin: 0"><b>小美</b> 可以從台北車站共乘嗎？</p>
+<p style="margin: 0"><b>阿哲</b> 可以！我 03:40 從北車出發，還有 2 個位子。</p>
+</div>
+</section>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: #F4F0E6; border-top: 1px solid #E2DAC6; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 15px; font-weight: 500">分享</button>
+<button type="button" onClick="{{toggle}}" aria-pressed="{{joinedStr}}" style="flex: 2; height: 50px; border-radius: 25px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnFg}}; font-size: 15px; font-weight: 700">{{btnLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { joined: false }; }
+  renderVals() {
+    const joined = this.state.joined;
+    const I = [['時間', '12/14 週日 04:30 集合，約 09:00 下山'], ['集合點', '小油坑停車場（陽明山）'], ['路線', '小油坑 → 七星主峰 → 東峰，來回 3.8 km'],
+      ['難度', '新手友善 · 爬升約 450 m'], ['打卡地點', '七星山（可點亮地圖）']];
+    const M = [['阿哲', '#8E5BB5'], ['小美', '#2F6DA8'], ['大熊', '#A85F32'], ['小安', '#5E6658'], ['阿凱', '#D07A34'], ['Mia', '#6E3FA0']];
+    const members = (joined ? [...M, ['我', '#2F5D3A']] : M).map(([name, bg]) => ({ name, bg, initial: name.slice(0, 1), ring: name === '我' ? '#B8862B' : 'transparent' }));
+    return { info: I.map(([k, v], i) => ({ k, v, line: i < I.length - 1 ? '1px solid #EEE8DA' : '0' })),
+      members, count: members.length, pct: members.length * 10 + '%', joinedStr: String(joined),
+      btnLabel: joined ? '已報名 · 取消報名' : '報名參加', btnBg: joined ? '#DDE7D2' : '#1F3B26', btnFg: joined ? '#1F3B26' : '#FFFDF8',
+      btnBorder: joined ? '1px solid #2F5D3A' : '0', toggle: () => this.setState({ joined: !joined }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 運動地圖共用顏色：所有版面只能引用這裡的顏色，不要手寫色碼。
+     Shared colors for 運動地圖: layouts must reference these, never hard-code hex values. -->
+<resources>
+    <!-- 基礎色 / Base -->
+    <color name="forest_dark">#1F3B26</color>
+    <color name="forest">#2F5D3A</color>
+    <color name="sage">#DDE7D2</color>
+    <color name="moss">#8FA88A</color>
+    <color name="background">#F4F0E6</color>
+    <color name="surface">#FFFDF8</color>
+    <color name="sand">#E9E3D3</color>
+    <color name="border">#E2DAC6</color>
+    <color name="divider">#EEE8DA</color>
+    <color name="switch_off">#C8BFA9</color>
+    <color name="pin_unvisited">#A3A39B</color>
+
+    <!-- 文字色 / Text -->
+    <color name="text_primary">#1E2A20</color>
+    <color name="text_secondary">#5E6658</color>
+    <color name="text_on_dark">#FFFDF8</color>
+
+    <!-- 狀態色 / Status: 只用在對應狀態 / use only for the matching state -->
+    <color name="status_verified_text">#1F3B26</color>
+    <color name="status_verified_bg">#DDE7D2</color>
+    <color name="status_backfill_text">#7A4020</color>
+    <color name="status_backfill_bg">#F2E1D3</color>
+    <color name="status_backfill_dot">#A85F32</color>
+    <color name="status_emergency">#7A2E1E</color>
+
+    <!-- 四種運動，順序固定 / Four sports, fixed order: 登山 水上 路跑 自行車 -->
+    <color name="sport_hike">#2E8540</color>
+    <color name="sport_water">#2F6DA8</color>
+    <color name="sport_run">#D07A34</color>
+    <color name="sport_bike">#8E5BB5</color>
+
+    <!-- 徽章稀有度 / Badge rarity -->
+    <color name="rarity_common">#5E6658</color>
+    <color name="rarity_common_bg">#ECE8DD</color>
+    <color name="rarity_rare">#2F6DA8</color>
+    <color name="rarity_rare_bg">#DCE6F2</color>
+    <color name="rarity_epic">#6E3FA0</color>
+    <color name="rarity_epic_bg">#E8DEF2</color>
+    <color name="rarity_legendary">#8A5A0E</color>
+    <color name="rarity_legendary_bg">#F3E6C8</color>
+</resources>

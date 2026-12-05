@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>新手設定</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px 20px 0; display: flex; align-items: center; gap: 12px">
+<div aria-label="{{progressLabel}}" style="flex: 1; display: flex; gap: 6px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 4px; border-radius: 2px; background: {{b.c}}"></span></sc-for></div>
+<button type="button" onClick="{{skip}}" style="height: 40px; padding: 0 8px; border: 0; background: none; color: #5E6658; font-size: 14px">跳過</button>
+</div>
+<p style="margin: 14px 20px 0; font-size: 13px; color: #5E6658">第 {{stepNo}} 步，共 3 步</p>
+</sc-if>
+<sc-if value="{{s0}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 4px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">你想被怎麼稱呼？</h1>
+<div style="display: flex; justify-content: center; padding: 8px 0"><span style="width: 104px; height: 104px; border-radius: 52px; background: {{avatarBg}}; color: #FFFDF8; font-size: 40px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{initial}}</span></div>
+<div role="group" aria-label="頭像顏色" style="display: flex; justify-content: center; gap: 12px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{c.pick}}" aria-label="{{c.label}}" aria-pressed="{{c.on}}" style="width: 44px; height: 44px; border-radius: 22px; padding: 0; background: {{c.color}}; border: 3px solid {{c.ring}}; box-shadow: inset 0 0 0 2px #F4F0E6"></button></sc-for>
+</div>
+<button type="button" style="align-self: center; height: 38px; padding: 0 16px; border-radius: 19px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 14px">或上傳照片</button>
+<label style="display: block; font-size: 14px; font-weight: 700">暱稱<input type="text" value="{{name}}" onChange="{{onName}}" maxlength="12" placeholder="例如：山林小徑" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid #E2DAC6"/></label>
+<p style="margin: -8px 0 0; font-size: 12px; color: #5E6658">好友和排行榜會看到這個名字，之後可以在「我的」修改。</p>
+</div>
+</sc-if>
+<sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">你常玩哪些運動？</h1>
+<p style="margin: -8px 0 0; font-size: 14px; color: #5E6658">可以複選，我們會先在地圖上顯示這些地點。</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{sports}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 132px; border-radius: 18px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: #1E2A20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; position: relative">
+<span style="width: 52px; height: 52px; border-radius: 26px; background: {{o.color}}; color: #FFFDF8; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"/></svg></span>
+<span style="font-size: 16px; font-weight: 700">{{o.label}}</span>
+<span style="position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 11px; background: {{o.checkBg}}; color: #FFFDF8; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">開啟定位，才能點亮地圖</h1>
+<sc-for list="{{reasons}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: flex-start; background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 12px 14px">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #DDE7D2; color: #1F3B26; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg></span>
+<span><span style="display: block; font-size: 15px; font-weight: 700">{{r.title}}</span><span style="display: block; margin-top: 2px; font-size: 13px; color: #5E6658; line-height: 1.5">{{r.desc}}</span></span>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #5E6658">我們只在你打卡、或揪團中選擇分享時讀取位置，不會在背景追蹤你。</p>
+</div>
+</sc-if>
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(30,42,32,0.45); display: flex; align-items: center; justify-content: center">
+<div role="dialog" aria-label="定位權限" style="width: 290px; background: #FFFDF8; border-radius: 18px; overflow: hidden; text-align: center">
+<p style="margin: 0; padding: 18px 18px 6px; font-size: 16px; font-weight: 700">要允許「運動地圖」使用你的位置嗎？</p>
+<p style="margin: 0; padding: 0 18px 14px; font-size: 13px; color: #5E6658">打卡時用來確認你在地點附近。</p>
+<button type="button" onClick="{{allow}}" style="width: 100%; height: 48px; border: 0; border-top: 1px solid #E2DAC6; background: none; color: #2F6DA8; font-size: 15px; font-weight: 700">使用 App 期間允許</button>
+<button type="button" onClick="{{deny}}" style="width: 100%; height: 48px; border: 0; border-top: 1px solid #E2DAC6; background: none; color: #2F6DA8; font-size: 15px">不允許</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 110px 28px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span style="width: 104px; height: 104px; border-radius: 52px; background: {{avatarBg}}; color: #FFFDF8; font-size: 40px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{initial}}</span>
+<h1 style="margin: 8px 0 0; font-size: 24px; font-weight: 700">準備好了，{{nameShown}}！</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #5E6658">{{doneText}}</p>
+<span style="font-size: 13px; padding: 6px 14px; border-radius: 14px; color: {{locFg}}; background: {{locBg}}">{{locLabel}}</span>
+<button type="button" onClick="{{restart}}" style="height: 40px; border: 0; background: none; color: #2F5D3A; font-size: 14px">重新示範</button>
+</div>
+</sc-if>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; gap: 10px">
+<sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{back}}" style="flex: 1; height: 52px; border-radius: 26px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 16px">上一步</button></sc-if>
+<sc-if value="{{showNext}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{next}}" style="flex: 2; height: 52px; border-radius: 26px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{nextLabel}}</button></sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">開始點亮地圖</a></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 0, name: '山林小徑', color: '#2F5D3A', sports: ['登山'], asking: false, loc: null }; }
+  renderVals() {
+    const s = this.state;
+    const SP = [['登山', '#2E8540', 'm3 19 6-10 4 6 3-4 5 8z'], ['路跑', '#D07A34', 'M13 4a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 21l4-6 3 2 2-5 3 3M9 9l4-2 3 3'],
+      ['水上', '#2F6DA8', 'M2 10c3-3 5 3 8 0s5 3 8 0 4 0 4 0M2 16c3-3 5 3 8 0s5 3 8 0 4 0 4 0'], ['自行車', '#8E5BB5', 'M5.5 17.5a3.5 3.5 0 1 0 0-.01M18.5 17.5a3.5 3.5 0 1 0 0-.01M5.5 17.5 9 9h6l3.5 8.5M9 9l3 8.5']];
+    const C = [['#2F5D3A', '森林綠'], ['#2F6DA8', '湖水藍'], ['#A85F32', '大地褐'], ['#6E3FA0', '山嵐紫'], ['#5E6658', '岩石灰']];
+    const done = s.step === 3;
+    const name = s.name.trim();
+    return {
+      s0: s.step === 0, s1: s.step === 1, s2: s.step === 2, isDone: done, notDone: !done, asking: s.asking,
+      stepNo: s.step + 1, progressLabel: '進度：第 ' + (s.step + 1) + ' 步，共 3 步',
+      bars: [0, 1, 2].map(i => ({ c: i <= s.step ? '#1F3B26' : '#E2DAC6' })),
+      name: s.name, onName: e => this.setState({ name: e.target.value }), initial: (name || '我').slice(0, 1), nameShown: name || '新朋友', avatarBg: s.color,
+      colors: C.map(([color, label]) => ({ color, label, on: String(s.color === color), ring: s.color === color ? '#1E2A20' : 'transparent', pick: () => this.setState({ color }) })),
+      sports: SP.map(([label, color, icon]) => { const on = s.sports.includes(label);
+        return { label, color, icon, on: String(on), border: on ? '#1F3B26' : '#E2DAC6', bg: on ? '#FFFDF8' : '#F8F5EE', checkBg: on ? '#1F3B26' : 'transparent',
+          pick: () => this.setState({ sports: on ? s.sports.filter(x => x !== label) : [...s.sports, label] }) }; }),
+      reasons: [{ icon: 'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z', title: 'GPS 打卡驗證', desc: '確認你真的在地點 200 公尺內，排行榜才公平。' },
+        { icon: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z', title: '顯示附近的地點', desc: '地圖會從你所在的位置開始，找出還沒點亮的地方。' },
+        { icon: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z', title: '安全分享', desc: '揪團或獨自登山時，可以選擇分享位置給同伴。' }],
+      showBack: s.step === 1 || s.step === 2, showNext: !done,
+      nextLabel: s.step === 2 ? '允許定位' : '下一步',
+      next: () => s.step === 2 ? this.setState({ asking: true }) : this.setState({ step: s.step + 1 }),
+      back: () => this.setState({ step: s.step - 1 }),
+      skip: () => this.setState(s.step === 2 ? { step: 3, loc: 'later' } : { step: s.step + 1 }),
+      allow: () => this.setState({ asking: false, loc: 'yes', step: 3 }), deny: () => this.setState({ asking: false, loc: 'no', step: 3 }),
+      doneText: '已幫你在地圖上標出 ' + (s.sports.length ? s.sports.join('、') : '所有運動') + ' 的地點。第一次打卡就能拿到「初次點亮」徽章！',
+      locLabel: s.loc === 'yes' ? '定位已開啟' : '定位未開啟，打卡前會再詢問一次',
+      locFg: s.loc === 'yes' ? '#1F3B26' : '#7A4020', locBg: s.loc === 'yes' ? '#DDE7D2' : '#F2E1D3',
+      restart: () => this.setState({ step: 0, asking: false, loc: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

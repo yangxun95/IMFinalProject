@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>年度回顧</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{bg}}; font-family: 'Noto Sans TC', sans-serif; color: #FFFDF8">
+<div aria-hidden="true" style="display: flex; gap: 4px; padding: 16px 16px 0">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="5"><span style="flex: 1; height: 3px; border-radius: 2px; background: {{d.c}}"></span></sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0">
+<p style="margin: 0; font-size: 13px; opacity: 0.9">2026 年度回顧 · {{pageNo}} / 5</p>
+<a href="Footprints.dc.html" aria-label="關閉年度回顧" style="width: 44px; height: 44px; color: #FFFDF8; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+</div>
+<svg width="390" height="260" viewBox="0 0 390 260" aria-hidden="true" style="position: absolute; left: 0; bottom: 0"><path d="M0 170 80 100l60 40 80-90 90 90 80-50v170H0z" fill="#FFFDF8" opacity="0.08"></path><path d="M0 210 90 160l70 30 100-50 130 70v110H0z" fill="#FFFDF8" opacity="0.1"></path></svg>
+<div style="position: relative; padding: 48px 28px 0; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{p0}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 18px; opacity: 0.9">這一年，你在台灣</p>
+<p style="margin: 0; font-size: 96px; font-weight: 900; line-height: 1">86</p>
+<p style="margin: 0; font-size: 22px; font-weight: 700">次打卡，點亮了 5 個新地點</p>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.7; opacity: 0.9">登山 24 次、路跑 38 次、自行車 18 次、水上 6 次。</p>
+</sc-if>
+<sc-if value="{{p1}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 18px; opacity: 0.9">你一共移動了</p>
+<p style="margin: 0; font-size: 88px; font-weight: 900; line-height: 1">700<span style="font-size: 28px"> km</span></p>
+<p style="margin: 8px 0 0; font-size: 18px; opacity: 0.9">累積爬升</p>
+<p style="margin: 0; font-size: 56px; font-weight: 900; line-height: 1">7,820<span style="font-size: 24px"> m</span></p>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.7; opacity: 0.9">差不多等於從海平面爬上 2 座玉山（3,952 m）。</p>
+</sc-if>
+<sc-if value="{{p2}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 18px; opacity: 0.9">你最常回去的地方</p>
+<p style="margin: 0; font-size: 56px; font-weight: 900; line-height: 1.1">七星山</p>
+<p style="margin: 0; font-size: 22px; font-weight: 700">去了 9 次</p>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px">
+<div style="display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: rgba(255,253,248,0.12); font-size: 15px"><span>2. 大佳河濱路跑</span><b>7 次</b></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: rgba(255,253,248,0.12); font-size: 15px"><span>3. 日月潭環湖</span><b>4 次</b></div>
+</div>
+</sc-if>
+<sc-if value="{{p3}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 18px; opacity: 0.9">今年的收藏</p>
+<p style="margin: 0; font-size: 88px; font-weight: 900; line-height: 1">6<span style="font-size: 28px"> 枚徽章</span></p>
+<div style="display: flex; gap: 14px; align-items: center; margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(255,253,248,0.12)">
+<span style="width: 56px; height: 56px; border-radius: 28px; background: #E8DEF2; color: #6E3FA0; display: flex; align-items: center; justify-content: center; flex: none"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"></path></svg></span>
+<div><p style="margin: 0; font-size: 13px; opacity: 0.9">最稀有的一枚</p><p style="margin: 2px 0 0; font-size: 20px; font-weight: 700">雪季限定 · 史詩</p></div>
+</div>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.7; opacity: 0.9">集章冊新蓋了台中、南投 2 個縣市章。</p>
+</sc-if>
+<sc-if value="{{p4}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 18px; opacity: 0.9">你的年度代表照片</p>
+<div style="height: 260px; border-radius: 18px; background: #CFDCE8; position: relative; overflow: hidden">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 60 35 28l25 22 20-18 20 20v68H0z" fill="#FFFFFF"></path><path d="M0 80 40 62l30 12 30-16v42H0z" fill="#2F5D3A"></path></svg>
+<span style="position: absolute; left: 12px; bottom: 12px; font-size: 13px; background: rgba(31,59,38,0.8); padding: 4px 10px; border-radius: 10px">合歡山主峰 · 2026/01/18</span>
+</div>
+<p style="margin: 0; font-size: 22px; font-weight: 700">2027 年，下一個點亮哪裡？</p>
+</sc-if>
+</div>
+<button type="button" onClick="{{prev}}" aria-label="上一頁" style="position: absolute; left: 0; top: 90px; bottom: 110px; width: 30%; border: 0; background: transparent"></button>
+<button type="button" onClick="{{next}}" aria-label="下一頁" style="position: absolute; right: 0; top: 90px; bottom: 110px; width: 70%; border: 0; background: transparent"></button>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid #FFFDF8; background: transparent; color: #FFFDF8; font-size: 15px; font-weight: 500">分享這一頁</button>
+<button type="button" onClick="{{next}}" style="flex: 1; height: 50px; border-radius: 25px; border: 0; background: #FFFDF8; color: #1F3B26; font-size: 15px; font-weight: 700">{{nextLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { page: 0 }; }
+  renderVals() {
+    const page = this.state.page, N = 5;
+    // 每頁不同的深色底，白字對比皆足夠 / A dark background per page, all with enough contrast for white text
+    const BG = ['#1F3B26', '#24425E', '#5A3418', '#3E2A5C', '#1F3B26'];
+    const r = { bg: BG[page], pageNo: page + 1, nextLabel: page === N - 1 ? '從頭再看' : '下一頁',
+      dots: Array.from({ length: N }, (_, i) => ({ c: i <= page ? '#FFFDF8' : 'rgba(255,253,248,0.3)' })),
+      next: () => this.setState({ page: (page + 1) % N }), prev: () => this.setState({ page: Math.max(0, page - 1) }) };
+    for (let i = 0; i < N; i++) r['p' + i] = page === i;
+    return r;
+  }
+}
+</script>
+</body>
+</html>

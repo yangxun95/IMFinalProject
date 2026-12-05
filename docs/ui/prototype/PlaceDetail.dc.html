@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>地點詳情</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<div style="position: relative; height: 210px; background: #C9D8BE; overflow: hidden">
+<svg width="390" height="210" viewBox="0 0 390 210" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<circle cx="300" cy="60" r="26" fill="#F4F0E6" opacity="0.8"></circle>
+<path d="M0 150 90 70l50 40 70-80 90 90 40-30 50 40v80H0z" fill="#8FA88A"></path>
+<path d="m180 58 30-28 30 30-14 6-16-10-14 10z" fill="#FFFDF8"></path>
+<path d="M0 175 70 130l60 30 80-50 90 60 90-40v80H0z" fill="#2F5D3A"></path>
+</svg>
+<a href="Main.dc.html" aria-label="返回地圖" style="position: absolute; left: 16px; top: 16px; width: 44px; height: 44px; border-radius: 22px; background: #FFFDF8; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a>
+<span style="position: absolute; right: 16px; top: 24px; height: 28px; padding: 0 12px; border-radius: 14px; background: #1F3B26; color: #FFFDF8; font-size: 12px; display: flex; align-items: center; gap: 6px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>已點亮</span>
+</div>
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0; font-size: 12px; color: #5E6658">南投縣 · 仁愛鄉 · 登山</p>
+<h1 style="margin: 2px 0 0; font-size: 26px; font-weight: 700">合歡山主峰</h1>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 12px; padding: 8px; text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">海拔</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">3,417 m</p></div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 12px; padding: 8px; text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">步道</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">2.2 km</p></div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 12px; padding: 8px; text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">難度</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">入門</p></div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 12px; padding: 8px; text-align: center"><p style="margin: 0; font-size: 11px; color: #5E6658">今日天氣</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">4°C 晴</p></div>
+</div>
+<section>
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">造訪紀錄 · 3 次</h2>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 4px 14px">
+<sc-for list="{{visits}}" as="v" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: {{v.line}}">
+<span style="width: 10px; height: 10px; border-radius: 5px; flex: none; background: {{v.dot}}"></span>
+<div style="flex: 1"><p style="margin: 0; font-size: 14px; font-weight: 500">{{v.date}}</p><p style="margin: 1px 0 0; font-size: 12px; color: #5E6658">{{v.note}}</p></div>
+<span style="font-size: 11px; padding: 3px 8px; border-radius: 10px; color: {{v.tagFg}}; background: {{v.tagBg}}">{{v.tag}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<section>
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">在這裡可以得到的徽章</h2>
+<div style="display: flex; gap: 10px">
+<div style="flex: 1; background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 10px; display: flex; gap: 10px; align-items: center">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #DCE6F2; color: #2F6DA8; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 19 6-10 4 6 3-4 5 8z"></path></svg></span>
+<div><p style="margin: 0; font-size: 13px; font-weight: 700">百岳初登</p><p style="margin: 1px 0 0; font-size: 11px; color: #2F6DA8">稀有 · 已獲得</p></div>
+</div>
+<div style="flex: 1; background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 10px; display: flex; gap: 10px; align-items: center">
+<span style="width: 36px; height: 36px; border-radius: 18px; background: #E8DEF2; color: #6E3FA0; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"></path></svg></span>
+<div><p style="margin: 0; font-size: 13px; font-weight: 700">雪季限定</p><p style="margin: 1px 0 0; font-size: 11px; color: #6E3FA0">史詩 · 12–2 月</p></div>
+</div>
+</div>
+</section>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: #F4F0E6; border-top: 1px solid #E2DAC6; display: flex; gap: 10px">
+<a href="TripPlan.dc.html" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid #2F5D3A; color: #2F5D3A; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center">規劃行程</a>
+<a href="CheckIn.dc.html" style="flex: 2; height: 50px; border-radius: 25px; background: #1F3B26; color: #FFFDF8; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">再次打卡</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const V = [
+      { date: '2026/01/18', note: '雪季登頂，拍了 12 張照片', tag: 'GPS 已驗證', ok: true },
+      { date: '2025/10/05', note: '和登山社一起，日出', tag: 'GPS 已驗證', ok: true },
+      { date: '2024/07/12', note: '用舊照片補登', tag: '補登', ok: false },
+    ];
+    return { visits: V.map((v, i) => ({ ...v, dot: v.ok ? '#2F5D3A' : '#A85F32', tagFg: v.ok ? '#1F3B26' : '#7A4020',
+      tagBg: v.ok ? '#DDE7D2' : '#F2E1D3', line: i < V.length - 1 ? '1px solid #EEE8DA' : '0' })) };
+  }
+}
+</script>
+</body>
+</html>

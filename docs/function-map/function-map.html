@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>運動地圖 功能架構圖</title>
+<style>
+  /* 功能架構圖樣式 / Function-map styles */
+  body { margin: 0; background: #fff; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "WenQuanYi Zen Hei", sans-serif; }
+  #chart { position: relative; margin: 0; }
+  .box { position: absolute; box-sizing: border-box; border: 1.5px solid #222; background: #fff;
+         display: flex; align-items: center; justify-content: center; color: #111; text-align: center; }
+  .root { font-size: 22px; font-weight: bold; border-width: 2px; }
+  .module { font-size: 16px; line-height: 1.3; }
+  .leaf { flex-direction: column; font-size: 15px; line-height: 1.25; }
+  .leaf .latin { font-size: 13px; }
+  svg { position: absolute; left: 0; top: 0; }
+  svg path { stroke: #222; stroke-width: 1.5; fill: none; }
+</style>
+</head>
+<body>
+<div id="chart"></div>
+<script>
+// 功能資料：七大模組（共 28 項功能，第 28 項拆成兩格顯示）
+// Feature data: 7 modules (28 features; #28 is shown as two boxes)
+const ROOT = "運動地圖";
+const MODULES = [
+  ["會員基礎", ["註冊登入", "個人資料", "通知", "雲端同步"]],
+  ["地圖地點", ["互動地圖", "地點資料庫", "推薦與回憶"]],
+  ["打卡足跡", ["GPS 打卡", "手動打卡", "照片定位補登", "GPX 匯入匯出", "日誌相簿", "成就紀念牆", "統計儀表板"]],
+  ["遊戲化", ["徽章進度", "稀有度", "集章冊", "稱號", "自然探索任務", "季節限定"]],
+  ["行程賽事", ["行程規劃", "安全分享逾時提醒", "天氣", "賽事日曆"]],
+  ["社群", ["好友動態排行榜", "分享揪團", "團體挑戰"]],
+  ["整合管理", ["Strava/Garmin 串接", "管理後台"]],
+];
+
+// 版面參數 / Layout parameters
+const PAD = 30, LEAF_W = 38, LEAF_H = 190, LEAF_GAP = 12, GROUP_GAP = 34;
+const MOD_W = 104, MOD_H = 44, ROOT_W = 220, ROOT_H = 56;
+const Y_ROOT = PAD, Y_MOD = Y_ROOT + ROOT_H + 60, Y_LEAF = Y_MOD + MOD_H + 60;
+
+const chart = document.getElementById("chart");
+const lines = [];
+// 直書：每個中文字一行，英文單字整個一行 / Vertical text: one CJK char per line, whole Latin words per line
+function tokens(text) { return text.match(/[A-Za-z]+|[^\sA-Za-z\/]/g); }
+function leafWidth(text) {
+  const longest = Math.max(...tokens(text).map(t => t.length));
+  return longest > 3 ? 62 : LEAF_W;
+}
+function box(cls, text, x, y, w, h) {
+  const d = document.createElement("div");
+  d.className = "box " + cls;
+  if (cls === "leaf") {
+    for (const t of tokens(text)) {
+      const span = document.createElement("span");
+      if (/^[A-Za-z]+$/.test(t)) span.className = "latin";
+      span.textContent = t;
+      d.appendChild(span);
+    }
+  } else {
+    d.textContent = text;
+  }
+  Object.assign(d.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  chart.appendChild(d);
+}
+// 直角連接線：父節點底部 → 子節點頂部 / Elbow connector from parent bottom to child top
+function elbow(px, py, cx, cy) {
+  const midY = (py + cy) / 2;
+  lines.push(`M${px},${py} V${midY} H${cx} V${cy}`);
+}
+
+let x = PAD;
+const modCenters = [];
+for (const [name, leaves] of MODULES) {
+  const widths = leaves.map(leafWidth);
+  const leavesW = widths.reduce((a, b) => a + b, 0) + (leaves.length - 1) * LEAF_GAP;
+  const slotW = Math.max(leavesW, MOD_W);
+  const modCx = x + slotW / 2;
+  box("module", name, modCx - MOD_W / 2, Y_MOD, MOD_W, MOD_H);
+  modCenters.push(modCx);
+  let lx = modCx - leavesW / 2;
+  leaves.forEach((leaf, i) => {
+    const w = widths[i];
+    box("leaf", leaf, lx, Y_LEAF, w, LEAF_H);
+    elbow(modCx, Y_MOD + MOD_H, lx + w / 2, Y_LEAF);
+    lx += w + LEAF_GAP;
+  });
+  x += slotW + GROUP_GAP;
+}
+const totalW = x - GROUP_GAP + PAD;
+const totalH = Y_LEAF + LEAF_H + PAD;
+const rootCx = totalW / 2;
+box("root", ROOT, rootCx - ROOT_W / 2, Y_ROOT, ROOT_W, ROOT_H);
+for (const cx of modCenters) elbow(rootCx, Y_ROOT + ROOT_H, cx, Y_MOD);
+
+chart.style.width = totalW + "px";
+chart.style.height = totalH + "px";
+chart.insertAdjacentHTML("afterbegin",
+  `<svg width="${totalW}" height="${totalH}"><path d="${lines.join(" ")}"/></svg>`);
+</script>
+</body>
+</html>
