@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>發起揪團</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px"><a href="Groups.dc.html" aria-label="返回揪團列表" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a>
+<p style="margin: 0; font-size: 15px; font-weight: 700">發起揪團</p></header>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 86px; padding: 6px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<label style="display: block; font-size: 14px; font-weight: 700">活動名稱<input type="text" value="合歡山雪季看星星" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"></label>
+<div role="group" aria-label="運動類型"><span style="display: block; font-size: 14px; font-weight: 700">運動類型</span><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
+<sc-for list="{{sports}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for></div></div>
+<label style="display: block; font-size: 14px; font-weight: 700">打卡地點<select style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"><option>合歡山主峰（南投縣）</option><option>七星山（台北市）</option><option>日月潭環湖（南投縣）</option></select></label>
+<div style="display: flex; gap: 10px">
+<label style="display: block; font-size: 14px; font-weight: 700; flex: 1">日期<input type="date" value="2027-01-09" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"></label>
+<label style="display: block; font-size: 14px; font-weight: 700; flex: 1">集合時間<input type="time" value="16:00" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"></label>
+</div>
+<label style="display: block; font-size: 14px; font-weight: 700">集合點<input type="text" value="松雪樓停車場" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20"></label>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="display: block; font-size: 14px; font-weight: 700">人數上限</span>
+<div style="display: flex; align-items: center; gap: 4px">
+<button type="button" onClick="{{dec}}" aria-label="減少人數" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E2DAC6; background: #FFFDF8; font-size: 20px; color: #1E2A20">−</button>
+<span aria-live="polite" style="width: 48px; text-align: center; font-size: 18px; font-weight: 700">{{max}}</span>
+<button type="button" onClick="{{inc}}" aria-label="增加人數" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E2DAC6; background: #FFFDF8; font-size: 20px; color: #1E2A20">+</button>
+</div></div>
+<div role="group" aria-label="難度"><span style="display: block; font-size: 14px; font-weight: 700">難度</span><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
+<sc-for list="{{levels}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for></div></div>
+<div role="group" aria-label="公開範圍"><span style="display: block; font-size: 14px; font-weight: 700">誰可以看到</span><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
+<sc-for list="{{scopes}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for></div></div>
+<label style="display: block; font-size: 14px; font-weight: 700">說明<textarea rows="3" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; border-radius: 12px; border: 1px solid #E2DAC6; background: #FFFDF8; padding: 0 12px; font: inherit; font-weight: 400; color: #1E2A20; height: auto; padding: 10px 12px; line-height: 1.6; resize: none">晚上氣溫可能到 0°C 以下，請穿雪衣，自備頭燈。</textarea></label>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: #F4F0E6; border-top: 1px solid #E2DAC6">
+<button type="button" onClick="{{publish}}" style="width: 100%; height: 50px; border-radius: 25px; border: 0; background: #1F3B26; color: #FFFDF8; font-size: 15px; font-weight: 700">發布揪團</button>
+</div>
+</sc-if>
+<sc-if value="{{published}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 60px 28px 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+<span style="width: 96px; height: 96px; border-radius: 48px; background: #DDE7D2; color: #1F3B26; display: flex; align-items: center; justify-content: center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+<h1 style="margin: 8px 0 0; font-size: 24px; font-weight: 700">揪團已發布！</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6658; line-height: 1.6">合歡山雪季看星星 · 上限 {{max}} 人<br>已通知{{scopeLabel}}，有人報名會通知你。</p>
+<div style="display: flex; gap: 10px; width: 100%; margin-top: 20px">
+<button type="button" onClick="{{restart}}" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 15px">重新示範</button>
+<a href="Groups.dc.html" style="flex: 1; height: 50px; border-radius: 25px; background: #1F3B26; color: #FFFDF8; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">回到揪團列表</a>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sport: '登山', level: '中等', scope: '好友', max: 8, done: false }; }
+  renderVals() {
+    const s = this.state;
+    const opts = (key, list) => list.map(label => { const on = s[key] === label;
+      return { label, on: String(on), bg: on ? '#2F5D3A' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#2F5D3A' : '#E2DAC6',
+        pick: () => this.setState({ [key]: label }) }; });
+    return { editing: !s.done, published: s.done, max: s.max,
+      sports: opts('sport', ['登山', '路跑', '水上', '自行車']), levels: opts('level', ['新手友善', '中等', '進階']),
+      scopes: opts('scope', ['好友', '我的社團', '所有人']),
+      scopeLabel: { 好友: '你的好友', 我的社團: '社團成員', 所有人: '附近的使用者' }[s.scope],
+      dec: () => this.setState({ max: Math.max(2, s.max - 1) }), inc: () => this.setState({ max: Math.min(30, s.max + 1) }),
+      publish: () => this.setState({ done: true }), restart: () => this.setState({ done: false }) };
+  }
+}
+</script>
+</body>
+</html>

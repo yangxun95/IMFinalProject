@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>規劃行程</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Trips.dc.html" aria-label="返回我的行程" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">規劃行程</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 86px; padding: 6px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">地點與路線</h2>
+<div style="display: flex; gap: 12px; align-items: center">
+<svg width="80" height="56" viewBox="0 0 80 56" aria-hidden="true"><rect width="80" height="56" rx="10" fill="#EAF0E2"/><path d="M10 46c10-6 14-18 26-18s14-10 22-16 10-4 12-6" fill="none" stroke="#1F3B26" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="46" r="4" fill="#FFFDF8" stroke="#1F3B26" stroke-width="2"/><circle cx="70" cy="6" r="4" fill="#A85F32"/></svg>
+<div style="flex: 1"><p style="margin: 0; font-size: 16px; font-weight: 700">松雪樓 → 合歡山主峰</p><p style="margin: 2px 0 0; font-size: 12px; color: #5E6658">原路來回 · 南投縣仁愛鄉</p></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; text-align: center">
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px"><p style="margin: 0; font-size: 11px; color: #5E6658">來回距離</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">4.4 km</p></div>
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px"><p style="margin: 0; font-size: 11px; color: #5E6658">爬升</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">+312 m</p></div>
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px"><p style="margin: 0; font-size: 11px; color: #5E6658">預估時間</p><p style="margin: 2px 0 0; font-size: 15px; font-weight: 700">2 時 45 分</p></div>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #5E6658">預估方式：平地每小時 2 km，每爬升 300 m 多加 30 分鐘。</p>
+<button type="button" style="margin-top: 8px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed #8FA88A; background: none; color: #2F5D3A; font-size: 13px">＋ 加入下一個地點（例如 石門山）</button>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">時間</h2>
+<div style="display: flex; gap: 10px">
+<label style="flex: 1; font-size: 13px; color: #5E6658">日期<input type="date" value="2026-12-19" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; height: 44px; font-size: 15px; border: 1px solid #E2DAC6"/></label>
+<label style="flex: 1; font-size: 13px; color: #5E6658">出發<input type="time" value="05:00" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; height: 44px; font-size: 15px; border: 1px solid #E2DAC6"/></label>
+</div>
+<p style="margin: 12px 0 6px; font-size: 13px; color: #5E6658">休息時間</p>
+<div role="group" aria-label="休息時間" style="display: flex; gap: 6px">
+<sc-for list="{{buffers}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1; height: 36px; border-radius: 18px; font-size: 13px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
+</div>
+<div style="margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #DDE7D2; color: #1F3B26; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px">預計下山時間</span><b aria-live="polite" style="font-size: 20px">{{returnTime}}</b></div>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">天氣預報 · 合歡山 12/19</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; text-align: center">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="6">
+<div style="padding: 8px 0; border-radius: 10px; background: {{h.bg}}"><p style="margin: 0; font-size: 11px; color: #5E6658">{{h.t}}</p>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{h.ink}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 4px 0"><path d="{{h.icon}}"/></svg>
+<p style="margin: 0; font-size: 14px; font-weight: 700">{{h.temp}}</p></div>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 13px; color: #1E2A20">降雨 10% · 風速 15 km/h · 日出 06:28</p>
+<p style="margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #F2E1D3; color: #7A4020; font-size: 13px; line-height: 1.5">清晨低於 0°C，步道可能結冰，已在裝備清單加入「冰爪」。</p>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">裝備清單</h2><span style="font-size: 13px; color: #5E6658">{{gearDone}} / {{gearTotal}}</span></div>
+<sc-for list="{{gear}}" as="g" hint-placeholder-count="8">
+<button type="button" role="checkbox" aria-checked="{{g.onStr}}" onClick="{{g.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 0; border: 0; border-top: 1px solid #EEE8DA; background: none; text-align: left; color: #1E2A20; font-size: 15px">
+<span style="width: 22px; height: 22px; border-radius: 6px; flex: none; border: 2px solid {{g.box}}; background: {{g.fill}}; color: #FFFDF8; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
+<span style="flex: 1; text-decoration: {{g.strike}}; color: {{g.fg}}">{{g.name}}</span>
+<sc-if value="{{g.suggested}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #F2E1D3; color: #7A4020">因天氣建議</span></sc-if>
+</button>
+</sc-for>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">同行人</h2>
+<div style="display: flex; gap: 10px">
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{f.toggle}}" aria-pressed="{{f.onStr}}" style="width: 56px; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1E2A20; font-size: 12px">
+<span style="width: 44px; height: 44px; border-radius: 22px; background: {{f.bg}}; color: #FFFDF8; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 3px solid {{f.ring}}; opacity: {{f.opacity}}">{{f.initial}}</span>{{f.name}}</button>
+</sc-for>
+</div>
+<a href="GroupCreate.dc.html" style="display: inline-block; margin-top: 10px; font-size: 13px; color: #2F5D3A; font-weight: 700">想找更多人？改成公開揪團</a>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">緊急聯絡人</h2>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 20px; background: #E9E3D3; display: flex; align-items: center; justify-content: center; font-weight: 700">媽</span>
+<span style="flex: 1"><span style="display: block; font-size: 15px">媽媽</span><span style="display: block; font-size: 12px; color: #5E6658">0912-***-678 · 簡訊＋App 通知</span></span>
+<button type="button" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid #E2DAC6; background: none; color: #1E2A20; font-size: 13px">更換</button></div>
+<p style="margin: 10px 0 0; font-size: 12px; color: #5E6658; line-height: 1.6">出發後會傳位置連結給緊急聯絡人。過了預計下山時間會先提醒你，30 分鐘內沒回應才通知對方。</p>
+</section>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: #F4F0E6; border-top: 1px solid #E2DAC6; display: flex; gap: 10px">
+<button type="button" onClick="{{save}}" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 15px">{{saveLabel}}</button>
+<a href="TripLive.dc.html" style="flex: 2; height: 50px; border-radius: 25px; background: #1F3B26; color: #FFFDF8; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">出發並開啟安全分享</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { buffer: 30, gear: { 0: true, 1: true, 2: true, 5: true, 6: true }, friends: { 0: true, 1: true }, saved: false }; }
+  renderVals() {
+    const s = this.state;
+    const start = 5 * 60, walk = 165;
+    const end = start + walk + s.buffer;
+    const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const SUN = 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2', MOON = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', CLOUD = 'M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z';
+    const H = [['05', MOON, -2], ['06', MOON, -1], ['07', SUN, 0], ['08', SUN, 3], ['09', CLOUD, 5], ['10', CLOUD, 7]];
+    const G = [['頭燈＋備用電池', false], ['保暖層（羽絨衣）', true], ['手套、毛帽', true], ['冰爪', true], ['雨衣', false], ['水 1.5 L', false], ['行動糧', false], ['行動電源', false]];
+    const F = [['小美', '#2F6DA8'], ['大熊', '#A85F32'], ['阿哲', '#8E5BB5'], ['小安', '#5E6658']];
+    return {
+      buffers: [0, 30, 60].map(b => { const on = s.buffer === b;
+        return { label: b ? '+' + b + ' 分' : '不休息', on: String(on), bg: on ? '#2F5D3A' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#2F5D3A' : '#E2DAC6', pick: () => this.setState({ buffer: b }) }; }),
+      returnTime: hhmm(end),
+      hours: H.map(([t, icon, temp]) => ({ t: t + ' 時', icon, temp: temp + '°', ink: temp <= 0 ? '#2F6DA8' : '#A85F32', bg: temp <= 0 ? '#E6EDF2' : '#F4F0E6' })),
+      gear: G.map(([name, suggested], i) => { const on = !!s.gear[i];
+        return { name, suggested, onStr: String(on), box: on ? '#2F5D3A' : '#C8BFA9', fill: on ? '#2F5D3A' : 'transparent', strike: on ? 'line-through' : 'none', fg: on ? '#5E6658' : '#1E2A20',
+          toggle: () => this.setState({ gear: { ...s.gear, [i]: !on } }) }; }),
+      gearDone: G.filter((_, i) => s.gear[i]).length, gearTotal: G.length,
+      friends: F.map(([name, bg], i) => { const on = !!s.friends[i];
+        return { name, bg, initial: name.slice(0, 1), onStr: String(on), ring: on ? '#1F3B26' : 'transparent', opacity: on ? 1 : 0.5, toggle: () => this.setState({ friends: { ...s.friends, [i]: !on } }) }; }),
+      saveLabel: s.saved ? '已儲存' : '儲存行程', save: () => this.setState({ saved: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>

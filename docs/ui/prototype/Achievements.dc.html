@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>成就</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="padding: 20px 20px 12px">
+<p style="margin: 0; font-size: 12px; color: #5E6658">目前稱號 · 北台灣山友</p>
+<h1 style="margin: 2px 0 12px; font-size: 24px; font-weight: 700">我的成就</h1>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #1F3B26; color: #FFFDF8; border-radius: 14px; padding: 10px 12px"><p style="margin: 0; font-size: 11px; opacity: 0.85">徽章</p><p style="margin: 2px 0 0; font-size: 18px; font-weight: 700">14 <span style="font-size: 12px; font-weight: 400">/ 60</span></p></div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 10px 12px"><p style="margin: 0; font-size: 11px; color: #5E6658">集章縣市</p><p style="margin: 2px 0 0; font-size: 18px; font-weight: 700">6 <span style="font-size: 12px; font-weight: 400">/ 22</span></p></div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 10px 12px"><p style="margin: 0; font-size: 11px; color: #5E6658">稱號</p><p style="margin: 2px 0 0; font-size: 18px; font-weight: 700">4 <span style="font-size: 12px; font-weight: 400">/ 18</span></p></div>
+</div>
+</header>
+<div role="tablist" aria-label="成就分類" style="display: flex; margin: 0 20px; border-bottom: 1px solid #E2DAC6">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="flex: 1; height: 44px; border: 0; background: none; font-size: 15px; color: {{t.fg}}; font-weight: {{t.weight}}; border-bottom: 3px solid {{t.line}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 214px; bottom: 72px; overflow-y: auto; padding: 14px 20px 20px; box-sizing: border-box">
+<sc-if value="{{isBadges}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{badges}}" as="b" hint-placeholder-count="9">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 12px 8px; text-align: center; opacity: {{b.opacity}}">
+<div style="width: 52px; height: 52px; margin: 0 auto; border-radius: 26px; background: {{b.tint}}; border: 2px {{b.ringStyle}} {{b.ink}}; color: {{b.ink}}; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg></div>
+<p style="margin: 8px 0 0; font-size: 13px; font-weight: 700">{{b.name}}</p>
+<p style="margin: 2px 0 0; font-size: 11px; color: {{b.ink}}">{{b.rarity}}</p>
+<div style="margin: 6px 6px 0; height: 4px; border-radius: 2px; background: #E2DAC6"><div style="height: 4px; border-radius: 2px; width: {{b.pct}}; background: {{b.ink}}"></div></div>
+<p style="margin: 4px 0 0; font-size: 11px; color: #5E6658">{{b.progress}}</p>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isStamps}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0 0 10px; font-size: 13px; color: #5E6658">在縣市內任一地點打卡，就能蓋上該縣市的章。</p>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{stamps}}" as="s" hint-placeholder-count="22">
+<div style="aspect-ratio: 1; border-radius: 50%; border: 2px {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate({{s.rot}})">
+<span style="font-size: 14px; font-weight: 700">{{s.name}}</span><span style="font-size: 10px">{{s.date}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isTitles}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{titles}}" as="t" hint-placeholder-count="5">
+<div style="background: #FFFDF8; border: 1px solid {{t.border}}; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1"><p style="margin: 0; font-size: 15px; font-weight: 700; color: {{t.fg}}">{{t.name}}</p><p style="margin: 2px 0 0; font-size: 12px; color: #5E6658">{{t.cond}}</p></div>
+<span style="font-size: 12px; padding: 4px 10px; border-radius: 12px; color: {{t.tagFg}}; background: {{t.tagBg}}">{{t.state}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="Nav" active="achievements" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'badges' }; }
+  renderVals() {
+    const tab = this.state.tab;
+    // 稀有度配色：顏色深淺也不同 / Rarity colors also differ in lightness
+    const R = { 普通: ['#5E6658', '#ECE8DD'], 稀有: ['#2F6DA8', '#DCE6F2'], 史詩: ['#6E3FA0', '#E8DEF2'], 傳說: ['#8A5A0E', '#F3E6C8'] };
+    const MT = 'm3 19 6-10 4 6 3-4 5 8z', SNOW = 'M12 2v20M3.5 7l17 10M20.5 7l-17 10', WAVE = 'M2 10c3-3 5 3 8 0s5 3 8 0 4 0 4 0M2 16c3-3 5 3 8 0s5 3 8 0 4 0 4 0',
+      BIKE = 'M5.5 17.5a3.5 3.5 0 1 0 0-.01M18.5 17.5a3.5 3.5 0 1 0 0-.01M5.5 17.5 9 9h6l3.5 8.5M9 9l3 8.5', STAR = 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+      SUN = 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2', MOON = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', PIN = 'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z';
+    const B = [
+      ['初次點亮', '普通', PIN, 1, 1], ['百岳初登', '稀有', MT, 1, 1], ['雪季限定', '史詩', SNOW, 1, 1],
+      ['夜行者', '普通', MOON, 1, 1], ['北部制霸', '稀有', STAR, 7, 10], ['環島騎士', '傳說', BIKE, 3, 12],
+      ['海洋之子', '稀有', WAVE, 1, 5], ['晨跑達人', '普通', SUN, 12, 20], ['縣市旅人', '史詩', PIN, 6, 22],
+    ];
+    const badges = B.map(([name, rarity, icon, n, total]) => {
+      const done = n >= total;
+      return { name, rarity, icon, ink: R[rarity][0], tint: done ? R[rarity][1] : '#F4F0E6', ringStyle: done ? 'solid' : 'dashed',
+        opacity: done ? 1 : 0.85, pct: Math.round(n / total * 100) + '%', progress: done ? '已獲得' : n + ' / ' + total };
+    });
+    const C = ['基隆', '台北', '新北', '桃園', '新竹市', '新竹縣', '苗栗', '台中', '彰化', '南投', '雲林', '嘉義市', '嘉義縣', '台南', '高雄', '屏東', '宜蘭', '花蓮', '台東', '澎湖', '金門', '連江'];
+    const GOT = { 台北: '25.03', 新北: '25.08', 台中: '26.01', 南投: '26.01', 花蓮: '25.10', 宜蘭: '24.07' };
+    const rots = ['-6deg', '4deg', '-2deg', '7deg', '-4deg', '2deg'];
+    const stamps = C.map((name, i) => { const d = GOT[name];
+      return { name, date: d || '', rot: d ? rots[i % 6] : '0deg', border: d ? 'solid #A85F32' : 'dashed #C8BFA9',
+        bg: d ? '#F2E1D3' : 'transparent', fg: d ? '#7A4020' : '#5E6658' }; });
+    const T = [['北台灣山友', '在北部登山點亮 5 個地點', 'eq'], ['雪地行者', '雪季在 3000 m 以上打卡', 'own'], ['破曉跑者', '清晨 6 點前路跑打卡 10 次', 'own'],
+      ['環島騎士', '自行車點亮東西部各 6 個地點', 'lock'], ['南方海人', '在南部水上運動打卡 5 次', 'lock']];
+    const titles = T.map(([name, cond, st]) => ({ name, cond,
+      state: st === 'eq' ? '使用中' : st === 'own' ? '已擁有' : '未解鎖', fg: st === 'lock' ? '#5E6658' : '#1E2A20',
+      border: st === 'eq' ? '#2F5D3A' : '#E2DAC6', tagFg: st === 'lock' ? '#5E6658' : st === 'eq' ? '#FFFDF8' : '#1F3B26',
+      tagBg: st === 'lock' ? '#ECE8DD' : st === 'eq' ? '#2F5D3A' : '#DDE7D2' }));
+    return {
+      tabs: [['badges', '徽章'], ['stamps', '集章冊'], ['titles', '稱號']].map(([id, label]) => {
+        const on = id === tab;
+        return { label, on: String(on), fg: on ? '#1E2A20' : '#5E6658', weight: on ? 700 : 400, line: on ? '#2F5D3A' : 'transparent', pick: () => this.setState({ tab: id }) };
+      }),
+      isBadges: tab === 'badges', isStamps: tab === 'stamps', isTitles: tab === 'titles', badges, stamps, titles,
+    };
+  }
+}
+</script>
+</body>
+</html>

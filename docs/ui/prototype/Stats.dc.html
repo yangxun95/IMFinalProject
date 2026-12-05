@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>統計儀表板</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="padding: 20px 20px 10px; display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">我的足跡</h1>
+<div role="tablist" aria-label="足跡檢視" style="display: flex; background: #E9E3D3; border-radius: 18px; padding: 3px">
+<a href="Footprints.dc.html" role="tab" aria-selected="false" style="height: 30px; padding: 0 16px; border-radius: 15px; color: #5E6658; font-size: 13px; display: flex; align-items: center">日誌</a>
+<span role="tab" aria-selected="true" style="height: 30px; padding: 0 16px; border-radius: 15px; background: #FFFDF8; font-size: 13px; font-weight: 700; display: flex; align-items: center">統計</span>
+</div>
+</header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 70px; bottom: 72px; box-sizing: border-box; padding: 0 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div role="group" aria-label="統計期間" style="display: flex; gap: 6px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 34px; padding: 0 16px; border-radius: 17px; font-size: 13px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</button>
+</sc-for>
+</div>
+<span style="margin-left: auto; font-size: 12px; color: #5E6658">{{rangeLabel}} · 示範資料</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 14px; padding: 12px 14px">
+<p style="margin: 0; font-size: 12px; color: #5E6658">{{k.label}}</p>
+<p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">{{k.value}}<span style="font-size: 13px; font-weight: 400"> {{k.unit}}</span></p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #1F3B26">{{k.delta}}</p>
+</div>
+</sc-for>
+</div>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">運動量 · 距離（km）</h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 10px; font-size: 12px">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{l.color}}"></span>{{l.label}}</span></sc-for>
+</div>
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px 10px; font-size: 12px; min-height: 36px; box-sizing: border-box">
+<p style="margin: 0; font-weight: 700">{{tip.title}}</p>
+<p style="margin: 2px 0 0; color: #5E6658">{{tip.body}}</p>
+</div>
+<div style="position: relative; height: 150px; margin-top: 10px; border-bottom: 1px solid #C8BFA9">
+<div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed #E2DAC6"></div>
+<div style="position: absolute; left: 0; right: 0; top: 75px; border-top: 1px dashed #E2DAC6"></div>
+<span style="position: absolute; right: 0; top: -16px; font-size: 10px; color: #5E6658">{{axisMax}}</span>
+<div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: {{barGap}}">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="12">
+<button type="button" onClick="{{b.pick}}" onMouseEnter="{{b.pick}}" aria-label="{{b.aria}}" style="flex: 1; height: 100%; padding: 0; border: 0; background: {{b.hoverBg}}; border-radius: 4px 4px 0 0; display: flex; flex-direction: column-reverse; gap: 2px; justify-content: flex-start; align-items: center">
+<sc-for list="{{b.segs}}" as="s" hint-placeholder-count="2"><span style="display: block; width: 70%; height: {{s.h}}; background: {{s.color}}; border-radius: {{s.r}}"></span></sc-for>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: {{barGap}}; margin-top: 4px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="12"><span style="flex: 1; text-align: center; font-size: 10px; color: #5E6658">{{b.label}}</span></sc-for>
+</div>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">習慣分析 · 運動類型比例</h2>
+<div role="img" aria-label="{{shareAria}}" style="display: flex; gap: 2px; height: 16px">
+<sc-for list="{{share}}" as="s" hint-placeholder-count="4"><span style="width: {{s.pct}}; background: {{s.color}}; border-radius: 4px"></span></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px">
+<sc-for list="{{share}}" as="s" hint-placeholder-count="4">
+<div><span style="display: flex; align-items: center; gap: 5px; font-size: 12px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{s.color}}"></span>{{s.label}}</span><p style="margin: 2px 0 0; font-size: 16px; font-weight: 700">{{s.pct}}</p></div>
+</sc-for>
+</div>
+<h3 style="margin: 16px 0 8px; font-size: 13px; font-weight: 700">常運動的時段（打卡次數）</h3>
+<div style="display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); gap: 3px; font-size: 11px; color: #5E6658">
+<span></span>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="text-align: center">{{d}}</span></sc-for>
+<sc-for list="{{heat}}" as="c" hint-placeholder-count="32">
+<sc-if value="{{c.isLabel}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center">{{c.text}}</span></sc-if>
+<sc-if value="{{c.isCell}}" hint-placeholder-val="{{ true }}"><span title="{{c.title}}" style="height: 26px; border-radius: 4px; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center">{{c.text}}</span></sc-if>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; color: #5E6658">你最常在<b style="color: #1E2A20">週日清晨</b>運動，平均每月打卡 7.2 次。</p>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">地區分布 · 造訪次數</h2>
+<p style="margin: 2px 0 10px; font-size: 12px; color: #5E6658">已造訪 6 個縣市，還有 16 個縣市等你點亮</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{regions}}" as="r" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 40px; flex: none">{{r.name}}</span>
+<span style="flex: 1; height: 14px"><span style="display: block; height: 14px; width: {{r.pct}}; background: #2F5D3A; border-radius: 0 4px 4px 0"></span></span>
+<span style="width: 28px; text-align: right; font-weight: 700">{{r.n}}</span></div>
+</sc-for>
+</div>
+<a href="Main.dc.html" style="display: inline-block; margin-top: 12px; font-size: 13px; color: #2F5D3A; font-weight: 700">在地圖上查看未點亮的縣市</a>
+</section>
+<section style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">進步趨勢 · 路跑平均配速</h2>
+<p style="margin: 2px 0 8px; font-size: 12px; color: #5E6658">每公里秒數，越低越快 · 比上個月快 7 秒</p>
+<div style="background: #F4F0E6; border-radius: 10px; padding: 6px 10px; font-size: 12px"><b>{{pace.label}}</b> 平均配速 {{pace.value}}</div>
+<div style="position: relative; width: 322px; height: 130px; margin-top: 8px">
+<svg width="322" height="130" viewBox="0 0 322 130" aria-hidden="true" style="position: absolute; inset: 0">
+<line x1="0" y1="20" x2="322" y2="20" stroke="#E2DAC6" stroke-dasharray="3 3"></line><line x1="0" y1="110" x2="322" y2="110" stroke="#C8BFA9"></line>
+<text x="0" y="14" font-size="10" fill="#5E6658">6'10"</text><text x="0" y="104" font-size="10" fill="#5E6658">5'25"</text>
+<polyline points="{{paceLine}}" fill="none" stroke="#D07A34" stroke-width="2" stroke-linejoin="round"></polyline>
+</svg>
+<sc-for list="{{pacePts}}" as="p" hint-placeholder-count="6">
+<button type="button" onClick="{{p.pick}}" onMouseEnter="{{p.pick}}" aria-label="{{p.aria}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; width: 28px; height: 28px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center">
+<span style="width: {{p.size}}; height: {{p.size}}; border-radius: 50%; background: #D07A34; border: 2px solid #FFFDF8"></span></button>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; padding: 0 16px 0 30px; font-size: 10px; color: #5E6658">
+<sc-for list="{{pacePts}}" as="p" hint-placeholder-count="6"><span>{{p.label}}</span></sc-for>
+</div>
+</section>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="Nav" active="footprints" hint-size="390px,72px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { period: 'year', bar: null, pace: 5 }; }
+  renderVals() {
+    const { period } = this.state;
+    // 固定順序的運動配色 / Fixed-order sport colors: 登山、水上、路跑、自行車
+    const SP = [['登山', '#2E8540'], ['水上', '#2F6DA8'], ['路跑', '#D07A34'], ['自行車', '#8E5BB5']];
+    const DATA = {
+      year: { range: '2026 年', labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], unit: '月',
+        rows: [[8,0,22,30],[4,0,18,0],[10,0,25,40],[12,0,20,35],[9,6,24,30],[6,14,15,20],[5,18,10,25],[4,16,12,30],[10,4,20,35],[14,0,22,48],[9,0,30,29],[3,0,8,0]],
+        kpi: [['96', '+12% 比去年'], ['7,820', '+25% 比去年'], ['86', '+21 次 比去年']], prevDist: 593, cmp: '比去年' },
+      month: { range: '2026 年 11 月', labels: ['第1週', '第2週', '第3週', '第4週'], unit: '',
+        rows: [[3,0,8,10],[0,0,10,0],[4,0,6,19],[2,0,6,0]], kpi: [['9.5', '-1.2 h 比上月'], ['860', '-18% 比上月'], ['8', '-2 次 比上月']], prevDist: 84, cmp: '比上月' },
+      week: { range: '11/23–11/29', labels: ['一', '二', '三', '四', '五', '六', '日'], unit: '',
+        rows: [[0,0,0,0],[0,0,5,0],[0,0,0,0],[2,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,10.5,0]], kpi: [['2.8', '+0.6 h 比上週'], ['140', '+40 m 比上週'], ['3', '+1 次 比上週']], prevDist: 14, cmp: '比上週' },
+    }[period];
+    const totals = DATA.rows.map(r => r.reduce((a, b) => a + b, 0));
+    const dist = totals.reduce((a, b) => a + b, 0);
+    const max = Math.max(...totals) || 1;
+    const axisMax = Math.ceil(max / 10) * 10;
+    const lastIdx = totals.map((t, i) => t > 0 ? i : -1).filter(i => i >= 0).pop();
+    const sel = this.state.bar ?? lastIdx;
+    const bars = DATA.rows.map((r, i) => {
+      const segs = r.map((v, j) => ({ v, color: SP[j][1] })).filter(s => s.v > 0);
+      return { label: DATA.labels[i], hoverBg: i === sel ? '#EFEADF' : 'transparent',
+        aria: DATA.labels[i] + DATA.unit + ' 共 ' + totals[i] + ' km',
+        segs: segs.map((s, k) => ({ color: s.color, h: (s.v / axisMax * 148).toFixed(1) + 'px', r: k === segs.length - 1 ? '4px 4px 0 0' : '0' })),
+        pick: () => this.setState({ bar: i }) };
+    });
+    const sr = DATA.rows[sel] || [0, 0, 0, 0];
+    const tip = { title: DATA.labels[sel] + DATA.unit + ' · 共 ' + totals[sel] + ' km',
+      body: SP.map(([n], j) => n + ' ' + sr[j]).join('　') };
+    const dp = Math.round((dist - DATA.prevDist) / DATA.prevDist * 100);
+    const kpis = [
+      { label: '總距離', value: dist.toLocaleString(), unit: 'km', delta: (dp >= 0 ? '+' : '') + dp + '% ' + DATA.cmp },
+      { label: '運動時數', value: DATA.kpi[0][0], unit: '小時', delta: DATA.kpi[0][1] },
+      { label: '累積爬升', value: DATA.kpi[1][0], unit: 'm', delta: DATA.kpi[1][1] },
+      { label: '打卡次數', value: DATA.kpi[2][0], unit: '次', delta: DATA.kpi[2][1] },
+    ];
+    const sums = SP.map((_, j) => DATA.rows.reduce((a, r) => a + r[j], 0));
+    const share = SP.map(([label, color], j) => ({ label, color, pct: Math.round(sums[j] / (dist || 1) * 100) + '%' }));
+    const DAYS = ['一', '二', '三', '四', '五', '六', '日'];
+    const SLOTS = [['清晨', [1,0,1,2,0,6,9]], ['上午', [0,1,0,0,1,5,4]], ['下午', [0,0,1,0,0,3,2]], ['晚上', [3,2,4,1,2,0,0]]];
+    const RAMP = ['#EEEAE0', '#C9DDC6', '#8FBF92', '#4F9659', '#2E6B3A'];
+    const heat = [];
+    SLOTS.forEach(([slot, vals]) => {
+      heat.push({ isLabel: true, isCell: false, text: slot });
+      vals.forEach((v, i) => { const lvl = Math.min(4, Math.ceil(v / 2));
+        heat.push({ isLabel: false, isCell: true, text: v ? String(v) : '', title: '週' + DAYS[i] + slot + ' ' + v + ' 次', bg: RAMP[lvl], fg: lvl >= 3 ? '#FFFDF8' : '#1E2A20' }); });
+    });
+    const REG = [['台北', 18], ['南投', 11], ['花蓮', 7], ['新北', 6], ['台中', 4], ['宜蘭', 2]];
+    const regions = REG.map(([name, n]) => ({ name, n, pct: Math.round(n / 18 * 100) + '%' }));
+    const PACE = [['6月', 365], ['7月', 358], ['8月', 350], ['9月', 344], ['10月', 338], ['11月', 331]];
+    const px = i => 44 + i * 52, py = s => 20 + (370 - s) / (370 - 325) * 90;
+    const fmt = s => Math.floor(s / 60) + "'" + String(s % 60).padStart(2, '0') + '"';
+    const ps = this.state.pace;
+    return {
+      periods: [['week', '週'], ['month', '月'], ['year', '年']].map(([id, label]) => { const on = id === period;
+        return { label, on: String(on), bg: on ? '#1F3B26' : '#FFFDF8', fg: on ? '#FFFDF8' : '#1E2A20', border: on ? '#1F3B26' : '#E2DAC6',
+          pick: () => this.setState({ period: id, bar: null }) }; }),
+      rangeLabel: DATA.range, kpis, legend: SP.map(([label, color]) => ({ label, color })), tip, bars, axisMax: axisMax + ' km',
+      barGap: DATA.rows.length > 8 ? '4px' : '10px', share,
+      shareAria: '運動類型比例：' + share.map(s => s.label + ' ' + s.pct).join('、'),
+      days: DAYS, heat, regions,
+      paceLine: PACE.map(([, s], i) => px(i) + ',' + py(s).toFixed(1)).join(' '),
+      pacePts: PACE.map(([label, s], i) => ({ label, left: (px(i) - 14) + 'px', top: (py(s) - 14).toFixed(1) + 'px', size: i === ps ? '14px' : '10px',
+        aria: label + ' 平均配速 ' + fmt(s), pick: () => this.setState({ pace: i }) })),
+      pace: { label: PACE[ps][0], value: fmt(PACE[ps][1]) + ' /km' },
+    };
+  }
+}
+</script>
+</body>
+</html>

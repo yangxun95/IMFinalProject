@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 運動地圖主題：套用在 AndroidManifest 的 application 上，元件會自動用對顏色。
+     App theme: apply on <application> in AndroidManifest so components pick up the right colors. -->
+<resources>
+    <style name="Theme.SportMap" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/forest</item>
+        <item name="colorOnPrimary">@color/text_on_dark</item>
+        <item name="colorPrimaryContainer">@color/sage</item>
+        <item name="colorOnPrimaryContainer">@color/forest_dark</item>
+        <item name="colorSecondary">@color/forest_dark</item>
+        <item name="colorOnSecondary">@color/text_on_dark</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/border</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- 主要按鈕 / Primary button -->
+    <style name="Widget.SportMap.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/forest_dark</item>
+        <item name="android:textColor">@color/text_on_dark</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+    </style>
+
+    <!-- 次要按鈕 / Secondary (outlined) button -->
+    <style name="Widget.SportMap.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/forest</item>
+        <item name="android:textColor">@color/forest</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+    </style>
+
+    <!-- 卡片 / Card -->
+    <style name="Widget.SportMap.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="contentPadding">@dimen/card_padding</item>
+    </style>
+</resources>

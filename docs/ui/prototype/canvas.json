@@ -1,0 +1,355 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Achievements.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "4 成就／集章冊／稱號",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Admin.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "20 管理後台（網頁版）",
+      "w": 1440,
+      "x": 2350,
+      "y": 4128
+    },
+    "Challenge.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "14 團體挑戰",
+      "w": 390,
+      "x": 2350,
+      "y": 2764
+    },
+    "CheckIn.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "3 打卡流程",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "EventDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "30 賽事詳情／完賽點亮",
+      "w": 390,
+      "x": 1880,
+      "y": 7016
+    },
+    "Events.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "29 賽事日曆",
+      "w": 390,
+      "x": 1410,
+      "y": 7016
+    },
+    "Footprints.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "5 足跡（時間軸日誌）",
+      "w": 390,
+      "x": 0,
+      "y": 1400
+    },
+    "GroupCreate.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "13 發起揪團",
+      "w": 390,
+      "x": 1880,
+      "y": 2764
+    },
+    "GroupDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "12 揪團詳情／報名",
+      "w": 390,
+      "x": 1410,
+      "y": 2764
+    },
+    "Groups.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "11 揪團列表",
+      "w": 390,
+      "x": 940,
+      "y": 2764
+    },
+    "GuestGate.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "25 訪客模式：打卡前請註冊",
+      "w": 390,
+      "x": 1880,
+      "y": 5650
+    },
+    "Integrations.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "18 Strava／Garmin 串接",
+      "w": 390,
+      "x": 1410,
+      "y": 4128
+    },
+    "Journal.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "6 日誌詳情／寫日誌",
+      "w": 390,
+      "x": 470,
+      "y": 1400
+    },
+    "Leaderboard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "10 好友排行榜",
+      "w": 390,
+      "x": 470,
+      "y": 2764
+    },
+    "Login.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "23 登入／忘記密碼",
+      "w": 390,
+      "x": 940,
+      "y": 5650
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "1 地圖首頁",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Nav.dc.html": {
+      "h": 72,
+      "title": "元件：底部導覽列",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "Notifications.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "17 通知中心",
+      "w": 390,
+      "x": 940,
+      "y": 4128
+    },
+    "Onboarding.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "24 新手設定 3 步",
+      "w": 390,
+      "x": 1410,
+      "y": 5650
+    },
+    "PlaceDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "2 地點詳情",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Privacy.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "19 隱私與雲端同步",
+      "w": 390,
+      "x": 1880,
+      "y": 4128
+    },
+    "Profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "15 我的（個人主頁）",
+      "w": 390,
+      "x": 0,
+      "y": 4128
+    },
+    "ProfileEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "16 編輯個人資料",
+      "w": 390,
+      "x": 470,
+      "y": 4128
+    },
+    "Register.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "22 註冊＋Email 驗證",
+      "w": 390,
+      "x": 470,
+      "y": 5650
+    },
+    "Social.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "9 社群動態",
+      "w": 390,
+      "x": 0,
+      "y": 2764
+    },
+    "Stats.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "7 統計儀表板",
+      "w": 390,
+      "x": 940,
+      "y": 1400
+    },
+    "TripLive.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "28 行進中：安全分享與逾時提醒",
+      "w": 390,
+      "x": 940,
+      "y": 7016
+    },
+    "TripPlan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "27 規劃行程（天氣／裝備／同行人）",
+      "w": 390,
+      "x": 470,
+      "y": 7016
+    },
+    "Trips.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "26 我的行程",
+      "w": 390,
+      "x": 0,
+      "y": 7016
+    },
+    "Welcome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "21 歡迎介紹",
+      "w": 390,
+      "x": 0,
+      "y": 5650
+    },
+    "YearReview.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "8 年度回顧",
+      "w": 390,
+      "x": 1410,
+      "y": 1400
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-05T08:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "title",
+    "footprints",
+    "social",
+    "me",
+    "auth",
+    "trips"
+  ],
+  "notes": {
+    "auth": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "登入註冊 · 第五批",
+      "w": 240,
+      "x": 0,
+      "y": 5390
+    },
+    "footprints": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "足跡 · 第二批",
+      "w": 240,
+      "x": 0,
+      "y": 1140
+    },
+    "me": {
+      "kind": "title1",
+      "maxW": 3790,
+      "text": "我的＋管理後台 · 第四批",
+      "w": 240,
+      "x": 0,
+      "y": 3868
+    },
+    "social": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "社群 · 第三批",
+      "w": 240,
+      "x": 0,
+      "y": 2504
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "運動地圖 · UI 原型 第一批",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "trips": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "行程賽事 · 第六批",
+      "w": 240,
+      "x": 0,
+      "y": 6756
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "PlaceDetail.dc.html",
+    "CheckIn.dc.html",
+    "Achievements.dc.html",
+    "Nav.dc.html",
+    "Footprints.dc.html",
+    "Journal.dc.html",
+    "Stats.dc.html",
+    "YearReview.dc.html",
+    "Social.dc.html",
+    "Leaderboard.dc.html",
+    "Groups.dc.html",
+    "GroupDetail.dc.html",
+    "GroupCreate.dc.html",
+    "Challenge.dc.html",
+    "Profile.dc.html",
+    "ProfileEdit.dc.html",
+    "Notifications.dc.html",
+    "Integrations.dc.html",
+    "Privacy.dc.html",
+    "Admin.dc.html",
+    "Welcome.dc.html",
+    "Register.dc.html",
+    "Login.dc.html",
+    "Onboarding.dc.html",
+    "GuestGate.dc.html",
+    "Trips.dc.html",
+    "TripPlan.dc.html",
+    "TripLive.dc.html",
+    "Events.dc.html",
+    "EventDetail.dc.html"
+  ],
+  "pages": [],
+  "title": "運動地圖 UI 原型"
+}

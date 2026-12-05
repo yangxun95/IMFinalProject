@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>隱私與雲端同步</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Profile.dc.html" aria-label="返回我的" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">隱私與雲端同步</p></header>
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 6px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">隱私</h2>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 0 14px; padding: 14px">
+<p style="margin: 0 0 8px; font-size: 15px">誰可以看到我的足跡</p>
+<div role="group" aria-label="足跡公開範圍" style="display: flex; background: #E9E3D3; border-radius: 20px; padding: 3px">
+<sc-for list="{{scopes}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1; height: 36px; border-radius: 18px; border: 0; background: {{o.bg}}; color: #1E2A20; font-size: 13px; font-weight: {{o.weight}}">{{o.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #5E6658">{{scopeDesc}}</p>
+</div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 0 14px"><sc-for list="{{privacy}}" as="t" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: {{t.line}}">
+<span style="flex: 1"><span style="display: block; font-size: 15px">{{t.label}}</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #5E6658">{{t.desc}}</span></span>
+<button type="button" role="switch" aria-checked="{{t.onStr}}" aria-label="{{t.label}}" onClick="{{t.toggle}}" style="flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; background: {{t.track}}; display: flex; justify-content: {{t.knob}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8"></span></button>
+</div>
+</sc-for></div>
+<h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">雲端同步</h2>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 0 14px; padding: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 40px; height: 40px; border-radius: 20px; background: {{syncBg}}; color: {{syncFg}}; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"></path></svg></span>
+<span style="flex: 1"><span aria-live="polite" style="display: block; font-size: 15px; font-weight: 700">{{syncTitle}}</span><span style="display: block; font-size: 12px; color: #5E6658">{{syncSub}}</span></span>
+<button type="button" onClick="{{syncNow}}" style="height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid #2F5D3A; background: none; color: #2F5D3A; font-size: 14px">立即同步</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; text-align: center">
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px"><p style="margin: 0; font-size: 15px; font-weight: 700">86</p><p style="margin: 0; font-size: 11px; color: #5E6658">打卡紀錄</p></div>
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px"><p style="margin: 0; font-size: 15px; font-weight: 700">412</p><p style="margin: 0; font-size: 11px; color: #5E6658">照片</p></div>
+<div style="background: #F4F0E6; border-radius: 10px; padding: 8px"><p style="margin: 0; font-size: 15px; font-weight: 700">1.2 GB</p><p style="margin: 0; font-size: 11px; color: #5E6658">雲端用量</p></div>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; color: #5E6658">換新手機時登入同一個帳號，就會自動還原所有足跡、照片與徽章。</p>
+</div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 0 14px"><sc-for list="{{syncOpts}}" as="t" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: {{t.line}}">
+<span style="flex: 1"><span style="display: block; font-size: 15px">{{t.label}}</span><span style="display: block; margin-top: 2px; font-size: 12px; color: #5E6658">{{t.desc}}</span></span>
+<button type="button" role="switch" aria-checked="{{t.onStr}}" aria-label="{{t.label}}" onClick="{{t.toggle}}" style="flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; background: {{t.track}}; display: flex; justify-content: {{t.knob}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8"></span></button>
+</div>
+</sc-for></div>
+<div style="background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 0 14px">
+<button type="button" style="width: 100%; height: 50px; border: 0; border-bottom: 1px solid #EEE8DA; background: none; text-align: left; font-size: 15px; color: #1E2A20">匯出我的資料（GPX＋照片）</button>
+<button type="button" style="width: 100%; height: 50px; border: 0; background: none; text-align: left; font-size: 15px; color: #7A4020">刪除帳號</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { scope: 'friends', blur: true, rank: true, live: true, wifi: true, autoBackup: true, sync: 'done' }; }
+  renderVals() {
+    const s = this.state;
+    const sw = (key, label, extra) => { const on = !!this.state[key];
+      return { label, onStr: String(on), track: on ? '#2F5D3A' : '#C8BFA9', knob: on ? 'flex-end' : 'flex-start', toggle: () => this.setState({ [key]: !on }), ...(extra || {}) }; };
+    const rows = list => list.map((t, i) => ({ ...t, line: i < list.length - 1 ? '1px solid #EEE8DA' : '0' }));
+    const SC = { all: ['所有人', '任何人都能看到你的足跡與日誌'], friends: ['只有好友', '只有好友能看到你的足跡與日誌'], me: ['只有我', '足跡不公開，排行榜也不會顯示你'] };
+    const syncing = s.sync === 'syncing';
+    return {
+      scopes: Object.entries(SC).map(([id, [label]]) => { const on = s.scope === id;
+        return { label, on: String(on), bg: on ? '#FFFDF8' : 'transparent', weight: on ? 700 : 400, pick: () => this.setState({ scope: id }) }; }),
+      scopeDesc: SC[s.scope][1],
+      privacy: rows([sw('blur', '模糊住家附近的位置', { desc: '設定的住家 500 公尺內，地圖不顯示精確位置' }), sw('rank', '在好友排行榜顯示我', { desc: '關閉後你仍看得到排行榜' }),
+        sw('live', '揪團中分享即時位置', { desc: '只在揪團活動進行中，分享給同團成員' })]),
+      syncOpts: rows([sw('autoBackup', '自動備份', { desc: '打卡與日誌儲存後自動上傳' }), sw('wifi', '只在 Wi‑Fi 上傳照片', { desc: '節省行動數據，山上訊號差時會先存在手機' })]),
+      syncTitle: syncing ? '同步中…' : '已同步', syncSub: syncing ? '正在上傳 3 張照片' : '上次同步：剛剛', syncBg: syncing ? '#F2E1D3' : '#DDE7D2', syncFg: syncing ? '#7A4020' : '#1F3B26',
+      syncNow: () => { this.setState({ sync: 'syncing' }); setTimeout(() => this.setState({ sync: 'done' }), 1500); },
+    };
+  }
+}
+</script>
+</body>
+</html>

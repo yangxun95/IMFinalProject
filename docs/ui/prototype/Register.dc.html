@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>註冊</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<header style="display: flex; align-items: center; gap: 4px; padding: 14px 12px 6px; height: 64px; box-sizing: border-box"><a href="Welcome.dc.html" aria-label="返回" style="width: 44px; height: 44px; flex: none; color: #1E2A20; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><p style="margin: 0; flex: 1; font-size: 16px; font-weight: 700">{{headTitle}}</p></header>
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 6px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; color: #5E6658">用 Email 建立帳號，開始點亮你的台灣地圖。</p>
+<label style="display: block; font-size: 14px; font-weight: 700">Email<input type="email" autocomplete="email" value="{{email}}" onChange="{{on_email}}" placeholder="you@example.com" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid {{emailBorder}}"/></label>
+<sc-if value="{{emailErr}}" hint-placeholder-val="{{ false }}"><p style="margin: -8px 0 0; font-size: 12px; color: #7A4020">Email 格式不正確</p></sc-if>
+<label style="display: block; font-size: 14px; font-weight: 700">密碼<input type="{{pwType}}" autocomplete="new-password" value="{{pw}}" onChange="{{on_pw}}"  style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid {{pwBorder}}"/></label>
+<div style="margin-top: -6px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{r.fg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg>{{r.text}}</span></sc-for>
+<button type="button" onClick="{{togglePw}}" style="align-self: flex-start; height: 32px; padding: 0; border: 0; background: none; color: #2F5D3A; font-size: 13px">{{pwToggleLabel}}</button>
+</div>
+<label style="display: block; font-size: 14px; font-weight: 700">再輸入一次密碼<input type="{{pwType}}" autocomplete="new-password" value="{{pw2}}" onChange="{{on_pw2}}"  style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid {{pw2Border}}"/></label>
+<sc-if value="{{pw2Err}}" hint-placeholder-val="{{ false }}"><p style="margin: -8px 0 0; font-size: 12px; color: #7A4020">兩次輸入的密碼不一樣</p></sc-if>
+<button type="button" role="checkbox" aria-checked="{{agreeStr}}" onClick="{{toggleAgree}}" style="display: flex; align-items: center; gap: 10px; padding: 4px 0; border: 0; background: none; text-align: left; font-size: 14px; color: #1E2A20">
+<span style="width: 24px; height: 24px; border-radius: 6px; flex: none; border: 2px solid {{agreeBox}}; background: {{agreeFill}}; color: #FFFDF8; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
+我同意服務條款與隱私權政策</button>
+<button type="button" onClick="{{submit}}" aria-disabled="{{disabledStr}}" style="height: 52px; border-radius: 26px; border: 0; background: {{submitBg}}; color: #FFFDF8; font-size: 16px; font-weight: 700">建立帳號</button>
+<p style="margin: 0; text-align: center; font-size: 14px; color: #5E6658">已經有帳號？<a href="Login.dc.html" style="color: #2F5D3A; font-weight: 700">登入</a></p>
+<p style="margin: 0; font-size: 12px; color: #5E6658; text-align: center">示範：可以直接按「填入示範資料」</p>
+<button type="button" onClick="{{fillDemo}}" style="align-self: center; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px dashed #8FA88A; background: none; color: #2F5D3A; font-size: 13px">填入示範資料</button>
+</div>
+</sc-if>
+<sc-if value="{{isVerify}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 64px; height: 64px; border-radius: 32px; background: #DDE7D2; color: #1F3B26; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">到信箱收驗證碼</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5E6658">我們寄了 6 位數驗證碼到 <b style="color: #1E2A20">{{email}}</b>，10 分鐘內有效。</p>
+<label style="display: block; font-size: 14px; font-weight: 700">驗證碼<input type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="{{code}}" onChange="{{on_code}}" placeholder="123456" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 48px; border-radius: 12px; background: #FFFDF8; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1E2A20; border: 1px solid #E2DAC6; font-size: 24px; letter-spacing: 10px; text-align: center"/></label>
+<sc-if value="{{codeOk}}" hint-placeholder-val="{{ false }}">
+<a href="Onboarding.dc.html" style="height: 52px; border-radius: 26px; background: #1F3B26; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">驗證並繼續</a>
+</sc-if>
+<sc-if value="{{codeNotOk}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; height: 52px; border-radius: 26px; background: #C8BFA9; color: #FFFDF8; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">輸入 6 位數字後繼續</p>
+</sc-if>
+<p style="margin: 0; font-size: 13px; color: #5E6658; text-align: center">沒收到？請檢查垃圾郵件，或 58 秒後重新寄送</p>
+<button type="button" onClick="{{backToForm}}" style="height: 40px; border: 0; background: none; color: #2F5D3A; font-size: 14px">修改 Email</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 'form', email: '', pw: '', pw2: '', agree: false, showPw: false, tried: false, code: '' }; }
+  renderVals() {
+    const s = this.state;
+    const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email);
+    const lenOk = s.pw.length >= 8, mixOk = /[A-Za-z]/.test(s.pw) && /[0-9]/.test(s.pw);
+    const matchOk = s.pw2 !== '' && s.pw2 === s.pw;
+    const ok = emailOk && lenOk && mixOk && matchOk && s.agree;
+    const set = k => e => this.setState({ [k]: e.target.value });
+    const border = bad => bad ? '#A85F32' : '#E2DAC6';
+    const rule = (good, text) => ({ text, fg: good ? '#1F3B26' : '#5E6658', icon: good ? 'm5 12 5 5 9-10' : 'M8 12h8' });
+    return {
+      isForm: s.step === 'form', isVerify: s.step === 'verify', headTitle: s.step === 'form' ? '建立帳號' : 'Email 驗證',
+      email: s.email, pw: s.pw, pw2: s.pw2, code: s.code,
+      on_email: set('email'), on_pw: set('pw'), on_pw2: set('pw2'), on_code: e => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6) }),
+      emailErr: s.tried && !emailOk, pw2Err: s.tried && !matchOk,
+      emailBorder: border(s.tried && !emailOk), pwBorder: border(s.tried && !(lenOk && mixOk)), pw2Border: border(s.tried && !matchOk),
+      pwType: s.showPw ? 'text' : 'password', pwToggleLabel: s.showPw ? '隱藏密碼' : '顯示密碼', togglePw: () => this.setState({ showPw: !s.showPw }),
+      rules: [rule(lenOk, '至少 8 個字元'), rule(mixOk, '同時包含英文字母和數字')],
+      agreeStr: String(s.agree), agreeBox: s.agree ? '#2F5D3A' : (s.tried ? '#A85F32' : '#C8BFA9'), agreeFill: s.agree ? '#2F5D3A' : 'transparent',
+      toggleAgree: () => this.setState({ agree: !s.agree }),
+      disabledStr: String(!ok), submitBg: ok ? '#1F3B26' : '#8A9A86',
+      submit: () => ok ? this.setState({ step: 'verify' }) : this.setState({ tried: true }),
+      fillDemo: () => this.setState({ email: 'trail@example.com', pw: 'hiking2026', pw2: 'hiking2026', agree: true }),
+      codeOk: s.code.length === 6, codeNotOk: s.code.length !== 6, backToForm: () => this.setState({ step: 'form' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>訪客模式</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}button{font-family:inherit;cursor:pointer}
+.scroll{overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8FA88A transparent}
+.scroll>*{flex-shrink:0}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#8FA88A;border-radius:3px}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Noto Sans TC', sans-serif; color: #1E2A20">
+<div style="padding: 16px 20px 8px; display: flex; align-items: center; gap: 10px">
+<span style="font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #E9E3D3; color: #1E2A20">訪客模式</span>
+<p style="margin: 0; flex: 1; font-size: 13px; color: #5E6658">可以先逛地圖，打卡需要帳號</p>
+<a href="Login.dc.html" style="font-size: 14px; color: #2F5D3A; font-weight: 700; height: 40px; display: flex; align-items: center">登入</a>
+</div>
+<div style="display: flex; justify-content: center; padding-top: 10px">
+<svg width="300" height="470" viewBox="40 0 240 330" aria-label="台灣地圖，訪客看到的地點都尚未點亮" role="img">
+<path d="M170 20c20 10 40 30 44 60s-10 70-20 110-30 90-50 110c-14 12-24 0-26-20s-10-60-20-90-24-60-16-90 28-50 48-60c14-6 26-6 40-20z" fill="#DDE7D2" stroke="#8FA88A" stroke-width="1.5"/>
+<sc-for list="{{pins}}" as="p" hint-placeholder-count="6"><g transform="translate({{p.x}} {{p.y}})"><path d="M0 0s10-10 10-18a10 10 0 0 0-20 0c0 8 10 18 10 18z" fill="#A3A39B"/><circle cx="0" cy="-18" r="3.5" fill="#FFFDF8"/></g></sc-for>
+</svg>
+</div>
+<button type="button" onClick="{{open}}" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); height: 52px; padding: 0 28px; border-radius: 26px; border: 0; background: #1F3B26; color: #FFFDF8; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(31,59,38,0.3)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>打卡</button>
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; background: rgba(30,42,32,0.45)"></div>
+<div role="dialog" aria-label="註冊後才能打卡" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F4F0E6; border-radius: 24px 24px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #C8BFA9"></span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">建立帳號，點亮第一個地點</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6658; line-height: 1.6">打卡紀錄、徽章和照片都會存在你的帳號裡，換手機也不會不見。</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{perks}}" as="k" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span style="width: 24px; height: 24px; border-radius: 12px; background: #DDE7D2; color: #1F3B26; display: flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>{{k}}</span></sc-for>
+</div>
+<a href="Register.dc.html" style="height: 52px; border-radius: 26px; font-size: 16px; display: flex; align-items: center; justify-content: center; background: #1F3B26; color: #FFFDF8; font-weight: 700">建立帳號（約 1 分鐘）</a>
+<a href="Login.dc.html" style="height: 52px; border-radius: 26px; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 1px solid #1F3B26; color: #1F3B26">我已經有帳號，登入</a>
+<button type="button" onClick="{{close}}" style="height: 44px; border: 0; background: none; color: #5E6658; font-size: 14px">繼續逛逛</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: true }; }
+  renderVals() {
+    const P = [[150, 82], [118, 150], [176, 168], [140, 222], [104, 238], [160, 284]];
+    return { pins: P.map(([x, y]) => ({ x, y })), isOpen: this.state.open,
+      perks: ['GPS 打卡點亮地圖，解鎖「初次點亮」徽章', '日誌、照片自動存到雲端', '加入好友排行榜和揪團'],
+      open: () => this.setState({ open: true }), close: () => this.setState({ open: false }) };
+  }
+}
+</script>
+</body>
+</html>
