@@ -2,6 +2,7 @@
 <!-- 主畫面：上面放各分頁內容，下面是底部選單 / Main screen: tab content on top, bottom navigation below -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
