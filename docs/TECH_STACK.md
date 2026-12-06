@@ -22,7 +22,7 @@ Android App（Java）  ──HTTP／JSON──▶  Spring Boot 後端（Java） 
 | 定位 | Google Play services 的 FusedLocationProviderClient | GPS 打卡 |
 | 照片 EXIF | androidx.exifinterface | 讀照片的拍攝位置與時間（照片補登） |
 | 圖片載入 | Glide | 日誌相簿 |
-| 圖表 | MPAndroidChart | 統計儀表板。放在 JitPack，骨架還沒加，由工作包 F 加入（要在 `settings.gradle.kts` 加 `maven("https://jitpack.io")`） |
+| 圖表 | 自製圖表元件（`stats/StackedBarChartView.java`、`stats/LineChartView.java`） | 統計儀表板的長條圖與折線圖，配色、間距和點選效果與 UI 原型一致，不需要外部圖表套件 |
 
 ## 後端：Spring Boot（Java 17）
 

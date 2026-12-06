@@ -17,6 +17,11 @@ import androidx.test.core.app.ApplicationProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.checkin.CheckInActivity;
+import com.sportmap.app.footprint.JournalActivity;
+import com.sportmap.app.footprint.YearReviewActivity;
+import com.sportmap.app.stats.LineChartView;
+import com.sportmap.app.stats.StackedBarChartView;
+import com.google.android.material.chip.ChipGroup;
 import com.sportmap.app.common.demo.DemoData;
 import com.sportmap.app.common.model.Place;
 import com.sportmap.app.map.TaiwanMapView;
@@ -107,5 +112,71 @@ public class ScreenSmokeTest {
             activity.findViewById(R.id.btn_restart).performClick();
             assertEquals(View.VISIBLE, activity.findViewById(R.id.step_method).getVisibility());
         }
+    }
+
+    // ===== 第二批 / Batch 2 =====
+
+    private MainActivity openFootprints() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_footprints);
+        ShadowLooper.idleMainLooper();
+        return activity;
+    }
+
+    @Test
+    public void timelineFiltersBySport() {
+        MainActivity activity = openFootprints();
+        LinearLayout list = activity.findViewById(R.id.list_entries);
+        int all = list.getChildCount();
+        ChipGroup chips = activity.findViewById(R.id.chip_group_sport);
+        chips.getChildAt(1).performClick();   // 登山 / hiking
+        ShadowLooper.idleMainLooper();
+        assertEquals(true, list.getChildCount() < all && list.getChildCount() > 0);
+    }
+
+    @Test
+    public void statsDashboardSwitchesPeriodsAndSelects() {
+        MainActivity activity = openFootprints();
+        activity.findViewById(R.id.segment_right).performClick();   // 統計 / stats
+        ShadowLooper.idleMainLooper();
+        StackedBarChartView bars = activity.findViewById(R.id.chart_bars);
+        assertNotNull(bars);
+        ChipGroup periods = activity.findViewById(R.id.chip_group_period);
+        for (int i = 0; i < periods.getChildCount(); i++) {
+            periods.getChildAt(i).performClick();
+            ShadowLooper.idleMainLooper();
+            bars.selectBar(0);
+        }
+        bars.selectBar(3);
+        assertEquals(true, ((TextView) activity.findViewById(R.id.text_bar_title)).getText().toString().startsWith("4"));
+        LineChartView pace = activity.findViewById(R.id.chart_pace);
+        pace.selectPoint(0);
+        assertEquals(true, ((TextView) activity.findViewById(R.id.text_pace)).getText().toString().startsWith("6月"));
+        activity.findViewById(R.id.segment_left).performClick();   // 回到日誌 / back to journal
+        ShadowLooper.idleMainLooper();
+        assertNotNull(activity.findViewById(R.id.list_entries));
+    }
+
+    @Test
+    public void journalTogglesEditMode() {
+        JournalActivity activity = Robolectric.buildActivity(JournalActivity.class).setup().get();
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.group_view).getVisibility());
+        activity.findViewById(R.id.btn_edit).performClick();
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.group_edit).getVisibility());
+        ((TextView) activity.findViewById(R.id.edit_title)).setText("新的標題");
+        activity.findViewById(R.id.btn_edit).performClick();
+        assertEquals("新的標題", ((TextView) activity.findViewById(R.id.text_title)).getText().toString());
+    }
+
+    @Test
+    public void yearReviewPagesThrough() {
+        YearReviewActivity activity = Robolectric.buildActivity(YearReviewActivity.class).setup().get();
+        for (int i = 1; i <= 5; i++) {
+            activity.findViewById(R.id.btn_next_page).performClick();
+            assertEquals(i % 5, activity.getPage());
+        }
+        activity.findViewById(R.id.zone_next).performClick();
+        activity.findViewById(R.id.zone_prev).performClick();
+        assertEquals(0, activity.getPage());
     }
 }

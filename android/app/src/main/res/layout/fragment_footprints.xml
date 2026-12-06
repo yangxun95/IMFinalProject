@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 足跡分頁：上方切換「日誌／統計」，下面放對應內容
+     Footprints tab: a Journal / Stats switch on top, the chosen content below -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/page_padding"
+        android:paddingTop="16dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="我的足跡"
+            android:textAppearance="@style/TextAppearance.SportMap.PageTitle" />
+
+        <include
+            android:id="@+id/segment"
+            layout="@layout/view_segment" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/footprints_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

@@ -80,4 +80,12 @@
         <item name="android:textSize">@dimen/text_secondary</item>
         <item name="android:textColor">@color/text_secondary</item>
     </style>
+
+    <!-- 統計儀表板的卡片 / Stats dashboard card -->
+    <style name="Widget.SportMap.StatsCard" parent="">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:layout_marginTop">14dp</item>
+    </style>
 </resources>

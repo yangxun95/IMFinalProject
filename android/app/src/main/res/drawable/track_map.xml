@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 登山軌跡示意圖（之後換成真實 GPS 軌跡）/ Track illustration, replaced by the real GPS track later -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="350dp" android:height="170dp"
+    android:viewportWidth="350" android:viewportHeight="170">
+    <path android:pathData="M0,0h350v170h-350z" android:fillColor="#EAF0E2" />
+    <path android:pathData="M-10,150C60,120 120,140 180,110S300,60 360,70" android:strokeColor="#C7D5BC" android:strokeWidth="1" android:fillColor="#00000000" />
+    <path android:pathData="M-10,120C50,95 110,110 170,82S290,35 360,40" android:strokeColor="#C7D5BC" android:strokeWidth="1" android:fillColor="#00000000" />
+    <path android:pathData="M-10,90C40,70 100,80 160,55S280,12 360,12" android:strokeColor="#C7D5BC" android:strokeWidth="1" android:fillColor="#00000000" />
+    <path android:pathData="M40,148C70,140 80,120 110,118S150,100 170,92 210,70 230,64 270,44 300,34" android:strokeColor="#1F3B26" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M40,141a7,7 0,1 0,0.01 0z" android:fillColor="#FFFDF8" android:strokeColor="#1F3B26" android:strokeWidth="3" />
+    <path android:pathData="M300,26a8,8 0,1 0,0.01 0z" android:fillColor="#A85F32" android:strokeColor="#FFFDF8" android:strokeWidth="2" />
+</vector>
