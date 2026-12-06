@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 個人主頁封面（山景）/ Profile banner (mountains) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp" android:height="120dp"
+    android:viewportWidth="390" android:viewportHeight="120">
+    <path android:pathData="M0,0h390v120h-390z" android:fillColor="#C9D8BE" />
+    <path android:pathData="M0,90L80,40l60,30 80,-55 90,60 80,-35v80H0z" android:fillColor="#8FA88A" />
+    <path android:pathData="M0,110L90,80l70,20 100,-30 130,40v10H0z" android:fillColor="#2F5D3A" />
+</vector>

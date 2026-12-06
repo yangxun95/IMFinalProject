@@ -22,6 +22,11 @@ android {
         }
     }
 
+    // 單元測試可以讀到 App 的版面和圖片 / Let unit tests load the app's layouts and drawables
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -39,9 +44,6 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
-    // 地圖（OpenStreetMap，免金鑰）/ Map (OpenStreetMap, no API key)
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
-
     // 定位（GPS 打卡）/ Location (GPS check-in)
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
@@ -50,4 +52,14 @@ dependencies {
 
     // 載入圖片（日誌相簿）/ Image loading (journal photos)
     implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    // 畫面冒煙測試：在電腦上模擬打開每個畫面，抓出會閃退的地方
+    // Screen smoke tests: open every screen on the JVM to catch crashes
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1") {
+        // 不需要原生執行環境（檔案很大），改用 robolectric.properties 的 LEGACY 模式
+        // Native runtime is not needed (large download); LEGACY mode is set in robolectric.properties
+        exclude(group = "org.robolectric", module = "nativeruntime-dist-compat")
+    }
+    testImplementation("androidx.test:core:1.6.1")
 }

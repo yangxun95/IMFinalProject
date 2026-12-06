@@ -38,9 +38,12 @@ android/   Android App（用 Android Studio 打開）
 1. 用 Android Studio 選 **Open**，選 `android` 資料夾（不是整個專案資料夾）。
 2. 第一次打開會下載套件，等右下角進度條跑完。
 3. 上方選一台模擬器，按綠色 ▶ 執行。
-4. 打開 App 會看到地圖分頁：
-   - 後端有啟動 → 顯示「已從後端載入 12 個地點」，代表前後端連通了。
-   - 後端沒啟動 → 顯示「連不到後端」。
+4. 打開 App 會先到**歡迎頁**。要直接進地圖：最後一頁按「我已經有帳號，登入」→「填入示範帳號」（`trail@example.com`／`hiking2026`）→ 登入 → 進入地圖。
+5. 地圖分頁是手繪台灣地圖，有 12 個地點 pin（點 pin 會跳出地點卡片）：
+   - 後端有啟動 → 地點從後端載入，代表前後端連通了。
+   - 後端沒啟動 → 跳出「連不到後端，先顯示示範資料」，地圖照樣能操作。
+
+**畫面自動測試**（不用開模擬器，會自動打開每個畫面點一遍，確認不會閃退）：在 `android` 資料夾執行 `gradlew.bat testDebugUnitTest`（macOS：`./gradlew testDebugUnitTest`）。第一次會下載約 200 MB。新增畫面時，請在 `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` 加一段測試。
 
 **用實體手機測試：** 手機和電腦要連同一個 Wi‑Fi，並把 `android/app/src/main/java/com/sportmap/app/common/network/ApiClient.java` 裡的 `BASE_URL` 改成電腦的區網 IP（例如 `http://192.168.1.23:8080/`）。**這個改動不要上傳**，每個人的 IP 不一樣。
 
@@ -66,6 +69,16 @@ android/   Android App（用 Android Studio 打開）
 - Android：`common/`（網路連線、資料模型）、`MainActivity.java`、`res/values/`（顏色、尺寸、主題只有組長能改）
 - 後端：`common/`、`pom.xml`、`application.yml`
 - 新增套件（library）一律寫在 `android/app/build.gradle.kts` 或 `backend/pom.xml`，並在群組說明，避免同一個套件出現兩種版本。
+
+## 畫面已經先做好了
+
+UI 原型的畫面已經由組長先做成 Android 畫面，裡面放的是**示範資料**（`common/demo/DemoData.java` 和各畫面程式裡標註「示範資料 / Demo data」的地方）。認領後你要做的是：
+
+1. 做出自己工作包的後端 API。
+2. 把畫面裡的示範資料換成呼叫你的 API。
+3. 補上真正的功能（例如 GPS 定位、拍照、存檔）。
+
+**不要改畫面的排版和顏色**；要改 UI 請在原型留言給組長。共用的畫面工具在 `common/ui/`：`BaseActivity`（子畫面都繼承它）、`Ui`（上色、驗證標籤）、`Sports`（運動名稱與配色）。
 
 ## 照著範例寫
 

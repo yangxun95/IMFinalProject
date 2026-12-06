@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 行進中地圖示意：等高線、已走路線（深綠）、未走路線（虛線）、我和同行人位置
+     On-trip map illustration: contours, walked route (dark), remaining route (dashed), me and companions -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp" android:height="300dp"
+    android:viewportWidth="390" android:viewportHeight="300">
+    <path android:pathData="M0,0h390v300h-390z" android:fillColor="#EAF0E2" />
+    <path android:pathData="M-10,260C80,220 140,240 200,200S320,120 400,130" android:strokeColor="#C7D5BC" android:strokeWidth="1" android:fillColor="#00000000" />
+    <path android:pathData="M-10,210C70,180 130,190 190,150S310,80 400,80" android:strokeColor="#C7D5BC" android:strokeWidth="1" android:fillColor="#00000000" />
+    <path android:pathData="M-10,160C60,130 120,140 180,100S300,30 400,30" android:strokeColor="#C7D5BC" android:strokeWidth="1" android:fillColor="#00000000" />
+    <path android:pathData="M220,176S270,140 300,120 340,70 350,56" android:strokeColor="#8FA88A" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M50,270C90,255 110,220 150,214S200,190 220,176" android:strokeColor="#1F3B26" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M50,263a7,7 0,1 0,0.01 0z" android:fillColor="#FFFDF8" android:strokeColor="#1F3B26" android:strokeWidth="3" />
+    <path android:pathData="M350,48a8,8 0,1 0,0.01 0z" android:fillColor="#A85F32" android:strokeColor="#FFFDF8" android:strokeWidth="2" />
+    <path android:pathData="M220,158a18,18 0,1 0,0.01 0z" android:fillColor="#332F6DA8" />
+    <path android:pathData="M200,178a12,12 0,1 0,0.01 0z" android:fillColor="#A85F32" android:strokeColor="#FFFDF8" android:strokeWidth="2" />
+    <path android:pathData="M236,154a12,12 0,1 0,0.01 0z" android:fillColor="#2F6DA8" android:strokeColor="#FFFDF8" android:strokeWidth="2" />
+    <path android:pathData="M220,167a9,9 0,1 0,0.01 0z" android:fillColor="#2F6DA8" android:strokeColor="#FFFDF8" android:strokeWidth="3" />
+</vector>

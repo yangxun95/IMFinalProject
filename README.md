@@ -8,7 +8,7 @@
    在畫布上點任一個畫面的 **Play** 就能操作。建議從「21 歡迎介紹」開始，照「註冊 → 新手設定 → 地圖 → 打卡 → 足跡 → 成就 → 社群 → 行程 → 我的 → 登出」走一圈。
 2. **功能架構圖**：`docs/function-map/function-map.png`（7 大模組、28 項功能）
 3. **畫面清單**：`docs/ui/SCREENS.md`。每個畫面對應哪項功能，以及直接開啟該畫面的連結
-4. **認領表**：`docs/CLAIM.md`。看完原型後在這裡認領自己要做的部分
+4. **認領表**：`docs/CLAIM.md`。看完原型後在這裡認領自己要做的部分（六份，一人一份）
 5. **風格規範**：`docs/ui/STYLE_GUIDE.md`（開始寫程式前一定要看）
 6. **技術選擇**：`docs/TECH_STACK.md`（已定案：Android Java＋Spring Boot＋MySQL）
 7. **怎麼執行專案**：`docs/DEVELOPMENT.md`

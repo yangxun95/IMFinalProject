@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 警告提示框 / Warning note -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/status_backfill_bg" />
+    <corners android:radius="@dimen/radius_small" />
+</shape>

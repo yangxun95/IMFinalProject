@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 示意照片（之後換成真實照片）/ Placeholder photo, replaced by real photos later -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M0,0h100v100h-100z" android:fillColor="#C9D8BE" />
+    <path android:pathData="M0,60L40,30l30,25 30,-20v65H0z" android:fillColor="#6F8F6A" />
+    <path android:pathData="M0,80L30,70l40,10 30,-14v34H0z" android:fillColor="#1F3B26" />
+</vector>

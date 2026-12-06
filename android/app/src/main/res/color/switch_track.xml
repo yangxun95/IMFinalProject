@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 開關軌道：開啟森林綠、關閉灰 / Switch track: forest when on, grey when off -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/forest" android:state_checked="true" />
+    <item android:color="@color/switch_off" />
+</selector>

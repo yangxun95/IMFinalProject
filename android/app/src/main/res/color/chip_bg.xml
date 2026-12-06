@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 篩選按鈕底色：選中深綠、未選白 / Chip background: dark green when checked, surface otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/forest_dark" android:state_checked="true" />
+    <item android:color="@color/surface" />
+</selector>

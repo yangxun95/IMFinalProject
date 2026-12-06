@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 選中的卡片：森林綠粗邊框 / Selected card: thick forest border -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/surface" />
+    <stroke android:width="2dp" android:color="@color/forest" />
+    <corners android:radius="@dimen/radius_card" />
+</shape>

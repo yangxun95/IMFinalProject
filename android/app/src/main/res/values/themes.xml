@@ -9,10 +9,16 @@
         <item name="colorOnPrimaryContainer">@color/forest_dark</item>
         <item name="colorSecondary">@color/forest_dark</item>
         <item name="colorOnSecondary">@color/text_on_dark</item>
+        <!-- 底部選單選中項目的底色，沒設會變成預設淡紫色 / Active indicator behind the selected tab; defaults to lavender if unset -->
+        <item name="colorSecondaryContainer">@color/sage</item>
+        <item name="colorOnSecondaryContainer">@color/forest_dark</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/border</item>
+        <!-- 錯誤／警告用規範的褐色，不用預設紅色 / Errors use the style guide's warning brown, not default red -->
+        <item name="colorError">@color/status_backfill_text</item>
+        <item name="colorOnError">@color/text_on_dark</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@color/background</item>
@@ -45,5 +51,44 @@
         <item name="strokeWidth">1dp</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="contentPadding">@dimen/card_padding</item>
+    </style>
+    <!-- 篩選按鈕（單選）/ Filter chip (single choice) -->
+    <style name="Widget.SportMap.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">17dp</item>
+        <item name="chipMinHeight">@dimen/chip_height</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- 頁面大標題 / Page title -->
+    <style name="TextAppearance.SportMap.PageTitle" parent="">
+        <item name="android:textSize">@dimen/text_page_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 區塊標題 / Section title -->
+    <style name="TextAppearance.SportMap.Section" parent="">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 次要說明文字 / Secondary text -->
+    <style name="TextAppearance.SportMap.Secondary" parent="">
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- 統計儀表板的卡片 / Stats dashboard card -->
+    <style name="Widget.SportMap.StatsCard" parent="">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:layout_marginTop">14dp</item>
     </style>
 </resources>

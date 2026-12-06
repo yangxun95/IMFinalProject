@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 子畫面的返回按鈕，BaseActivity 會自動處理 / Back button on sub-screens, handled by BaseActivity -->
+    <item name="btn_back" type="id" />
+    <!-- 程式建立的元件 id（測試會用到）/ Ids for views created in code (used by tests) -->
+    <item name="segment_metric" type="id" />
+    <item name="text_leader_tip" type="id" />
+    <item name="btn_create_group" type="id" />
+    <item name="list_groups" type="id" />
+    <item name="btn_join_challenge" type="id" />
+    <item name="text_member_count" type="id" />
+    <item name="notification_tabs" type="id" />
+    <item name="text_unread" type="id" />
+    <item name="btn_mark_all_read" type="id" />
+    <item name="btn_link_strava" type="id" />
+    <item name="btn_link_garmin" type="id" />
+    <item name="text_lit_result" type="id" />
+    <item name="btn_confirm_places" type="id" />
+    <item name="segment_scope" type="id" />
+    <item name="text_sync_title" type="id" />
+    <item name="btn_sync_now" type="id" />
+    <item name="btn_welcome_next" type="id" />
+    <item name="btn_go_register" type="id" />
+    <item name="btn_go_login" type="id" />
+    <item name="btn_go_guest" type="id" />
+    <item name="field_email" type="id" />
+    <item name="field_password" type="id" />
+    <item name="field_confirm" type="id" />
+    <item name="check_agree" type="id" />
+    <item name="btn_submit" type="id" />
+    <item name="btn_fill_demo" type="id" />
+    <item name="field_code" type="id" />
+    <item name="btn_verify" type="id" />
+    <item name="btn_forgot" type="id" />
+    <item name="text_login_error" type="id" />
+    <item name="text_welcome_back" type="id" />
+    <item name="btn_enter_map" type="id" />
+    <item name="text_reset_sent" type="id" />
+    <item name="btn_send_reset" type="id" />
+    <item name="field_nickname" type="id" />
+    <item name="grid_sports" type="id" />
+    <item name="text_ready" type="id" />
+    <item name="text_location_status" type="id" />
+    <item name="btn_step_back" type="id" />
+    <item name="btn_step_next" type="id" />
+    <item name="btn_plan_new" type="id" />
+    <item name="btn_start_trip" type="id" />
+    <item name="chips_rest" type="id" />
+    <item name="text_return_time" type="id" />
+    <item name="text_gear_count" type="id" />
+    <item name="btn_sos" type="id" />
+    <item name="btn_demo_overdue" type="id" />
+    <item name="text_countdown" type="id" />
+    <item name="btn_demo_timeout" type="id" />
+    <item name="text_notified" type="id" />
+    <item name="text_trip_done" type="id" />
+    <item name="chips_month" type="id" />
+    <item name="list_events" type="id" />
+    <item name="row_divisions" type="id" />
+    <item name="text_finished" type="id" />
+    <item name="btn_demo_finish" type="id" />
+</resources>

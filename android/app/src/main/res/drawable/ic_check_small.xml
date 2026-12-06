@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小打勾（白色），用在深色標籤 / Small white check for dark tags -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="14dp" android:height="14dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M5,12l5,5 9,-10"
+        android:fillColor="#00000000" android:strokeColor="#FFFFFDF8"
+        android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

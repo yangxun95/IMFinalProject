@@ -18,11 +18,11 @@ Android App（Java）  ──HTTP／JSON──▶  Spring Boot 後端（Java） 
 | 開發工具 | Android Studio | 語言選 Java |
 | 介面 | XML 版面＋Material Components | 已套用 `android/app/src/main/res/values/themes.xml` 的主題 |
 | 呼叫後端 | Retrofit＋Gson | 把後端的 JSON 自動轉成 Java 物件 |
-| 地圖 | osmdroid（OpenStreetMap） | 免金鑰、免綁信用卡；想用 Google 地圖可改 Google Maps SDK，但要申請 API 金鑰並綁定帳單 |
+| 地圖 | 自製的手繪台灣地圖（`map/TaiwanMapView.java`） | 和 UI 原型一樣的台灣輪廓，用經緯度放 pin；不需要網路、不能縮放（2026-12-06 決定）。之後若需要真實地圖，可加 osmdroid（OpenStreetMap，免金鑰） |
 | 定位 | Google Play services 的 FusedLocationProviderClient | GPS 打卡 |
 | 照片 EXIF | androidx.exifinterface | 讀照片的拍攝位置與時間（照片補登） |
 | 圖片載入 | Glide | 日誌相簿 |
-| 圖表 | MPAndroidChart | 統計儀表板。放在 JitPack，骨架還沒加，由工作包 F 加入（要在 `settings.gradle.kts` 加 `maven("https://jitpack.io")`） |
+| 圖表 | 自製圖表元件（`stats/StackedBarChartView.java`、`stats/LineChartView.java`） | 統計儀表板的長條圖與折線圖，配色、間距和點選效果與 UI 原型一致，不需要外部圖表套件 |
 
 ## 後端：Spring Boot（Java 17）
 
