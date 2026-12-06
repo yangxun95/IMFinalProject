@@ -73,6 +73,9 @@ public class CheckInActivity extends BaseActivity {
 
     // 依目前步驟更新整個畫面 / Redraw the screen for the current step
     private void render() {
+        // 步驟切換時淡入淡出 / Cross-fade between steps
+        android.transition.TransitionManager.beginDelayedTransition(findViewById(R.id.check_in_root),
+                new android.transition.Fade().setDuration(180));
         renderSteps();
         findViewById(R.id.step_method).setVisibility(step == 0 ? View.VISIBLE : View.GONE);
         findViewById(R.id.step_verify).setVisibility(step == 1 ? View.VISIBLE : View.GONE);

@@ -94,6 +94,9 @@ public class AchievementsFragment extends Fragment {
     }
 
     private void showTab(int position) {
+        // 切換分頁時淡入 / Fade in when switching tabs
+        content.setAlpha(0f);
+        content.animate().alpha(1f).setDuration(180).start();
         content.removeAllViews();
         if (position == 0) {
             showBadges();
@@ -139,6 +142,7 @@ public class AchievementsFragment extends Fragment {
             rarityText.setText(rarity);
             rarityText.setTextColor(Ui.color(requireContext(), ink));
             ProgressBar progress = tile.findViewById(R.id.progress);
+            progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.color(requireContext(), ink)));
             progress.setMax(target);
             progress.setProgress(current);
             ((TextView) tile.findViewById(R.id.text_progress)).setText(done ? "已獲得" : current + " / " + target);
@@ -196,17 +200,19 @@ public class AchievementsFragment extends Fragment {
                     Ui.color(c, stamped ? R.color.status_backfill_dot : R.color.switch_off), !stamped));
             stamp.setRotation(stamped ? rotations[i % rotations.length] : 0f);
             TextView name = new TextView(c);
+            name.setGravity(Gravity.CENTER);
             name.setText(counties[i]);
             name.setTextSize(14);
             name.setTypeface(Typeface.DEFAULT_BOLD);
             name.setTextColor(Ui.color(c, stamped ? R.color.status_backfill_text : R.color.text_secondary));
-            stamp.addView(name);
+            stamp.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             if (stamped) {
                 TextView d = new TextView(c);
+                d.setGravity(Gravity.CENTER);
                 d.setText(date);
                 d.setTextSize(10);
                 d.setTextColor(Ui.color(c, R.color.status_backfill_text));
-                stamp.addView(d);
+                stamp.addView(d, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
             stamp.setContentDescription(counties[i] + (stamped ? "，已蓋章" : "，尚未蓋章"));
             addToGrid(grid, stamp);

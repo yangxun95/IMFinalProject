@@ -43,10 +43,14 @@ public class MainActivity extends AppCompatActivity {
             showTab(createTab(item.getItemId()));
             return true;
         });
+        // 再點一次目前分頁時不重新載入 / Tapping the current tab again does nothing
+        bottomNav.setOnItemReselectedListener(item -> { });
 
         // 第一次打開時顯示地圖 / Show the map tab on first launch
+        // 地圖本來就是預設選中的分頁，所以直接放上去（選同一頁不會觸發切換）
+        // The map tab is already selected by default, so show it directly (reselecting does not switch)
         if (savedInstanceState == null) {
-            bottomNav.setSelectedItemId(R.id.nav_map);
+            showTab(new MapFragment());
         }
     }
 
@@ -68,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
     private void showTab(Fragment fragment) {
         getSupportFragmentManager()
                 .beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.fragment_container, fragment)
                 .commit();
     }

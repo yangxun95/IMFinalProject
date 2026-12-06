@@ -44,7 +44,13 @@ public class PlaceDetailActivity extends BaseActivity {
         ((TextView) findViewById(R.id.text_subtitle)).setText(county + " · " + Sports.label(sport));
         TextView litTag = findViewById(R.id.text_lit_tag);
         if (lit) {
-            Ui.verifyTag(litTag, true, "已點亮");
+            // 與原型相同：深綠底、白字、打勾 / Same as the prototype: dark green, white text, check mark
+            litTag.setText("已點亮");
+            litTag.setBackgroundResource(R.drawable.bg_tag_verified);
+            Ui.tintBackground(litTag, R.color.forest_dark);
+            litTag.setTextColor(Ui.color(this, R.color.text_on_dark));
+            litTag.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_check_small, 0, 0, 0);
+            litTag.setCompoundDrawablePadding(Ui.dp(this, 6));
         } else {
             litTag.setText("尚未造訪");
             litTag.setBackgroundResource(R.drawable.bg_tag_sand);

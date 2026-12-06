@@ -50,6 +50,12 @@ public class MapFragment extends Fragment {
     private ImageView imageSelectedIcon;
 
     private final List<Place> places = new ArrayList<>();
+
+    // 載入過的地點先留著，切回地圖分頁時不用重新載入 / Keep loaded places so returning to the tab does not reload
+    private static List<Place> cachedPlaces;
+    private static boolean cachedIsDemo;
+    // 「連不到後端」只提示一次 / Show the "backend unreachable" notice only once
+    private static boolean demoNoticeShown;
     private String sportFilter = null;   // null = 全部 / all
     private Place selected;
 
@@ -117,6 +123,10 @@ public class MapFragment extends Fragment {
 
     // 向後端要地點，失敗就用示範資料 / Load places from the backend, or demo data on failure
     private void loadPlaces(View root) {
+        if (cachedPlaces != null) {
+            showPlaces(root, cachedPlaces, cachedIsDemo);
+            return;
+        }
         ApiClient.create(PlaceApi.class).listPlaces().enqueue(new Callback<List<Place>>() {
             @Override
             public void onResponse(@NonNull Call<List<Place>> call, @NonNull Response<List<Place>> response) {
@@ -140,6 +150,8 @@ public class MapFragment extends Fragment {
     }
 
     private void showPlaces(View root, List<Place> loaded, boolean isDemo) {
+        cachedPlaces = new ArrayList<>(loaded);
+        cachedIsDemo = isDemo;
         places.clear();
         places.addAll(loaded);
         int lit = 0;
@@ -152,7 +164,8 @@ public class MapFragment extends Fragment {
         ProgressBar progress = root.findViewById(R.id.progress_lit);
         progress.setMax(Math.max(1, places.size()));
         progress.setProgress(lit);
-        if (isDemo) {
+        if (isDemo && !demoNoticeShown) {
+            demoNoticeShown = true;
             Toast.makeText(requireContext(), "連不到後端，先顯示示範資料", Toast.LENGTH_SHORT).show();
         }
         refreshMarkers();
@@ -187,8 +200,14 @@ public class MapFragment extends Fragment {
         textSelectedName.setText(p.name);
         textSelectedInfo.setText(p.county + " · " + Sports.label(p.sportType) + " · " + (lit ? "已點亮" : "尚未造訪"));
         Ui.tint(imageSelectedIcon, lit ? R.color.forest : R.color.text_secondary);
-        cardSelected.setVisibility(View.VISIBLE);
         mapView.setSelected(p);
+        // 卡片從下方滑入 / Slide the card up into view
+        if (cardSelected.getVisibility() != View.VISIBLE) {
+            cardSelected.setVisibility(View.VISIBLE);
+            cardSelected.setAlpha(0f);
+            cardSelected.setTranslationY(Ui.dp(requireContext(), 24));
+            cardSelected.animate().alpha(1f).translationY(0f).setDuration(200).start();
+        }
     }
 
     private void openPlaceDetail() {

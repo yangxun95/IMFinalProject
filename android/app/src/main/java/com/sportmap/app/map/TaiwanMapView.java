@@ -64,6 +64,9 @@ public class TaiwanMapView extends View {
     private final List<Boolean> litFlags = new ArrayList<>();
     private Place selected;
     private OnPinClickListener listener;
+    // 選中 pin 的放大倍率，會用動畫從 1 變到 1.3 / Scale of the selected pin, animated from 1 to 1.3
+    private float selectedScale = 1.3f;
+    private android.animation.ValueAnimator scaleAnimator;
 
     // 經緯度換算成畫面座標用的比例與位移 / Scale and offsets for lon/lat → screen
     private float scale;
@@ -126,8 +129,25 @@ public class TaiwanMapView extends View {
     }
 
     public void setSelected(@Nullable Place place) {
+        if (place == selected) {
+            return;
+        }
         selected = place;
-        invalidate();
+        animateSelection();
+    }
+
+    // 選中的 pin 彈一下放大 / Pop the selected pin up with a short animation
+    private void animateSelection() {
+        if (scaleAnimator != null) {
+            scaleAnimator.cancel();
+        }
+        scaleAnimator = android.animation.ValueAnimator.ofFloat(1f, 1.4f, 1.3f);
+        scaleAnimator.setDuration(220);
+        scaleAnimator.addUpdateListener(a -> {
+            selectedScale = (float) a.getAnimatedValue();
+            invalidate();
+        });
+        scaleAnimator.start();
     }
 
     // 畫面大小改變時重算比例，讓整個台灣置中放進畫面 / Refit Taiwan into the view when its size changes
@@ -184,7 +204,7 @@ public class TaiwanMapView extends View {
         }
         if (selected != null) {
             int i = places.indexOf(selected);
-            drawPin(canvas, selected, litFlags.get(i), 1.3f);
+            drawPin(canvas, selected, litFlags.get(i), selectedScale);
         }
     }
 
@@ -209,8 +229,7 @@ public class TaiwanMapView extends View {
             Place hit = findPin(event.getX(), event.getY());
             if (hit != null) {
                 performClick();
-                selected = hit;
-                invalidate();
+                setSelected(hit);
                 if (listener != null) {
                     listener.onPinClick(hit);
                 }
@@ -245,7 +264,7 @@ public class TaiwanMapView extends View {
 
     /** 測試用：模擬點某個地點 / For tests: simulate tapping a place */
     public void tapPlace(Place place) {
-        selected = place;
+        setSelected(place);
         if (listener != null) {
             listener.onPinClick(place);
         }
