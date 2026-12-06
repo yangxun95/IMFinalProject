@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Graduation project (6-person team): **運動地圖** — a Taiwan outdoor-sports achievement map app (hiking, running, water sports, cycling on one map; focus is collecting and reviewing visits, not navigation). Stack (decided 2026-12-05): Android app in Java, Spring Boot backend, MySQL, admin back office as Thymeleaf pages in the same backend — see `docs/TECH_STACK.md`. Code comments must be bilingual (Chinese + English). The repo holds a runnable skeleton; feature work is split into work packages A–K claimed in `docs/CLAIM.md`.
+Graduation project (6-person team): **運動地圖** — a Taiwan outdoor-sports achievement map app (hiking, running, water sports, cycling on one map; focus is collecting and reviewing visits, not navigation). Stack (decided 2026-12-05): Android app in Java, Spring Boot backend, MySQL, admin back office as Thymeleaf pages in the same backend — see `docs/TECH_STACK.md`. Code comments must be bilingual (Chinese + English). The repo holds a runnable skeleton; feature work is split into work packages A–K, grouped into six per-person shares (1: A+B, 2: C+I, 3: D+E, 4: F+G, 5: H+J, 6: K) claimed in `docs/CLAIM.md`.
 
 ## Commands
 
