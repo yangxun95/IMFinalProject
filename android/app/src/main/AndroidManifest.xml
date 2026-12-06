@@ -16,14 +16,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SportMap">
 
+        <!-- App 打開先到歡迎頁 / The app starts at the welcome screen -->
         <activity
-            android:name=".MainActivity"
+            android:name=".auth.WelcomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
 
         <!-- 子畫面 / Sub-screens -->
         <activity android:name=".map.PlaceDetailActivity" />
@@ -36,5 +40,9 @@
         <activity android:name=".profile.NotificationsActivity" />
         <activity android:name=".profile.PrivacyActivity" />
         <activity android:name=".integration.IntegrationsActivity" />
+        <activity android:name=".auth.RegisterActivity" />
+        <activity android:name=".auth.LoginActivity" />
+        <activity android:name=".auth.OnboardingActivity" />
+        <activity android:name=".auth.GuestActivity" />
     </application>
 </manifest>

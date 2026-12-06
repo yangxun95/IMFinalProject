@@ -16,6 +16,9 @@
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/border</item>
+        <!-- 錯誤／警告用規範的褐色，不用預設紅色 / Errors use the style guide's warning brown, not default red -->
+        <item name="colorError">@color/status_backfill_text</item>
+        <item name="colorOnError">@color/text_on_dark</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@color/background</item>

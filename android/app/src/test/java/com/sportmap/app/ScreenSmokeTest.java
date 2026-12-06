@@ -17,6 +17,11 @@ import androidx.test.core.app.ApplicationProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.checkin.CheckInActivity;
+import com.sportmap.app.auth.GuestActivity;
+import com.sportmap.app.auth.LoginActivity;
+import com.sportmap.app.auth.OnboardingActivity;
+import com.sportmap.app.auth.RegisterActivity;
+import com.sportmap.app.auth.WelcomeActivity;
 import com.sportmap.app.footprint.JournalActivity;
 import com.sportmap.app.social.GroupCreateActivity;
 import com.sportmap.app.profile.NotificationsActivity;
@@ -310,5 +315,80 @@ public class ScreenSmokeTest {
         assertEquals("同步中…", ((TextView) activity.findViewById(R.id.text_sync_title)).getText().toString());
         ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
         assertEquals("已同步", ((TextView) activity.findViewById(R.id.text_sync_title)).getText().toString());
+    }
+
+    // ===== 第五批 / Batch 5 =====
+
+    private static void type(android.app.Activity a, int fieldId, String text) {
+        ((com.google.android.material.textfield.TextInputLayout) a.findViewById(fieldId)).getEditText().setText(text);
+    }
+
+    @Test
+    public void welcomePagesToButtons() {
+        WelcomeActivity activity = Robolectric.buildActivity(WelcomeActivity.class).setup().get();
+        activity.findViewById(R.id.btn_welcome_next).performClick();
+        activity.findViewById(R.id.btn_welcome_next).performClick();
+        assertEquals(2, activity.getPage());
+        assertNotNull(activity.findViewById(R.id.btn_go_register));
+        assertNotNull(activity.findViewById(R.id.btn_go_login));
+        assertNotNull(activity.findViewById(R.id.btn_go_guest));
+    }
+
+    @Test
+    public void registerValidatesThenVerifies() {
+        RegisterActivity activity = Robolectric.buildActivity(RegisterActivity.class).setup().get();
+        activity.findViewById(R.id.btn_submit).performClick();   // 空白：不會前進 / empty: stays
+        assertEquals(false, activity.isVerifying());
+        activity.findViewById(R.id.btn_fill_demo).performClick();
+        activity.findViewById(R.id.btn_submit).performClick();
+        assertEquals(true, activity.isVerifying());
+        assertEquals(false, activity.findViewById(R.id.btn_verify).isEnabled());
+        type(activity, R.id.field_code, "123456");
+        assertEquals(true, activity.findViewById(R.id.btn_verify).isEnabled());
+    }
+
+    @Test
+    public void loginCountsFailuresAndSucceeds() {
+        LoginActivity activity = Robolectric.buildActivity(LoginActivity.class).setup().get();
+        type(activity, R.id.field_email, "trail@example.com");
+        type(activity, R.id.field_password, "wrong");
+        activity.findViewById(R.id.btn_submit).performClick();
+        assertEquals(true, ((TextView) activity.findViewById(R.id.text_login_error)).getText().toString().contains("還可以再試 4 次"));
+        activity.findViewById(R.id.btn_fill_demo).performClick();
+        activity.findViewById(R.id.btn_submit).performClick();
+        assertEquals("嗨，山林小徑", ((TextView) activity.findViewById(R.id.text_welcome_back)).getText().toString());
+    }
+
+    @Test
+    public void forgotPasswordSends() {
+        LoginActivity activity = Robolectric.buildActivity(LoginActivity.class).setup().get();
+        activity.findViewById(R.id.btn_forgot).performClick();
+        activity.findViewById(R.id.btn_send_reset).performClick();
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.text_reset_sent).getVisibility());
+    }
+
+    @Test
+    public void onboardingStepsThrough() {
+        OnboardingActivity activity = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+        type(activity, R.id.field_nickname, "小山");
+        activity.findViewById(R.id.btn_step_next).performClick();
+        assertEquals(1, activity.getStep());
+        ((android.widget.GridLayout) activity.findViewById(R.id.grid_sports)).getChildAt(2).performClick();   // 加選路跑 / add running
+        activity.findViewById(R.id.btn_step_next).performClick();
+        assertEquals(2, activity.getStep());
+        activity.findViewById(R.id.btn_skip_step).performClick();   // 稍後再開定位 / location later
+        assertEquals(3, activity.getStep());
+        assertEquals("準備好了，小山！", ((TextView) activity.findViewById(R.id.text_ready)).getText().toString());
+    }
+
+    @Test
+    public void guestSheetOpensAndCloses() {
+        GuestActivity activity = Robolectric.buildActivity(GuestActivity.class).setup().get();
+        assertEquals(true, activity.isSheetOpen());
+        activity.findViewById(R.id.btn_sheet_close).performClick();
+        ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(false, activity.isSheetOpen());
+        activity.findViewById(R.id.btn_guest_check_in).performClick();
+        assertEquals(true, activity.isSheetOpen());
     }
 }

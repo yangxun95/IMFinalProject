@@ -11,7 +11,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -76,8 +75,12 @@ public class ProfileFragment extends Fragment {
         view.findViewById(R.id.btn_edit_profile).setOnClickListener(v -> startActivity(new Intent(c, ProfileEditActivity.class)));
         view.findViewById(R.id.link_all_badges).setOnClickListener(v ->
                 ((BottomNavigationView) requireActivity().findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements));
-        view.findViewById(R.id.btn_logout).setOnClickListener(v ->
-                Toast.makeText(c, "登出後的歡迎頁在第五批製作", Toast.LENGTH_SHORT).show());
+        // 登出：回到歡迎頁並清掉其他畫面 / Log out: back to the welcome screen, clearing other screens
+        view.findViewById(R.id.btn_logout).setOnClickListener(v -> {
+            Intent intent = new Intent(c, com.sportmap.app.auth.WelcomeActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
     }
 
     private TextView sportTag(String sport) {

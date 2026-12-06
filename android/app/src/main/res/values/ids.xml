@@ -19,4 +19,28 @@
     <item name="segment_scope" type="id" />
     <item name="text_sync_title" type="id" />
     <item name="btn_sync_now" type="id" />
+    <item name="btn_welcome_next" type="id" />
+    <item name="btn_go_register" type="id" />
+    <item name="btn_go_login" type="id" />
+    <item name="btn_go_guest" type="id" />
+    <item name="field_email" type="id" />
+    <item name="field_password" type="id" />
+    <item name="field_confirm" type="id" />
+    <item name="check_agree" type="id" />
+    <item name="btn_submit" type="id" />
+    <item name="btn_fill_demo" type="id" />
+    <item name="field_code" type="id" />
+    <item name="btn_verify" type="id" />
+    <item name="btn_forgot" type="id" />
+    <item name="text_login_error" type="id" />
+    <item name="text_welcome_back" type="id" />
+    <item name="btn_enter_map" type="id" />
+    <item name="text_reset_sent" type="id" />
+    <item name="btn_send_reset" type="id" />
+    <item name="field_nickname" type="id" />
+    <item name="grid_sports" type="id" />
+    <item name="text_ready" type="id" />
+    <item name="text_location_status" type="id" />
+    <item name="btn_step_back" type="id" />
+    <item name="btn_step_next" type="id" />
 </resources>
