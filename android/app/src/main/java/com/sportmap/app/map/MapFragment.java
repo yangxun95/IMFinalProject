@@ -85,7 +85,7 @@ public class MapFragment extends Fragment {
                         .putExtra(CheckInActivity.EXTRA_PLACE_NAME, selected != null ? selected.name : "合歡山主峰")));
         view.findViewById(R.id.btn_view_place).setOnClickListener(v -> openPlaceDetail());
         view.findViewById(R.id.btn_trips).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "行程頁面在第六批製作", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(requireContext(), com.sportmap.app.trip.TripsActivity.class)));
 
         loadPlaces(view);
     }

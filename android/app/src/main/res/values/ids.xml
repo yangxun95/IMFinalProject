@@ -43,4 +43,20 @@
     <item name="text_location_status" type="id" />
     <item name="btn_step_back" type="id" />
     <item name="btn_step_next" type="id" />
+    <item name="btn_plan_new" type="id" />
+    <item name="btn_start_trip" type="id" />
+    <item name="chips_rest" type="id" />
+    <item name="text_return_time" type="id" />
+    <item name="text_gear_count" type="id" />
+    <item name="btn_sos" type="id" />
+    <item name="btn_demo_overdue" type="id" />
+    <item name="text_countdown" type="id" />
+    <item name="btn_demo_timeout" type="id" />
+    <item name="text_notified" type="id" />
+    <item name="text_trip_done" type="id" />
+    <item name="chips_month" type="id" />
+    <item name="list_events" type="id" />
+    <item name="row_divisions" type="id" />
+    <item name="text_finished" type="id" />
+    <item name="btn_demo_finish" type="id" />
 </resources>

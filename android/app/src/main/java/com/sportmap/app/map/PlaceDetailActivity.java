@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -79,7 +78,7 @@ public class PlaceDetailActivity extends BaseActivity {
         findViewById(R.id.btn_check_in).setOnClickListener(v ->
                 startActivity(new Intent(this, CheckInActivity.class).putExtra(CheckInActivity.EXTRA_PLACE_NAME, name)));
         findViewById(R.id.btn_plan_trip).setOnClickListener(v ->
-                Toast.makeText(this, "規劃行程在第六批製作", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, com.sportmap.app.trip.TripPlanActivity.class)));
     }
 
     private static String valueOr(String value, String fallback) {

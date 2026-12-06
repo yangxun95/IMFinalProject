@@ -44,5 +44,9 @@
         <activity android:name=".auth.LoginActivity" />
         <activity android:name=".auth.OnboardingActivity" />
         <activity android:name=".auth.GuestActivity" />
+        <activity android:name=".trip.TripsActivity" />
+        <activity android:name=".trip.TripPlanActivity" />
+        <activity android:name=".trip.TripLiveActivity" />
+        <activity android:name=".event.EventDetailActivity" />
     </application>
 </manifest>

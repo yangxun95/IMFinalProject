@@ -17,6 +17,10 @@ import androidx.test.core.app.ApplicationProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.checkin.CheckInActivity;
+import com.sportmap.app.event.EventDetailActivity;
+import com.sportmap.app.trip.TripLiveActivity;
+import com.sportmap.app.trip.TripPlanActivity;
+import com.sportmap.app.trip.TripsActivity;
 import com.sportmap.app.auth.GuestActivity;
 import com.sportmap.app.auth.LoginActivity;
 import com.sportmap.app.auth.OnboardingActivity;
@@ -390,5 +394,54 @@ public class ScreenSmokeTest {
         assertEquals(false, activity.isSheetOpen());
         activity.findViewById(R.id.btn_guest_check_in).performClick();
         assertEquals(true, activity.isSheetOpen());
+    }
+
+    // ===== 第六批 / Batch 6 =====
+
+    @Test
+    public void tripsAndEventsTabsOpen() {
+        TripsActivity activity = Robolectric.buildActivity(TripsActivity.class).setup().get();
+        ShadowLooper.idleMainLooper();
+        assertNotNull(activity.findViewById(R.id.btn_plan_new));
+        ((TabLayout) activity.findViewById(R.id.trip_tabs)).getTabAt(1).select();
+        ShadowLooper.idleMainLooper();
+        ChipGroup months = activity.findViewById(R.id.chips_month);
+        LinearLayout events = activity.findViewById(R.id.list_events);
+        for (int i = 0; i < months.getChildCount(); i++) {
+            months.getChildAt(i).performClick();
+            assertEquals(true, events.getChildCount() > 0);
+        }
+    }
+
+    @Test
+    public void tripPlanReturnTimeFollowsRest() {
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class).setup().get();
+        assertEquals("08:13", ((TextView) activity.findViewById(R.id.text_return_time)).getText().toString());
+        ((ChipGroup) activity.findViewById(R.id.chips_rest)).getChildAt(2).performClick();   // +60 分 / +60 min
+        assertEquals("08:43", ((TextView) activity.findViewById(R.id.text_return_time)).getText().toString());
+        assertEquals("已準備 5 / 8", ((TextView) activity.findViewById(R.id.text_gear_count)).getText().toString());
+    }
+
+    @Test
+    public void tripLiveGoesThroughSafetyStates() {
+        TripLiveActivity activity = Robolectric.buildActivity(TripLiveActivity.class).setup().get();
+        assertEquals(TripLiveActivity.Mode.ACTIVE, activity.getMode());
+        activity.findViewById(R.id.btn_demo_overdue).performClick();
+        assertEquals(TripLiveActivity.Mode.OVERDUE, activity.getMode());
+        assertEquals("30:00", ((TextView) activity.findViewById(R.id.text_countdown)).getText().toString());
+        ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+        // 倒數有在跑（不比對精確秒數，避免計時誤差）/ The countdown is running (no exact second, to avoid timing jitter)
+        assertEquals(true, ((TextView) activity.findViewById(R.id.text_countdown)).getText().toString().startsWith("29:5"));
+        activity.findViewById(R.id.btn_demo_timeout).performClick();
+        assertEquals(TripLiveActivity.Mode.NOTIFIED, activity.getMode());
+        assertNotNull(activity.findViewById(R.id.text_notified));
+    }
+
+    @Test
+    public void eventDetailDivisionsAndFinish() {
+        EventDetailActivity activity = Robolectric.buildActivity(EventDetailActivity.class).setup().get();
+        ((LinearLayout) activity.findViewById(R.id.row_divisions)).getChildAt(1).performClick();   // 10K
+        activity.findViewById(R.id.btn_demo_finish).performClick();
+        assertEquals(true, ((TextView) activity.findViewById(R.id.text_finished)).getText().toString().contains("10K"));
     }
 }
