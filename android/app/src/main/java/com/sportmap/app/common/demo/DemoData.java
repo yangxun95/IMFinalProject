@@ -58,4 +58,23 @@ public final class DemoData {
         p.longitude = lng;
         list.add(p);
     }
+
+    /**
+     * 好友與各自的頭像顏色（社群、排行榜、揪團共用）。
+     * Friends and their avatar colors, shared by the feed, leaderboard and group-ups.
+     */
+    public static final String[] FRIENDS = {"阿哲", "小美", "大熊", "我", "小安", "阿凱", "Mia", "老王"};
+
+    public static int avatarColor(String name) {
+        switch (name) {
+            case "阿哲": return 0xFF8E5BB5;
+            case "小美": return 0xFF2F6DA8;
+            case "大熊": return 0xFFA85F32;
+            case "我": return 0xFF2F5D3A;
+            case "小安": return 0xFF5E6658;
+            case "阿凱": return 0xFFD07A34;
+            case "Mia": return 0xFF6E3FA0;
+            default: return 0xFF2E8540;
+        }
+    }
 }

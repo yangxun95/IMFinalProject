@@ -18,6 +18,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.checkin.CheckInActivity;
 import com.sportmap.app.footprint.JournalActivity;
+import com.sportmap.app.social.GroupCreateActivity;
+import com.sportmap.app.social.GroupDetailActivity;
 import com.sportmap.app.footprint.YearReviewActivity;
 import com.sportmap.app.stats.LineChartView;
 import com.sportmap.app.stats.StackedBarChartView;
@@ -178,5 +180,71 @@ public class ScreenSmokeTest {
         activity.findViewById(R.id.zone_next).performClick();
         activity.findViewById(R.id.zone_prev).performClick();
         assertEquals(0, activity.getPage());
+    }
+
+    // ===== 第三批 / Batch 3 =====
+
+    private MainActivity openSocial() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_social);
+        ShadowLooper.idleMainLooper();
+        return activity;
+    }
+
+    @Test
+    public void socialTabsAllOpen() {
+        MainActivity activity = openSocial();
+        TabLayout tabs = activity.findViewById(R.id.social_tabs);
+        assertEquals(4, tabs.getTabCount());
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            tabs.getTabAt(i).select();
+            ShadowLooper.idleMainLooper();
+            LinearLayout list = activity.findViewById(R.id.list);
+            assertEquals(true, list.getChildCount() > 0);
+        }
+    }
+
+    @Test
+    public void leaderboardSwitchesMetricsAndKeepsTip() {
+        MainActivity activity = openSocial();
+        ((TabLayout) activity.findViewById(R.id.social_tabs)).getTabAt(1).select();
+        ShadowLooper.idleMainLooper();
+        LinearLayout segment = activity.findViewById(R.id.segment_metric);
+        for (int i = 0; i < 3; i++) {
+            segment.getChildAt(i).performClick();
+            String tip = ((TextView) activity.findViewById(R.id.text_leader_tip)).getText().toString();
+            assertEquals(true, tip.startsWith("你排第"));
+        }
+    }
+
+    @Test
+    public void challengeCanBeJoined() {
+        MainActivity activity = openSocial();
+        ((TabLayout) activity.findViewById(R.id.social_tabs)).getTabAt(3).select();
+        ShadowLooper.idleMainLooper();
+        activity.findViewById(R.id.btn_join_challenge).performClick();
+        assertEquals(null, activity.findViewById(R.id.btn_join_challenge));
+    }
+
+    @Test
+    public void groupDetailJoinAddsMember() {
+        GroupDetailActivity activity = Robolectric.buildActivity(GroupDetailActivity.class).setup().get();
+        assertEquals("6 / 10 人", ((TextView) activity.findViewById(R.id.text_member_count)).getText().toString());
+        activity.findViewById(R.id.btn_join).performClick();
+        assertEquals("7 / 10 人", ((TextView) activity.findViewById(R.id.text_member_count)).getText().toString());
+        activity.findViewById(R.id.btn_join).performClick();
+        assertEquals("6 / 10 人", ((TextView) activity.findViewById(R.id.text_member_count)).getText().toString());
+    }
+
+    @Test
+    public void groupCreatePublishes() {
+        GroupCreateActivity activity = Robolectric.buildActivity(GroupCreateActivity.class).setup().get();
+        activity.findViewById(R.id.btn_plus).performClick();
+        assertEquals("9", ((TextView) activity.findViewById(R.id.text_max)).getText().toString());
+        activity.findViewById(R.id.btn_publish).performClick();
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.group_published).getVisibility());
+        assertEquals(true, ((TextView) activity.findViewById(R.id.text_published)).getText().toString().contains("上限 9 人"));
+        activity.findViewById(R.id.btn_restart).performClick();
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.group_form).getVisibility());
     }
 }

@@ -2,6 +2,9 @@ package com.sportmap.app.common.ui;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -47,5 +50,37 @@ public final class Ui {
         tag.setText(text);
         tag.setBackgroundResource(verified ? R.drawable.bg_tag_verified : R.drawable.bg_tag_backfill);
         tag.setTextColor(color(tag.getContext(), verified ? R.color.status_verified_text : R.color.status_backfill_text));
+    }
+
+    /**
+     * 圓形頭像：彩色底＋名字第一個字；ringColor 不是 0 時加 3dp 外框（例如排行榜金銀銅）。
+     * Round avatar: colored circle with the first character of the name; adds a 3dp ring when ringColor != 0.
+     */
+    public static TextView avatar(Context context, String name, int fillColor, int sizeDp, int ringColor) {
+        TextView t = new TextView(context);
+        t.setText(name.substring(0, 1));
+        t.setGravity(Gravity.CENTER);
+        t.setTextColor(color(context, R.color.text_on_dark));
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextSize(sizeDp >= 56 ? 22 : sizeDp >= 40 ? 15 : 12);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(fillColor);
+        if (ringColor != 0) {
+            bg.setStroke(dp(context, 3), ringColor);
+        }
+        t.setBackground(bg);
+        t.setContentDescription(name);
+        int size = dp(context, sizeDp);
+        t.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
+        return t;
+    }
+
+    /** 圓角色塊（標籤、進度條底）/ Rounded color block for tags and bars */
+    public static GradientDrawable rounded(int fillColor, float radiusPx) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(fillColor);
+        bg.setCornerRadius(radiusPx);
+        return bg;
     }
 }

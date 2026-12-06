@@ -1,20 +1,80 @@
 package com.sportmap.app.social;
 
-import com.sportmap.app.common.PlaceholderFragment;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.tabs.TabLayout;
+import com.sportmap.app.R;
 
 /**
- * 社群 分頁，尚未開發 / "社群" tab, not built yet.
- * 工作包 H 社群：畫面 9～14 動態、排行榜、揪團、團體挑戰
+ * 社群分頁（工作包 H）：動態、排行榜、揪團、挑戰四個子分頁。
+ * Social tab (work package H) with four sub-tabs: feed, leaderboard, group-ups and challenges.
  */
-public class SocialFragment extends PlaceholderFragment {
+public class SocialFragment extends Fragment {
 
+    private TabLayout tabs;
+
+    @Nullable
     @Override
-    protected String getTitle() {
-        return "社群";
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_social, container, false);
     }
 
     @Override
-    protected String getDescription() {
-        return "工作包 H 社群：畫面 9～14 動態、排行榜、揪團、團體挑戰";
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        tabs = view.findViewById(R.id.social_tabs);
+        for (String label : new String[]{"動態", "排行榜", "揪團", "挑戰"}) {
+            tabs.addTab(tabs.newTab().setText(label));
+        }
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                show(tab.getPosition());
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
+        view.findViewById(R.id.btn_add_friend).setOnClickListener(v ->
+                Toast.makeText(requireContext(), "新增好友功能開發中", Toast.LENGTH_SHORT).show());
+        if (savedInstanceState == null) {
+            show(0);
+        }
+    }
+
+    /** 切到某個子分頁（動態裡的卡片也會用）/ Switch to a sub-tab (also used by cards in the feed) */
+    public void selectTab(int position) {
+        TabLayout.Tab tab = tabs.getTabAt(position);
+        if (tab != null) {
+            tab.select();
+        }
+    }
+
+    private void show(int position) {
+        Fragment child;
+        switch (position) {
+            case 1: child = new LeaderboardFragment(); break;
+            case 2: child = new GroupsFragment(); break;
+            case 3: child = new ChallengeFragment(); break;
+            default: child = new FeedFragment(); break;
+        }
+        getChildFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .replace(R.id.social_container, child)
+                .commit();
     }
 }

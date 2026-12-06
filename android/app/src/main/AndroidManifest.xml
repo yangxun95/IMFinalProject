@@ -30,5 +30,7 @@
         <activity android:name=".checkin.CheckInActivity" />
         <activity android:name=".footprint.JournalActivity" />
         <activity android:name=".footprint.YearReviewActivity" />
+        <activity android:name=".social.GroupDetailActivity" />
+        <activity android:name=".social.GroupCreateActivity" />
     </application>
 </manifest>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 程式建立用的主要按鈕 / Primary button inflated from code -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.SportMap.Button.Primary"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    app:iconGravity="textStart"
+    app:iconTint="@color/text_on_dark" />
