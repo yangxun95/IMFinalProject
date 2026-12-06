@@ -29,7 +29,8 @@
                 android:id="@+id/row_avatar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="bottom"
+                android:baselineAligned="false"
+                android:gravity="top"
                 android:orientation="horizontal">
 
                 <View
@@ -37,11 +38,15 @@
                     android:layout_height="1dp"
                     android:layout_weight="1" />
 
+                <!-- 按鈕放在封面下方 48dp，白底，不會和封面重疊
+                     The button sits 48dp down (fully below the banner) on a white fill so it never blends in -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_edit_profile"
                     style="@style/Widget.SportMap.Button.Secondary"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
+                    android:layout_marginTop="48dp"
+                    android:backgroundTint="@color/surface"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="40dp"
