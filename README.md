@@ -11,7 +11,7 @@
 4. **認領表**：`docs/CLAIM.md`。看完原型後在這裡認領自己要做的部分（六份，一人一份）
 5. **風格規範**：`docs/ui/STYLE_GUIDE.md`（開始寫程式前一定要看）
 6. **技術選擇**：`docs/TECH_STACK.md`（已定案：Android Java＋Spring Boot＋MySQL）
-7. **怎麼執行專案**：`docs/DEVELOPMENT.md`
+7. **怎麼執行專案**：`docs/DEVELOPMENT.md`；模擬器、GitHub 同步、用 AI 寫程式前先貼給 AI 的說明：`docs/AI_MANUAL.md`
 8. **UI 變更紀錄**：`docs/ui/CHANGELOG.md`（UI 有改時看這裡，知道要跟著改哪裡）
 
 ## 一定要遵守的規定
