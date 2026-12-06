@@ -13,7 +13,7 @@ Backend (`backend/`, Maven wrapper, Java 17+):
 - Test: `./mvnw test` — uses in-memory H2 in MySQL mode (`src/test/resources/application.yml`), no MySQL needed.
 - Single test: `./mvnw test -Dtest=ApiSmokeTest#placesAreSeeded`
 
-Android (`android/`, Gradle wrapper 8.11.1, AGP 8.7.3, compileSdk 35, minSdk 26, Java 17): open the `android/` folder in Android Studio. CLI: `./gradlew assembleDebug` to build, `./gradlew lintDebug` for lint (report in `app/build/reports/`). Both need an Android SDK with `sdk.dir` in `android/local.properties` (gitignored); a cloud container has none unless one is installed.
+Android (`android/`, Gradle wrapper 8.11.1, AGP 8.7.3, compileSdk 35, minSdk 26, Java 17): open the `android/` folder in Android Studio. CLI: `./gradlew assembleDebug` to build, `./gradlew lintDebug` for lint (report in `app/build/reports/`), `./gradlew testDebugUnitTest` for the Robolectric screen smoke tests in `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` (single test: `--tests '*ScreenSmokeTest.checkInAllMethods'`). Every new screen gets a case there that opens it and taps through its states. Robolectric runs in LEGACY sqlite/graphics mode (`app/src/test/resources/robolectric.properties`) with `nativeruntime-dist-compat` excluded; the first run downloads a ~200 MB android-all jar, and Maven Central may answer 429 — just rerun. Both need an Android SDK with `sdk.dir` in `android/local.properties` (gitignored); a cloud container has none unless one is installed.
 
 ## Architecture
 

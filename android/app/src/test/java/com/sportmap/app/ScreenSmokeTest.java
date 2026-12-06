@@ -1,0 +1,88 @@
+package com.sportmap.app;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+import android.content.Intent;
+import android.view.View;
+import android.widget.LinearLayout;
+
+import androidx.fragment.app.Fragment;
+import androidx.test.core.app.ApplicationProvider;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.tabs.TabLayout;
+import com.sportmap.app.checkin.CheckInActivity;
+import com.sportmap.app.map.PlaceDetailActivity;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+/**
+ * 畫面冒煙測試：把每個畫面打開、點過一遍，確認不會閃退。新增畫面時也要加進來。
+ * 執行：./gradlew testDebugUnitTest
+ *
+ * Screen smoke tests: open and tap through every screen to make sure nothing crashes.
+ * Add new screens here too. Run with ./gradlew testDebugUnitTest
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35)
+public class ScreenSmokeTest {
+
+    @Test
+    public void mainTabsOpen() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        BottomNavigationView nav = activity.findViewById(R.id.bottom_nav);
+        int[] tabs = {R.id.nav_map, R.id.nav_footprints, R.id.nav_achievements, R.id.nav_social, R.id.nav_profile};
+        for (int tab : tabs) {
+            nav.setSelectedItemId(tab);
+            ShadowLooper.idleMainLooper();
+            Fragment current = activity.getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+            assertNotNull(current);
+            assertNotNull(current.getView());
+        }
+    }
+
+    @Test
+    public void achievementTabsOpen() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
+        ShadowLooper.idleMainLooper();
+        TabLayout tabs = activity.findViewById(R.id.tabs);
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            tabs.getTabAt(i).select();
+            ShadowLooper.idleMainLooper();
+            LinearLayout content = activity.findViewById(R.id.content);
+            assertEquals(true, content.getChildCount() > 0);
+        }
+    }
+
+    @Test
+    public void placeDetailOpens() {
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), PlaceDetailActivity.class)
+                .putExtra(PlaceDetailActivity.EXTRA_NAME, "玉山主峰")
+                .putExtra(PlaceDetailActivity.EXTRA_LIT, false);
+        PlaceDetailActivity activity = Robolectric.buildActivity(PlaceDetailActivity.class, intent).setup().get();
+        assertNotNull(activity.findViewById(R.id.text_name));
+    }
+
+    @Test
+    public void checkInAllMethods() {
+        String[] methods = {"GPS 定位打卡", "照片定位補登", "手動打卡"};
+        for (int m = 0; m < methods.length; m++) {
+            CheckInActivity activity = Robolectric.buildActivity(CheckInActivity.class).setup().get();
+            LinearLayout list = activity.findViewById(R.id.list_methods);
+            list.getChildAt(m).performClick();
+            View next = activity.findViewById(R.id.btn_next);
+            next.performClick();   // 驗證 / verify
+            next.performClick();   // 完成 / done
+            assertEquals(View.VISIBLE, activity.findViewById(R.id.step_done).getVisibility());
+            activity.findViewById(R.id.btn_restart).performClick();
+            assertEquals(View.VISIBLE, activity.findViewById(R.id.step_method).getVisibility());
+        }
+    }
+}

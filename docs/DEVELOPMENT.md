@@ -42,6 +42,8 @@ android/   Android App（用 Android Studio 打開）
    - 後端有啟動 → 地點從後端載入，代表前後端連通了。
    - 後端沒啟動 → 跳出「連不到後端，先顯示示範資料」，地圖照樣能操作。
 
+**畫面自動測試**（不用開模擬器，會自動打開每個畫面點一遍，確認不會閃退）：在 `android` 資料夾執行 `gradlew.bat testDebugUnitTest`（macOS：`./gradlew testDebugUnitTest`）。第一次會下載約 200 MB。新增畫面時，請在 `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` 加一段測試。
+
 **用實體手機測試：** 手機和電腦要連同一個 Wi‑Fi，並把 `android/app/src/main/java/com/sportmap/app/common/network/ApiClient.java` 裡的 `BASE_URL` 改成電腦的區網 IP（例如 `http://192.168.1.23:8080/`）。**這個改動不要上傳**，每個人的 IP 不一樣。
 
 ## 程式放哪裡
