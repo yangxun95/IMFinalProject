@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App 圖示前景（108dp 安全區內的 pin）/ App icon foreground: a pin inside the 108dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,80s17,-17.5 17,-30.5A17,17 0,0 0,37 49.5c0,13 17,30.5 17,30.5z"
+        android:fillColor="#FFFFFDF8" />
+    <path android:pathData="M54,42.5a7,7 0,1 0,0.01 0z" android:fillColor="#FF1F3B26" />
+</vector>

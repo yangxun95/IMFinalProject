@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 地點示意插圖（之後換成真實照片）/ Place illustration, to be replaced by real photos -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp" android:height="210dp"
+    android:viewportWidth="390" android:viewportHeight="210">
+    <path android:pathData="M0,0h390v210h-390z" android:fillColor="#C9D8BE" />
+    <path android:pathData="M300,34a26,26 0,1 0,0.01 0z" android:fillColor="#CCF4F0E6" />
+    <path android:pathData="M0,150L90,70l50,40 70,-80 90,90 40,-30 50,40v80H0z" android:fillColor="#8FA88A" />
+    <path android:pathData="M180,58l30,-28 30,30 -14,6 -16,-10 -14,10z" android:fillColor="#FFFDF8" />
+    <path android:pathData="M0,175L70,130l60,30 80,-50 90,60 90,-40v80H0z" android:fillColor="#2F5D3A" />
+</vector>

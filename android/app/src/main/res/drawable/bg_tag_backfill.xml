@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 補登／警告標籤 / Backfill or warning tag -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/status_backfill_bg" />
+    <corners android:radius="10dp" />
+</shape>

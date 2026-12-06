@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 地圖 pin（實心），顏色用 tint 設定：已點亮森林綠、未造訪灰
+     Map pin (filled); tint forest when lit, grey when unvisited -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="36dp"
+    android:viewportWidth="32" android:viewportHeight="36">
+    <path android:pathData="M16,35s11,-11.5 11,-20A11,11 0,0 0,5 15c0,8.5 11,20 11,20z"
+        android:fillColor="#FF000000" android:strokeColor="#FFFFFDF8" android:strokeWidth="2" />
+    <path android:pathData="M16,10.5a4.5,4.5 0,1 0,0.01 0z" android:fillColor="#FFFFFDF8" />
+</vector>

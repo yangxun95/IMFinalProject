@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 子畫面的返回按鈕，BaseActivity 會自動處理 / Back button on sub-screens, handled by BaseActivity -->
+    <item name="btn_back" type="id" />
+</resources>

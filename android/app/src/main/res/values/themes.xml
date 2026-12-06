@@ -49,4 +49,35 @@
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="contentPadding">@dimen/card_padding</item>
     </style>
+    <!-- 篩選按鈕（單選）/ Filter chip (single choice) -->
+    <style name="Widget.SportMap.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">17dp</item>
+        <item name="chipMinHeight">@dimen/chip_height</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- 頁面大標題 / Page title -->
+    <style name="TextAppearance.SportMap.PageTitle" parent="">
+        <item name="android:textSize">@dimen/text_page_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 區塊標題 / Section title -->
+    <style name="TextAppearance.SportMap.Section" parent="">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 次要說明文字 / Secondary text -->
+    <style name="TextAppearance.SportMap.Secondary" parent="">
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
 </resources>

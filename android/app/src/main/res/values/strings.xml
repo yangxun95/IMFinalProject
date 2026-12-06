@@ -9,8 +9,4 @@
     <string name="nav_social">社群</string>
     <string name="nav_profile">我的</string>
 
-    <!-- 地圖分頁連線狀態 / Map tab connection status -->
-    <string name="map_loading">正在連線到後端…</string>
-    <string name="map_loaded">已從後端載入 %1$d 個地點</string>
-    <string name="map_failed">連不到後端，請先啟動 backend（見 docs/DEVELOPMENT.md）</string>
 </resources>
