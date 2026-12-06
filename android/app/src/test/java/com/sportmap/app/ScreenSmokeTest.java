@@ -6,6 +6,10 @@ import static org.junit.Assert.assertNotNull;
 import android.content.Intent;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import androidx.fragment.app.Fragment;
 import androidx.test.core.app.ApplicationProvider;
@@ -13,6 +17,9 @@ import androidx.test.core.app.ApplicationProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.checkin.CheckInActivity;
+import com.sportmap.app.common.demo.DemoData;
+import com.sportmap.app.common.model.Place;
+import com.sportmap.app.map.TaiwanMapView;
 import com.sportmap.app.map.PlaceDetailActivity;
 
 import org.junit.Test;
@@ -45,6 +52,22 @@ public class ScreenSmokeTest {
             assertNotNull(current);
             assertNotNull(current.getView());
         }
+    }
+
+    @Test
+    public void tappingPinShowsPlaceCard() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ShadowLooper.idleMainLooper();
+        TaiwanMapView map = activity.findViewById(R.id.map_view);
+        List<Place> places = DemoData.places();
+        List<Boolean> lit = new ArrayList<>();
+        for (Place p : places) {
+            lit.add(DemoData.LIT_PLACES.contains(p.name));
+        }
+        map.setPlaces(places, lit);
+        map.tapPlace(places.get(1));
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.card_selected).getVisibility());
+        assertEquals("玉山主峰", ((TextView) activity.findViewById(R.id.text_selected_name)).getText().toString());
     }
 
     @Test

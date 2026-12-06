@@ -90,12 +90,13 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
-        <!-- 地圖 / Map -->
-        <org.osmdroid.views.MapView
+        <!-- 手繪台灣地圖；下方留空間給打卡按鈕 / Hand-drawn Taiwan map; bottom padding leaves room for the check-in button -->
+        <com.sportmap.app.map.TaiwanMapView
             android:id="@+id/map_view"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:paddingBottom="72dp" />
     </LinearLayout>
 
     <!-- 行程入口（第六批）/ Trips entry (batch 6) -->
@@ -127,6 +128,37 @@
             android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 圖例 / Legend -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="204dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/legend_lit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:text="已點亮"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/legend_unvisited"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:text="未造訪"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <!-- 選中地點的卡片 / Card for the selected place -->

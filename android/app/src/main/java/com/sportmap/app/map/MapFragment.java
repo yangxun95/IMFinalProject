@@ -1,8 +1,7 @@
 package com.sportmap.app.map;
 
-import android.content.Context;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,8 +13,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.chip.Chip;
@@ -29,12 +26,6 @@ import com.sportmap.app.common.network.PlaceApi;
 import com.sportmap.app.common.ui.Sports;
 import com.sportmap.app.common.ui.Ui;
 
-import org.osmdroid.config.Configuration;
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
-import org.osmdroid.util.GeoPoint;
-import org.osmdroid.views.MapView;
-import org.osmdroid.views.overlay.Marker;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,7 +34,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * 畫面 1 地圖首頁（工作包 C）。
+ * 畫面 1 地圖首頁（工作包 C）。地圖是手繪台灣輪廓（TaiwanMapView），與 UI 原型相同。
  * 地點從後端載入，連不到後端時改用示範資料；「已點亮」目前用示範資料，等工作包 D 的打卡 API。
  *
  * Screen 1: map home (work package C).
@@ -51,7 +42,7 @@ import retrofit2.Response;
  */
 public class MapFragment extends Fragment {
 
-    private MapView mapView;
+    private TaiwanMapView mapView;
     private ChipGroup chipGroup;
     private View cardSelected;
     private TextView textSelectedName;
@@ -66,9 +57,6 @@ public class MapFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        // osmdroid 需要設定 User-Agent 才能下載地圖圖磚 / osmdroid needs a User-Agent to download tiles
-        Context context = requireContext();
-        Configuration.getInstance().setUserAgentValue(context.getPackageName());
         return inflater.inflate(R.layout.fragment_map, container, false);
     }
 
@@ -81,7 +69,9 @@ public class MapFragment extends Fragment {
         textSelectedInfo = view.findViewById(R.id.text_selected_info);
         imageSelectedIcon = view.findViewById(R.id.image_selected_icon);
 
-        setUpMap();
+        mapView.setOnPinClickListener(this::select);
+        legendDot(view.findViewById(R.id.legend_lit), R.color.forest);
+        legendDot(view.findViewById(R.id.legend_unvisited), R.color.pin_unvisited);
         setUpChips();
 
         view.findViewById(R.id.btn_check_in).setOnClickListener(v ->
@@ -94,12 +84,14 @@ public class MapFragment extends Fragment {
         loadPlaces(view);
     }
 
-    // 地圖初始位置：整個台灣 / Initial camera: all of Taiwan
-    private void setUpMap() {
-        mapView.setTileSource(TileSourceFactory.MAPNIK);
-        mapView.setMultiTouchControls(true);
-        mapView.getController().setZoom(7.4);
-        mapView.getController().setCenter(new GeoPoint(23.7, 120.95));
+    // 圖例前面的小圓點 / Small dot in front of a legend label
+    private void legendDot(TextView label, int colorRes) {
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(Ui.color(requireContext(), colorRes));
+        int size = Ui.dp(requireContext(), 10);
+        dot.setSize(size, size);
+        label.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null);
     }
 
     // 建立「全部、登山、水上、路跑、自行車」篩選按鈕 / Build the sport filter chips
@@ -170,36 +162,22 @@ public class MapFragment extends Fragment {
         return DemoData.LIT_PLACES.contains(p.name);
     }
 
-    // 依篩選重畫 pin / Redraw pins for the current filter
+    // 依篩選更新地圖上的 pin / Update the pins shown for the current filter
     private void refreshMarkers() {
-        mapView.getOverlays().clear();
+        List<Place> shown = new ArrayList<>();
+        List<Boolean> lit = new ArrayList<>();
         for (Place p : places) {
-            if (sportFilter != null && !sportFilter.equals(p.sportType)) {
-                continue;
+            if (sportFilter == null || sportFilter.equals(p.sportType)) {
+                shown.add(p);
+                lit.add(isLit(p));
             }
-            Marker marker = new Marker(mapView);
-            marker.setPosition(new GeoPoint(p.latitude, p.longitude));
-            marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-            marker.setIcon(pinIcon(isLit(p)));
-            marker.setTitle(p.name);
-            marker.setOnMarkerClickListener((m, map) -> {
-                select(p);
-                return true;
-            });
-            mapView.getOverlays().add(marker);
         }
-        if (selected != null && sportFilter != null && !sportFilter.equals(selected.sportType)) {
+        mapView.setPlaces(shown, lit);
+        if (selected != null && !shown.contains(selected)) {
             cardSelected.setVisibility(View.GONE);
             selected = null;
+            mapView.setSelected(null);
         }
-        mapView.invalidate();
-    }
-
-    // pin 圖示：已點亮森林綠、未造訪灰 / Pin icon: forest when lit, grey when unvisited
-    private Drawable pinIcon(boolean lit) {
-        Drawable icon = DrawableCompat.wrap(ContextCompat.getDrawable(requireContext(), R.drawable.ic_pin).mutate());
-        DrawableCompat.setTint(icon, Ui.color(requireContext(), lit ? R.color.forest : R.color.pin_unvisited));
-        return icon;
     }
 
     // 點 pin 後顯示下方卡片 / Show the bottom card for a tapped pin
@@ -210,6 +188,7 @@ public class MapFragment extends Fragment {
         textSelectedInfo.setText(p.county + " · " + Sports.label(p.sportType) + " · " + (lit ? "已點亮" : "尚未造訪"));
         Ui.tint(imageSelectedIcon, lit ? R.color.forest : R.color.text_secondary);
         cardSelected.setVisibility(View.VISIBLE);
+        mapView.setSelected(p);
     }
 
     private void openPlaceDetail() {
@@ -221,18 +200,5 @@ public class MapFragment extends Fragment {
                 .putExtra(PlaceDetailActivity.EXTRA_COUNTY, selected.county)
                 .putExtra(PlaceDetailActivity.EXTRA_SPORT, selected.sportType)
                 .putExtra(PlaceDetailActivity.EXTRA_LIT, isLit(selected)));
-    }
-
-    // osmdroid 規定要跟著畫面暫停／恢復 / osmdroid must follow the fragment lifecycle
-    @Override
-    public void onResume() {
-        super.onResume();
-        mapView.onResume();
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        mapView.onPause();
     }
 }
