@@ -9,6 +9,9 @@
         <item name="colorOnPrimaryContainer">@color/forest_dark</item>
         <item name="colorSecondary">@color/forest_dark</item>
         <item name="colorOnSecondary">@color/text_on_dark</item>
+        <!-- 底部選單選中項目的底色，沒設會變成預設淡紫色 / Active indicator behind the selected tab; defaults to lavender if unset -->
+        <item name="colorSecondaryContainer">@color/sage</item>
+        <item name="colorOnSecondaryContainer">@color/forest_dark</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
