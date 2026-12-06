@@ -1,0 +1,47 @@
+# 資料夾負責人 / Folder owners
+# 有人改到這些資料夾時，GitHub 會自動請負責人審核。
+# When someone changes these folders, GitHub automatically asks the owner to review.
+#
+# 認領完成後，把 @帳號 換成負責人的 GitHub 帳號，再把該行開頭的 # 拿掉。
+# After claiming, replace @帳號 with the owner's GitHub username and remove the leading #.
+
+# 共用部分：組長 / Shared parts: team lead
+# /android/app/src/main/res/values/   @帳號
+# /android/app/build.gradle.kts       @帳號
+# /backend/pom.xml                    @帳號
+# /docs/ui/                           @帳號
+
+# A 會員與登入
+# /android/app/src/main/java/com/sportmap/app/auth/   @帳號
+# /backend/src/main/java/com/sportmap/auth/           @帳號
+# B 個人資料與設定
+# /android/app/src/main/java/com/sportmap/app/profile/   @帳號
+# /backend/src/main/java/com/sportmap/profile/           @帳號
+# C 地圖與地點
+# /android/app/src/main/java/com/sportmap/app/map/   @帳號
+# /backend/src/main/java/com/sportmap/place/         @帳號
+# D 打卡與防作弊
+# /android/app/src/main/java/com/sportmap/app/checkin/   @帳號
+# /backend/src/main/java/com/sportmap/checkin/           @帳號
+# E 足跡與日誌
+# /android/app/src/main/java/com/sportmap/app/footprint/   @帳號
+# /backend/src/main/java/com/sportmap/footprint/           @帳號
+# F 統計儀表板
+# /android/app/src/main/java/com/sportmap/app/stats/   @帳號
+# /backend/src/main/java/com/sportmap/stats/           @帳號
+# G 遊戲化
+# /android/app/src/main/java/com/sportmap/app/gamification/   @帳號
+# /backend/src/main/java/com/sportmap/gamification/           @帳號
+# H 社群
+# /android/app/src/main/java/com/sportmap/app/social/   @帳號
+# /backend/src/main/java/com/sportmap/social/           @帳號
+# I 行程與安全
+# /android/app/src/main/java/com/sportmap/app/trip/   @帳號
+# /backend/src/main/java/com/sportmap/trip/           @帳號
+# J 賽事日曆
+# /android/app/src/main/java/com/sportmap/app/event/   @帳號
+# /backend/src/main/java/com/sportmap/event/           @帳號
+# K 串接與管理後台
+# /android/app/src/main/java/com/sportmap/app/integration/   @帳號
+# /backend/src/main/java/com/sportmap/integration/           @帳號
+# /backend/src/main/java/com/sportmap/admin/                 @帳號

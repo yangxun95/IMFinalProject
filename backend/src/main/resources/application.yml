@@ -1,0 +1,18 @@
+# 後端設定 / Backend settings
+server:
+  port: 8080
+
+spring:
+  datasource:
+    # 第一次執行會自動建立 sportmap 資料庫 / Creates the sportmap database on first run
+    url: jdbc:mysql://localhost:3306/sportmap?createDatabaseIfNotExist=true&serverTimezone=Asia/Taipei&characterEncoding=utf8
+    # 帳號密碼從環境變數讀，沒設就用 root／空密碼 / Read from env vars, default root / empty password
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    # 依 Java 類別自動建立／更新資料表 / Create or update tables from the entity classes
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    time-zone: Asia/Taipei

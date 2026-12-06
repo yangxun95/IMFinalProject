@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 開發展示用：允許用 http 連到自己電腦上的後端。正式上架前要改成 https。
+     Development only: allow plain http to the backend on our own laptop. Switch to https before any real release. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

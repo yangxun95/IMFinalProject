@@ -4,17 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Graduation project (6-person team): **運動地圖** — a Taiwan outdoor-sports achievement map app (hiking, running, water sports, cycling on one map; focus is collecting and reviewing visits, not navigation). The repo currently holds only planning docs; no application code, build system, or tests exist yet. Planned stack: Java app with frontend, backend, and database. Code comments must be bilingual (Chinese + English).
+Graduation project (6-person team): **運動地圖** — a Taiwan outdoor-sports achievement map app (hiking, running, water sports, cycling on one map; focus is collecting and reviewing visits, not navigation). Stack (decided 2026-12-05): Android app in Java, Spring Boot backend, MySQL, admin back office as Thymeleaf pages in the same backend — see `docs/TECH_STACK.md`. Code comments must be bilingual (Chinese + English). The repo holds a runnable skeleton; feature work is split into work packages A–K claimed in `docs/CLAIM.md`.
 
-The UI prototype is finalized; the team is about to split up development by module. Proposed stack (pending team confirmation): Android app in Java, Spring Boot backend, MySQL, admin back office as Thymeleaf pages in the same backend — see `docs/TECH_STACK.md`.
+## Commands
+
+Backend (`backend/`, Maven wrapper, Java 17+):
+- Run: `./mvnw spring-boot:run` — needs a local MySQL; DB credentials from `DB_USER` / `DB_PASSWORD` (default `root` / empty); the `sportmap` database is created automatically.
+- Test: `./mvnw test` — uses in-memory H2 in MySQL mode (`src/test/resources/application.yml`), no MySQL needed.
+- Single test: `./mvnw test -Dtest=ApiSmokeTest#placesAreSeeded`
+
+Android (`android/`, Gradle wrapper 8.11.1, AGP 8.7.3, compileSdk 35, minSdk 26, Java 17): open the `android/` folder in Android Studio; CLI build is `./gradlew assembleDebug` (needs an Android SDK; none is installed in the cloud container, so Android code there can only be checked by reading).
+
+## Architecture
+
+- One package per work package, mirrored on both sides: `android/app/src/main/java/com/sportmap/app/<pkg>/` and `backend/src/main/java/com/sportmap/<pkg>/` (map↔place, integration+admin for K). Each has a `package-info.java` naming its package and screens. `docs/DEVELOPMENT.md` has the full table. Shared code lives in `common/` on both sides.
+- The Place feature is the end-to-end reference pattern other packages copy: `Place` entity → `PlaceRepository` → `PlaceController` (`GET /api/places?sport=`) on the backend; `common/network/PlaceApi` + `common/model/Place` (field names must match the JSON) → `map/MapFragment` in the app. `PlaceSeeder` inserts the 12 demo places from the prototype when the table is empty.
+- App networking goes through `common/network/ApiClient` (Retrofit, `BASE_URL` `http://10.0.2.2:8080/` = host machine from the emulator; cleartext http is allowed by `res/xml/network_security_config.xml` for local demos).
+- `MainActivity` hosts the five bottom-nav tabs (地圖/足跡/成就/社群/我的); unbuilt tabs extend `common/PlaceholderFragment`. targetSdk 35 forces edge-to-edge, so `MainActivity` pads `@id/main_root` by the system-bar insets; new activities need the same handling or their content slides under the status/navigation bars.
+- Style resources (`res/values/colors.xml`, `dimens.xml`, `themes.xml`, theme `Theme.SportMap`) are the single source for colors and sizes; layouts reference them instead of hex values. Library versions are pinned only in `android/app/build.gradle.kts` and `backend/pom.xml`. MPAndroidChart (JitPack) is intentionally not added yet.
+- `.github/CODEOWNERS` is a commented template to fill in once work packages are claimed.
 
 ## UI (finalized prototype)
 
 - Interactive prototype: https://claude.ai/artifact/8UubJRkMxCZjnqx566JhLs — 30 app screens plus a web admin page. Each screen can be opened directly at `…#play-<ScreenName>` (e.g. `#play-CheckIn`).
 - `docs/ui/SCREENS.md` maps every screen to its module and feature numbers (#1–#28) and lists features that still lack a screen (#19 自然探索任務, manual GPX upload for #11).
-- `docs/ui/STYLE_GUIDE.md` is the single source for colors, type sizes, spacing and components. `docs/ui/android/` holds the matching `colors.xml`, `dimens.xml`, `themes.xml` to copy into the Android project; layouts reference these resources instead of hard-coded values.
+- `docs/ui/STYLE_GUIDE.md` documents colors, type sizes, spacing and components; the Android resources in `android/app/src/main/res/values/` implement it.
 - Fixed rules that are easy to break: the four sport colors and their order (登山 `#2E8540` → 水上 `#2F6DA8` → 路跑 `#D07A34` → 自行車 `#8E5BB5`) are used everywhere, including charts; status colors (verified green / 補登 clay / emergency red) are only used for those states and always paired with a text label; leaderboards count only verified check-ins.
-- `docs/ui/prototype/` is a backup of the prototype source (`.dc.html` files). It only runs inside the prototype link, not when opened directly; use it to look up exact copy, spacing and demo data.
+- `docs/ui/prototype/` is a backup of the prototype source (`.dc.html` files). It only runs inside the prototype link, not when opened directly; use it to look up exact copy, spacing and demo data. The prototype link is always current, the backup is not: whenever the prototype changes, re-export the backup and add an entry to `docs/ui/CHANGELOG.md` naming the screens and affected work packages.
 
 ## Function map (功能架構圖)
 

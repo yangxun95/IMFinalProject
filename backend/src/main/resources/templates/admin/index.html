@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>運動地圖 管理後台</title>
+<!-- 顏色依 docs/ui/STYLE_GUIDE.md / Colors follow docs/ui/STYLE_GUIDE.md -->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", sans-serif; background: #F4F0E6; color: #1E2A20; display: flex; min-height: 100vh; }
+  aside { width: 220px; background: #1F3B26; color: #FFFDF8; padding: 24px 16px; box-sizing: border-box; }
+  main { flex: 1; padding: 28px 32px; }
+  .card { background: #FFFDF8; border: 1px solid #E2DAC6; border-radius: 16px; padding: 18px; max-width: 260px; }
+  .label { margin: 0; font-size: 13px; color: #5E6658; }
+  .value { margin: 4px 0 0; font-size: 30px; font-weight: 700; }
+</style>
+</head>
+<body>
+<aside>
+  <p style="margin: 0; font-size: 18px; font-weight: 700">運動地圖</p>
+  <p style="margin: 2px 0 0; font-size: 12px; opacity: 0.85">管理後台</p>
+</aside>
+<main>
+  <h1 style="margin: 0 0 20px; font-size: 28px">數據總覽</h1>
+  <div class="card">
+    <p class="label">地點總數</p>
+    <p class="value" th:text="${placeCount}">0</p>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+package com.sportmap.place;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * 地點（地圖上的一個 pin）/ A place, shown as one pin on the map.
+ * 對應資料表 places / Maps to the places table.
+ */
+@Entity
+@Table(name = "places")
+public class Place {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // 地點名稱，例如「合歡山主峰」/ Place name
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    // 縣市，例如「南投縣」/ County or city
+    @Column(nullable = false, length = 20)
+    private String county;
+
+    // 運動類型 / Sport type
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private SportType sportType;
+
+    // 緯度、經度（WGS84）/ Latitude and longitude (WGS84)
+    @Column(nullable = false)
+    private double latitude;
+
+    @Column(nullable = false)
+    private double longitude;
+
+    // JPA 需要無參數建構子 / JPA requires a no-arg constructor
+    protected Place() {
+    }
+
+    public Place(String name, String county, SportType sportType, double latitude, double longitude) {
+        this.name = name;
+        this.county = county;
+        this.sportType = sportType;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public String getCounty() { return county; }
+    public SportType getSportType() { return sportType; }
+    public double getLatitude() { return latitude; }
+    public double getLongitude() { return longitude; }
+}

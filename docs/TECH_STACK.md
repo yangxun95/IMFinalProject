@@ -1,6 +1,6 @@
 # 技術選擇建議 / Recommended Tech Stack
 
-> 狀態：**建議，待組員確認**。確定後請把這行改成「已定案」。
+> 狀態：**已定案**（2026-12-05）。專案骨架已建好，怎麼執行見 [DEVELOPMENT.md](DEVELOPMENT.md)。
 
 學校規定用 Java 開發 App，必須有前端、後端、資料庫，資料庫用 MySQL。以下選擇讓**前端、後端、管理後台全部用 Java**，組員只要學一種語言。
 
@@ -16,13 +16,13 @@ Android App（Java）  ──HTTP／JSON──▶  Spring Boot 後端（Java） 
 | 項目 | 建議 | 說明 |
 |---|---|---|
 | 開發工具 | Android Studio | 語言選 Java |
-| 介面 | XML 版面＋Material Components | 套用 `docs/ui/android/themes.xml` 的主題 |
+| 介面 | XML 版面＋Material Components | 已套用 `android/app/src/main/res/values/themes.xml` 的主題 |
 | 呼叫後端 | Retrofit＋Gson | 把後端的 JSON 自動轉成 Java 物件 |
 | 地圖 | osmdroid（OpenStreetMap） | 免金鑰、免綁信用卡；想用 Google 地圖可改 Google Maps SDK，但要申請 API 金鑰並綁定帳單 |
 | 定位 | Google Play services 的 FusedLocationProviderClient | GPS 打卡 |
 | 照片 EXIF | androidx.exifinterface | 讀照片的拍攝位置與時間（照片補登） |
 | 圖片載入 | Glide | 日誌相簿 |
-| 圖表 | MPAndroidChart | 統計儀表板 |
+| 圖表 | MPAndroidChart | 統計儀表板。放在 JitPack，骨架還沒加，由工作包 F 加入（要在 `settings.gradle.kts` 加 `maven("https://jitpack.io")`） |
 
 ## 後端：Spring Boot（Java 17）
 

@@ -1,0 +1,81 @@
+# 怎麼執行專案 / Development Guide
+
+專案分成兩個資料夾：
+
+```
+backend/   Spring Boot 後端＋管理後台網頁（用 IntelliJ IDEA 或 VS Code 打開）
+android/   Android App（用 Android Studio 打開）
+```
+
+## 第一次要裝的軟體
+
+| 軟體 | 用途 |
+|---|---|
+| JDK 17 以上 | 執行後端（Android Studio 已內建自己的 JDK） |
+| MySQL 8 | 資料庫 |
+| Android Studio | 開發 App |
+| Git | 下載與上傳程式碼 |
+
+## 1. 啟動後端
+
+1. 確認 MySQL 有在執行。
+2. 設定資料庫帳號密碼。預設是 `root`、空密碼，不一樣的話先設環境變數：
+   - Windows（PowerShell）：`$env:DB_USER="root"; $env:DB_PASSWORD="你的密碼"`
+   - macOS：`export DB_USER=root DB_PASSWORD=你的密碼`
+3. 進到 `backend` 資料夾執行：
+   - Windows：`mvnw.cmd spring-boot:run`
+   - macOS：`./mvnw spring-boot:run`
+4. 看到 `Started SportMapApplication` 就成功了。第一次會自動建立 `sportmap` 資料庫和 12 個示範地點。
+5. 用瀏覽器確認：
+   - http://localhost:8080/api/health → 顯示 `{"status":"ok"}`
+   - http://localhost:8080/api/places → 顯示 12 個地點
+   - http://localhost:8080/admin → 管理後台首頁
+
+**跑測試**（不用裝 MySQL，會用記憶體資料庫）：`./mvnw test`（Windows：`mvnw.cmd test`）
+
+## 2. 執行 App
+
+1. 用 Android Studio 選 **Open**，選 `android` 資料夾（不是整個專案資料夾）。
+2. 第一次打開會下載套件，等右下角進度條跑完。
+3. 上方選一台模擬器，按綠色 ▶ 執行。
+4. 打開 App 會看到地圖分頁：
+   - 後端有啟動 → 顯示「已從後端載入 12 個地點」，代表前後端連通了。
+   - 後端沒啟動 → 顯示「連不到後端」。
+
+**用實體手機測試：** 手機和電腦要連同一個 Wi‑Fi，並把 `android/app/src/main/java/com/sportmap/app/common/network/ApiClient.java` 裡的 `BASE_URL` 改成電腦的區網 IP（例如 `http://192.168.1.23:8080/`）。**這個改動不要上傳**，每個人的 IP 不一樣。
+
+## 程式放哪裡
+
+每個工作包在前後端都有自己的資料夾，**只改自己的**：
+
+| 工作包 | Android（`android/app/src/main/java/com/sportmap/app/`） | 後端（`backend/src/main/java/com/sportmap/`） |
+|---|---|---|
+| A 會員與登入 | `auth/` | `auth/` |
+| B 個人資料與設定 | `profile/` | `profile/` |
+| C 地圖與地點 | `map/` | `place/` |
+| D 打卡與防作弊 | `checkin/` | `checkin/` |
+| E 足跡與日誌 | `footprint/` | `footprint/` |
+| F 統計儀表板 | `stats/` | `stats/` |
+| G 遊戲化 | `gamification/` | `gamification/` |
+| H 社群 | `social/` | `social/` |
+| I 行程與安全 | `trip/` | `trip/` |
+| J 賽事日曆 | `event/` | `event/` |
+| K 串接與管理後台 | `integration/` | `integration/`、`admin/` |
+
+**共用的部分**（改之前先在群組說）：
+- Android：`common/`（網路連線、資料模型）、`MainActivity.java`、`res/values/`（顏色、尺寸、主題只有組長能改）
+- 後端：`common/`、`pom.xml`、`application.yml`
+- 新增套件（library）一律寫在 `android/app/build.gradle.kts` 或 `backend/pom.xml`，並在群組說明，避免同一個套件出現兩種版本。
+
+## 照著範例寫
+
+工作包 C 的「地點」已經從資料庫到 App 完整串好一次，其他人可以照著寫：
+
+| 步驟 | 後端 | App |
+|---|---|---|
+| 資料表 | `place/Place.java` | — |
+| 查資料 | `place/PlaceRepository.java` | — |
+| API | `place/PlaceController.java`（`GET /api/places`） | `common/network/PlaceApi.java` |
+| 資料格式 | — | `common/model/Place.java` |
+| 顯示在畫面 | — | `map/MapFragment.java` |
+| 測試 | `src/test/java/com/sportmap/ApiSmokeTest.java` | — |

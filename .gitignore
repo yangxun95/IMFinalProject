@@ -1,0 +1,17 @@
+# 後端建置輸出 / Backend build output
+backend/target/
+
+# Android 建置與個人設定 / Android build output and personal settings
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+*.iml
+
+# 編輯器與系統檔 / Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

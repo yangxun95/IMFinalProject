@@ -10,7 +10,9 @@
 3. **畫面清單**：`docs/ui/SCREENS.md`。每個畫面對應哪項功能，以及直接開啟該畫面的連結
 4. **認領表**：`docs/CLAIM.md`。看完原型後在這裡認領自己要做的部分
 5. **風格規範**：`docs/ui/STYLE_GUIDE.md`（開始寫程式前一定要看）
-6. **技術選擇**：`docs/TECH_STACK.md`（建議版，待全員確認）
+6. **技術選擇**：`docs/TECH_STACK.md`（已定案：Android Java＋Spring Boot＋MySQL）
+7. **怎麼執行專案**：`docs/DEVELOPMENT.md`
+8. **UI 變更紀錄**：`docs/ui/CHANGELOG.md`（UI 有改時看這裡，知道要跟著改哪裡）
 
 ## 一定要遵守的規定
 
@@ -25,7 +27,7 @@
 
 ### UI 與風格
 - UI 已定稿。**組員只有原型的「留言」權限**，想改或想加畫面，請在原型該畫面上留言，由組長統一修改，避免改到別人的部分、風格跑掉。
-- 顏色、字級、間距只能用 `docs/ui/android/` 裡定義好的名稱（例如 `@color/forest`、`@dimen/radius_card`），**不要自己寫色碼**。
+- 顏色、字級、間距只能用 `android/app/src/main/res/values/` 裡定義好的名稱（例如 `@color/forest`、`@dimen/radius_card`），**不要自己寫色碼**。
 - 四種運動的顏色和順序固定：登山 → 水上 → 路跑 → 自行車，圖表也一樣。
 - 排行榜只計算**已驗證**的打卡（GPS、照片、Strava／Garmin 匯入）；手動打卡標示「補登」，不列入排行榜。
 - 畫面上的假資料要標「示範資料」。
