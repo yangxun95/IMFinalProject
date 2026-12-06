@@ -32,5 +32,9 @@
         <activity android:name=".footprint.YearReviewActivity" />
         <activity android:name=".social.GroupDetailActivity" />
         <activity android:name=".social.GroupCreateActivity" />
+        <activity android:name=".profile.ProfileEditActivity" />
+        <activity android:name=".profile.NotificationsActivity" />
+        <activity android:name=".profile.PrivacyActivity" />
+        <activity android:name=".integration.IntegrationsActivity" />
     </application>
 </manifest>

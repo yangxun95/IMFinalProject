@@ -9,4 +9,14 @@
     <item name="list_groups" type="id" />
     <item name="btn_join_challenge" type="id" />
     <item name="text_member_count" type="id" />
+    <item name="notification_tabs" type="id" />
+    <item name="text_unread" type="id" />
+    <item name="btn_mark_all_read" type="id" />
+    <item name="btn_link_strava" type="id" />
+    <item name="btn_link_garmin" type="id" />
+    <item name="text_lit_result" type="id" />
+    <item name="btn_confirm_places" type="id" />
+    <item name="segment_scope" type="id" />
+    <item name="text_sync_title" type="id" />
+    <item name="btn_sync_now" type="id" />
 </resources>

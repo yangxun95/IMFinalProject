@@ -19,6 +19,10 @@ import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.checkin.CheckInActivity;
 import com.sportmap.app.footprint.JournalActivity;
 import com.sportmap.app.social.GroupCreateActivity;
+import com.sportmap.app.profile.NotificationsActivity;
+import com.sportmap.app.profile.PrivacyActivity;
+import com.sportmap.app.profile.ProfileEditActivity;
+import com.sportmap.app.integration.IntegrationsActivity;
 import com.sportmap.app.social.GroupDetailActivity;
 import com.sportmap.app.footprint.YearReviewActivity;
 import com.sportmap.app.stats.LineChartView;
@@ -246,5 +250,65 @@ public class ScreenSmokeTest {
         assertEquals(true, ((TextView) activity.findViewById(R.id.text_published)).getText().toString().contains("上限 9 人"));
         activity.findViewById(R.id.btn_restart).performClick();
         assertEquals(View.VISIBLE, activity.findViewById(R.id.group_form).getVisibility());
+    }
+
+    // ===== 第四批 / Batch 4 =====
+
+    @Test
+    public void profileTabOpensAndLinksWork() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_profile);
+        ShadowLooper.idleMainLooper();
+        assertEquals(5, ((LinearLayout) activity.findViewById(R.id.list_settings)).getChildCount());   // 3 列＋2 條分隔線 / 3 rows + 2 dividers
+        activity.findViewById(R.id.link_all_badges).performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals(R.id.nav_achievements, ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).getSelectedItemId());
+    }
+
+    @Test
+    public void profileEditLimitsFeaturedBadges() {
+        ProfileEditActivity activity = Robolectric.buildActivity(ProfileEditActivity.class).setup().get();
+        assertEquals(3, activity.getFeatured().size());
+        activity.findViewById(R.id.btn_back);   // 標題列存在 / header exists
+        android.widget.GridLayout grid = null;
+        LinearLayout content = activity.findViewById(R.id.page_content);
+        for (int i = 0; i < content.getChildCount(); i++) {
+            if (content.getChildAt(i) instanceof android.widget.GridLayout) {
+                grid = (android.widget.GridLayout) content.getChildAt(i);
+            }
+        }
+        grid.getChildAt(3).performClick();   // 第 4 枚：已滿 3 枚，不會加入 / 4th badge: already 3, not added
+        assertEquals(3, activity.getFeatured().size());
+        grid.getChildAt(0).performClick();   // 取消第 1 枚 / remove the first
+        assertEquals(2, activity.getFeatured().size());
+    }
+
+    @Test
+    public void notificationsMarkAllReadAndSettings() {
+        NotificationsActivity activity = Robolectric.buildActivity(NotificationsActivity.class).setup().get();
+        assertEquals("3 則未讀", ((TextView) activity.findViewById(R.id.text_unread)).getText().toString());
+        activity.findViewById(R.id.btn_mark_all_read).performClick();
+        assertEquals("沒有未讀通知", ((TextView) activity.findViewById(R.id.text_unread)).getText().toString());
+        ((TabLayout) activity.findViewById(R.id.notification_tabs)).getTabAt(1).select();
+        ShadowLooper.idleMainLooper();
+        assertEquals(true, ((LinearLayout) activity.findViewById(R.id.page_content)).getChildCount() > 0);
+    }
+
+    @Test
+    public void integrationsConfirmPlaces() {
+        IntegrationsActivity activity = Robolectric.buildActivity(IntegrationsActivity.class).setup().get();
+        activity.findViewById(R.id.btn_link_garmin).performClick();
+        activity.findViewById(R.id.btn_confirm_places).performClick();
+        assertEquals("已點亮 2 個地點", ((TextView) activity.findViewById(R.id.text_lit_result)).getText().toString());
+    }
+
+    @Test
+    public void privacySyncNowFinishes() {
+        PrivacyActivity activity = Robolectric.buildActivity(PrivacyActivity.class).setup().get();
+        ((LinearLayout) activity.findViewById(R.id.segment_scope)).getChildAt(2).performClick();
+        activity.findViewById(R.id.btn_sync_now).performClick();
+        assertEquals("同步中…", ((TextView) activity.findViewById(R.id.text_sync_title)).getText().toString());
+        ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals("已同步", ((TextView) activity.findViewById(R.id.text_sync_title)).getText().toString());
     }
 }
