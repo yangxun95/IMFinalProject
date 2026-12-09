@@ -23,6 +23,7 @@ rectangle "運動地圖系統" {
   usecase "UC14 瀏覽足跡與撰寫日誌" as UC14
   usecase "UC15 查看統計儀表板" as UC15
   usecase "UC16 查看成就與設定稱號" as UC16
+  usecase "UC34 查看通知中心" as UC34
 }
 
 Guest -- UC01
@@ -36,6 +37,7 @@ Member -- UC11
 Member -- UC14
 Member -- UC15
 Member -- UC16
+Member -- UC34
 
 UC01 ..> UC02 : <<include>>
 UC06 ..> UC07 : <<include>>

@@ -7,13 +7,18 @@ participant "api :\nLeaderboardController" as API
 participant "svc :\nSocialService" as SVC
 participant "friends :\nFriendshipRepository" as FR
 participant "checkins :\nCheckInRepository" as CR
+database "db :\nMySQL" as DB
 
 M -> UI : 切換運動與期間
 UI -> API : GET /api/leaderboard?sport=&range=
 API -> SVC : leaderboard(userId, sport, range)
 SVC -> FR : findFriendIds(userId)
+FR -> DB : SELECT friendships
+DB --> FR : rows
 FR --> SVC : friendIds
 SVC -> CR : sumByUsers(ids, sport, range,\nverified = true)
+CR -> DB : SELECT SUM(...)\nWHERE verified = 1
+DB --> CR : rows
 CR --> SVC : 每人距離、次數、爬升
 SVC -> SVC : 依分數排序、標示自己名次
 SVC --> API : List<RankRow>
