@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="760" viewBox="0 0 980 760" font-family="Noto Sans CJK TC">
+<defs><marker id="ah" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#3E4A40" stroke-width="1.4"/></marker></defs>
+<rect width="980" height="760" fill="#fff"/>
+<path d="M230,40 h120 v-18 h-120 z" fill="#DDE7D2" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="290" y="35" font-size="12" text-anchor="middle" fill="#1F3B26">«package»</text>
+<rect x="230" y="40" width="440" height="128" rx="3" fill="#F7F9F4" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="450.0" y="66" font-size="17" font-weight="bold" text-anchor="middle" fill="#1E2A20">P1 Presentation</text>
+<text x="450.0" y="87" font-size="13" text-anchor="middle" fill="#2F5D3A">表現層 View Layer</text>
+<text x="450.0" y="112" font-size="13" text-anchor="middle" fill="#3E4A40">Android 畫面（Activity／Fragment）</text>
+<text x="450.0" y="131" font-size="13" text-anchor="middle" fill="#3E4A40">管理後台網頁（Thymeleaf 頁面）</text>
+<path d="M230,240 h120 v-18 h-120 z" fill="#DDE7D2" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="290" y="235" font-size="12" text-anchor="middle" fill="#1F3B26">«package»</text>
+<rect x="230" y="240" width="440" height="128" rx="3" fill="#F7F9F4" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="450.0" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#1E2A20">P2 Application</text>
+<text x="450.0" y="287" font-size="13" text-anchor="middle" fill="#2F5D3A">應用層 Application Layer</text>
+<text x="450.0" y="312" font-size="13" text-anchor="middle" fill="#3E4A40">REST Controllers＋Application Services</text>
+<text x="450.0" y="331" font-size="13" text-anchor="middle" fill="#3E4A40">CheckInService、TripService、SocialService…</text>
+<path d="M30,450 h120 v-18 h-120 z" fill="#DDE7D2" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="90" y="445" font-size="12" text-anchor="middle" fill="#1F3B26">«package»</text>
+<rect x="30" y="450" width="350" height="128" rx="3" fill="#F7F9F4" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="205.0" y="476" font-size="17" font-weight="bold" text-anchor="middle" fill="#1E2A20">P4 Persistence</text>
+<text x="205.0" y="497" font-size="13" text-anchor="middle" fill="#2F5D3A">資料存取層 Data Access Layer</text>
+<text x="205.0" y="522" font-size="13" text-anchor="middle" fill="#3E4A40">Spring Data JPA Repositories</text>
+<text x="205.0" y="541" font-size="13" text-anchor="middle" fill="#3E4A40">CheckInRepository、TripRepository…</text>
+<path d="M520,450 h120 v-18 h-120 z" fill="#DDE7D2" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="580" y="445" font-size="12" text-anchor="middle" fill="#1F3B26">«package»</text>
+<rect x="520" y="450" width="350" height="128" rx="3" fill="#F7F9F4" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="695.0" y="476" font-size="17" font-weight="bold" text-anchor="middle" fill="#1E2A20">P3 Domain</text>
+<text x="695.0" y="497" font-size="13" text-anchor="middle" fill="#2F5D3A">領域層 Domain Layer</text>
+<text x="695.0" y="522" font-size="13" text-anchor="middle" fill="#3E4A40">User、Place、CheckIn、Trip、Post…</text>
+<text x="695.0" y="541" font-size="13" text-anchor="middle" fill="#3E4A40">AntiCheatPolicy、WalkingTimeCalculator</text>
+<path d="M30,650 h120 v-18 h-120 z" fill="#DDE7D2" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="90" y="645" font-size="12" text-anchor="middle" fill="#1F3B26">«package»</text>
+<rect x="30" y="650" width="930" height="92" rx="3" fill="#F7F9F4" stroke="#2F5D3A" stroke-width="1.3"/>
+<text x="495.0" y="676" font-size="17" font-weight="bold" text-anchor="middle" fill="#1E2A20">P5 Infrastructure</text>
+<text x="495.0" y="697" font-size="13" text-anchor="middle" fill="#2F5D3A">基礎設施層 Infrastructure Layer</text>
+<text x="495.0" y="722" font-size="13" text-anchor="middle" fill="#3E4A40">MySQL、ApiClient（Retrofit）、GPS／EXIF 裝置 API、MailSender、WeatherClient、StravaClient</text>
+<path d="M450,168 L450,238" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="460" y="208" font-size="12.5" fill="#2F5D3A" text-anchor="start" font-weight="bold">D1 呼叫 REST API</text>
+<path d="M580,368 L660,448" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="630" y="400" font-size="12.5" fill="#2F5D3A" text-anchor="start" font-weight="bold">D2 操作領域物件</text>
+<path d="M320,368 L240,448" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="190" y="400" font-size="12.5" fill="#2F5D3A" text-anchor="end" font-weight="bold">D3 讀寫資料</text>
+<path d="M380,514 L518,514" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="449" y="505" font-size="12.5" fill="#2F5D3A" text-anchor="middle" font-weight="bold">D4 對應實體</text>
+<path d="M205,578 L205,630" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="215" y="610" font-size="12.5" fill="#2F5D3A" text-anchor="start" font-weight="bold">D5 JPA／SQL</text>
+<path d="M670,300 L905,300 L905,630" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="898" y="470" font-size="12.5" fill="#2F5D3A" text-anchor="end" font-weight="bold">D6 外部服務</text>
+<path d="M670,100 L950,100 L950,630" fill="none" stroke="#3E4A40" stroke-width="1.4" stroke-dasharray="7,5" marker-end="url(#ah)"/>
+<text x="940" y="90" font-size="12.5" fill="#2F5D3A" text-anchor="end" font-weight="bold">D7 裝置與網路</text>
+</svg>

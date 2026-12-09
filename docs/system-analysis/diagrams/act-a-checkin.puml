@@ -1,0 +1,44 @@
+@startuml
+!include _style.iuml
+|會員|
+start
+:在地點詳情點「打卡」;
+|App|
+:顯示三種打卡方式;
+repeat
+  |會員|
+  :選擇打卡方式;
+  |App|
+  if (方式？) then (GPS)
+    :取得目前定位與精準度;
+  elseif () then (照片)
+    :讀取照片 EXIF 位置與時間;
+  else (手動)
+    :填寫日期與備註;
+  endif
+  :送出打卡請求;
+  |後端|
+  :UC12 防作弊檢查;
+  note right
+    距離 ≤ 200 m、定位精準度、
+    移動速度、照片未經編輯
+  end note
+repeat while (檢查結果？) is (不通過：提示改用其他方式)
+-> 通過或手動補登;
+if (打卡方式為手動？) then (是)
+  :標記「補登」\n不列入排行榜與稀有徽章;
+else (否)
+  :標記「已驗證」;
+endif
+:儲存打卡（第 N 次造訪）;
+:點亮地點 pin;
+:UC13 重算統計，判斷成就／集章／稱號;
+|App|
+:顯示驗證標籤與新徽章;
+|會員|
+if (撰寫日誌？) then (是)
+  :UC14 撰寫日誌、上傳照片;
+else (否)
+endif
+stop
+@enduml
