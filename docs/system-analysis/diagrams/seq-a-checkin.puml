@@ -1,11 +1,13 @@
 @startuml
 !include _style.iuml
+hide footbox
 autonumber
 actor "會員" as M
 participant "ui :\nCheckInActivity" as UI
 participant "gps :\nLocationProvider" as GPS
 participant "api :\nCheckInController" as API
 participant "svc :\nCheckInService" as SVC
+participant "places :\nPlaceRepository" as PR
 participant "policy :\nAntiCheatPolicy" as POL
 participant "repo :\nCheckInRepository" as REPO
 participant "game :\nGamificationService" as GAME
@@ -15,6 +17,8 @@ UI -> GPS : getCurrentLocation()
 GPS --> UI : lat, lon, accuracy
 UI -> API : POST /api/checkins
 API -> SVC : checkIn(userId, request)
+SVC -> PR : findById(placeId)
+PR --> SVC : place
 SVC -> REPO : findLatest(userId)
 REPO --> SVC : 上一次打卡
 SVC -> POL : verify(place, request, last)

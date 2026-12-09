@@ -1,5 +1,6 @@
 @startuml
 !include _style.iuml
+hide footbox
 autonumber
 actor "會員" as M
 participant "ui :\nLeaderboardFragment" as UI

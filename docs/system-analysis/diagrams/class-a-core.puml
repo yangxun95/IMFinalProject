@@ -1,7 +1,7 @@
 @startuml
 !include _style.iuml
-skinparam nodesep 40
-skinparam ranksep 50
+skinparam nodesep 30
+skinparam ranksep 40
 
 class User {
   id: Long
@@ -34,6 +34,9 @@ class CheckIn {
   accuracyM: int
   visitNo: int
   checkedAt: DateTime
+  reviewStatus: ReviewStatus
+  flagReason: String
+  reviewedAt: DateTime
   + isRankable(): boolean
 }
 class CheckInPhoto {
@@ -42,6 +45,11 @@ class CheckInPhoto {
   exifLon: double
   exifTime: DateTime
   edited: boolean
+  usedForVerify: boolean
+}
+class Stamp {
+  county: String
+  earnedAt: DateTime
 }
 class Journal {
   title: String
@@ -85,24 +93,11 @@ class Notification {
   message: String
   read: boolean
 }
-enum CheckInMethod {
-  GPS
-  PHOTO
-  MANUAL
-  IMPORT
-}
-enum TripStatus {
-  PLANNED
-  ACTIVE
-  OVERDUE
-  NOTIFIED
-  SAFE
-}
 
 User "1" *-- "1" PrivacySetting
 User "1" -- "0..*" CheckIn : 打卡 >
 Place "1" -- "0..*" CheckIn : 被造訪 >
-CheckIn "1" *-- "0..1" CheckInPhoto
+CheckIn "1" *-- "0..*" CheckInPhoto
 CheckIn "1" -- "0..1" Journal
 User "1" -- "0..*" UserAchievement
 Achievement "1" -- "0..*" UserAchievement
@@ -112,6 +107,6 @@ Trip "0..*" -- "1" Place : 目的地 >
 User "1" *-- "0..*" EmergencyContact
 Trip "0..*" -- "1..*" EmergencyContact : 逾時通知 >
 User "1" -- "0..*" Notification
-CheckIn -[hidden]- CheckInMethod
-Trip -[hidden]- TripStatus
+User "1" -- "0..*" Stamp : 集章 >
+Stamp "0..1" -- "1" CheckIn : 首次打卡 >
 @enduml

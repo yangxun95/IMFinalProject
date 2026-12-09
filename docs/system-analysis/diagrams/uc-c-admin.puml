@@ -11,7 +11,7 @@ rectangle "運動地圖系統" {
   usecase "UC28 匯出 GPX" as UC28
   usecase "UC03 登入" as UC03
   usecase "UC29 管理會員" as UC29
-  usecase "UC30 維護地點與賽事資料" as UC30
+  usecase "UC30 維護地點、賽事\n與全站挑戰" as UC30
   usecase "UC31 處理檢舉" as UC31
   usecase "UC32 審查打卡異常" as UC32
   usecase "UC33 查看全站統計" as UC33

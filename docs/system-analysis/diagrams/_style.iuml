@@ -1,13 +1,13 @@
 ' 共用樣式 / Shared style for every diagram
 skinparam defaultFontName "Noto Sans CJK TC"
-skinparam defaultFontSize 13
+skinparam defaultFontSize 15
 skinparam defaultFontColor #1E2A20
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
 skinparam roundCorner 10
 skinparam ArrowColor #3E4A40
 skinparam ArrowFontColor #2F5D3A
-skinparam ArrowFontSize 11
+skinparam ArrowFontSize 14
 skinparam ArrowThickness 1.1
 skinparam actor {
   BorderColor #1F3B26
@@ -26,7 +26,7 @@ skinparam class {
   BackgroundColor #F7F9F4
   BorderColor #2F5D3A
   HeaderBackgroundColor #DDE7D2
-  AttributeFontSize 12
+  AttributeFontSize 15
 }
 skinparam stereotypeCBackgroundColor #DDE7D2
 skinparam package {

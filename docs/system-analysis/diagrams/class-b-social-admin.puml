@@ -85,6 +85,8 @@ User "1" -- "0..*" Post
 Post "0..*" -- "0..1" CheckIn : 分享 >
 Post "1" *-- "0..*" Comment
 Post "1" *-- "0..*" Like
+User "1" -- "0..*" Comment : 留言 >
+User "1" -- "0..*" Like : 按讚 >
 User "1" -- "0..*" Group : 發起 >
 Group "1" *-- "0..*" GroupMember
 GroupMember "0..*" -- "1" User
