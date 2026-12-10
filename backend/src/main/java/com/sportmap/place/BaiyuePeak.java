@@ -16,8 +16,10 @@ import jakarta.persistence.Table;
 @Table(name = "baiyue_peaks")
 public class BaiyuePeak {
 
-    // 百岳編號 1～100，依高度排序 / Rank 1-100 by height
+    // 百岳編號 1～100，依高度排序。欄位叫 peak_rank，因為 rank 是 MySQL 8 的保留字
+    // Rank 1-100 by height. The column is peak_rank because rank is a MySQL 8 reserved word
     @Id
+    @Column(name = "peak_rank")
     private Integer rank;
 
     // 山名，例如「合歡山」/ Peak name
@@ -36,7 +38,8 @@ public class BaiyuePeak {
     @Column(length = 20)
     private String nationalPark;
 
-    // 群組，例如「五嶽-1」/ Group, e.g. 五嶽-1 (the five great peaks, no. 1)
+    // 群組，例如「五嶽-1」。欄位叫 peak_group，因為 group 是保留字
+    // Group, e.g. 五嶽-1 (the five great peaks, no. 1). The column is peak_group because group is reserved
     @Column(name = "peak_group", length = 20)
     private String group;
 

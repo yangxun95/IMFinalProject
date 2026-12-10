@@ -10,7 +10,7 @@ Graduation project (6-person team): **運動地圖** — a Taiwan outdoor-sports
 
 Backend (`backend/`, Maven wrapper, Java 17+):
 - Run: `./mvnw spring-boot:run` — needs a local MySQL; DB credentials from `DB_USER` / `DB_PASSWORD` (default `root` / empty); the `sportmap` database is created automatically.
-- Test: `./mvnw test` — uses in-memory H2 in MySQL mode (`src/test/resources/application.yml`), no MySQL needed.
+- Test: `./mvnw test` — uses in-memory H2 in MySQL mode (`src/test/resources/application.yml`), no MySQL needed. H2 accepts MySQL 8 reserved words as names, so `MySqlReservedWordsTest` checks every table and column against them; rename with `@Column(name = …)` (e.g. `BaiyuePeak.rank` → `peak_rank`, `group` → `peak_group`).
 - Single test: `./mvnw test -Dtest=ApiSmokeTest#placesAreSeeded`
 
 Android (`android/`, Gradle wrapper 8.11.1, AGP 8.7.3, compileSdk 35, minSdk 26, Java 17): open the `android/` folder in Android Studio. CLI: `./gradlew assembleDebug` to build, `./gradlew lintDebug` for lint (report in `app/build/reports/`), `./gradlew testDebugUnitTest` for the Robolectric screen smoke tests in `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` (single test: `--tests '*ScreenSmokeTest.checkInAllMethods'`). Every new screen gets a case there that opens it and taps through its states. Robolectric runs in LEGACY sqlite/graphics mode (`app/src/test/resources/robolectric.properties`) with `nativeruntime-dist-compat` excluded; the first run downloads a ~200 MB android-all jar, and Maven Central may answer 429 — just rerun. Both need an Android SDK with `sdk.dir` in `android/local.properties` (gitignored); a cloud container has none unless one is installed.
