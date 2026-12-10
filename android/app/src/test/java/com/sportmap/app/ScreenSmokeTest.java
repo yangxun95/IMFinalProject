@@ -133,7 +133,7 @@ public class ScreenSmokeTest {
                 .putExtra(PlaceDetailActivity.EXTRA_COUNTY, "南投縣")
                 .putExtra(PlaceDetailActivity.EXTRA_SPORT, "HIKE");
         PlaceDetailActivity activity = Robolectric.buildActivity(PlaceDetailActivity.class, intent).setup().get();
-        assertEquals("南投縣 · 信義鄉 · 登山", ((TextView) activity.findViewById(R.id.text_subtitle)).getText().toString());
+        assertEquals("南投縣 · 信義鄉 · 登山 · 百岳 #1", ((TextView) activity.findViewById(R.id.text_subtitle)).getText().toString());
         String stats = allText(activity.findViewById(R.id.row_stats));
         assertTrue(stats, stats.contains("3,952 m"));
         assertTrue(stats, stats.contains("10.9 km"));

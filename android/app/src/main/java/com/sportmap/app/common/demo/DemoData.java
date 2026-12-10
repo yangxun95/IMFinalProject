@@ -72,7 +72,21 @@ public final class DemoData {
         add(list, 37, "秀姑巒溪泛舟", "花蓮縣", "瑞穗鄉", "WATER", 23.50, 121.40, null, 24.0, null, "中級");
         add(list, 38, "砂卡礑步道", "花蓮縣", "秀林鄉", "HIKE", 24.16, 121.62, null, 4.1, null, "入門");
         add(list, 39, "杉原灣浮潛", "台東縣", "卑南鄉", "WATER", 22.84, 121.19, null, null, null, "入門");
+        // 百岳編號，與後端 PlaceSeeder.BAIYUE 相同 / 100-peaks ranks, the same as the backend PlaceSeeder.BAIYUE
+        for (Place p : list) {
+            Integer rank = BAIYUE.get(p.name);
+            p.baiyueRank = rank;
+        }
         return list;
+    }
+
+    private static final java.util.Map<String, Integer> BAIYUE = new java.util.HashMap<>();
+
+    static {
+        BAIYUE.put("玉山主峰", 1);
+        BAIYUE.put("雪山主峰", 2);
+        BAIYUE.put("大霸尖山", 28);
+        BAIYUE.put("合歡山主峰", 37);
     }
 
     /** 依 id 找示範地點，找不到回 null / Find a demo place by id, or null */

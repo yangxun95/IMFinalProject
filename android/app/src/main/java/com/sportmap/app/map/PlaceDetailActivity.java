@@ -132,6 +132,9 @@ public class PlaceDetailActivity extends BaseActivity {
             subtitle.append(" · ").append(p.township);
         }
         subtitle.append(" · ").append(Sports.label(p.sportType));
+        if (p.baiyueRank != null) {
+            subtitle.append(" · 百岳 #").append(p.baiyueRank);
+        }
         ((TextView) findViewById(R.id.text_subtitle)).setText(subtitle);
 
         ((LinearLayout) findViewById(R.id.row_stats)).removeAllViews();

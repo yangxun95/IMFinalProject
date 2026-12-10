@@ -1,6 +1,7 @@
 package com.sportmap.place;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
@@ -30,6 +31,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @Order(1)
 public class PlaceSeeder implements CommandLineRunner {
+
+    /**
+     * 屬於百岳的地點與百岳編號（見 resources/data/baiyue.tsv）。地點名稱和百岳山名不完全一樣，所以寫在這裡。
+     * Places that are one of the 100 peaks, with their rank (see resources/data/baiyue.tsv).
+     * Place names differ slightly from peak names, so the mapping is written out here.
+     */
+    static final Map<String, Integer> BAIYUE = Map.of(
+            "玉山主峰", 1,
+            "雪山主峰", 2,
+            "大霸尖山", 28,
+            "合歡山主峰", 37);
 
     private final PlaceRepository placeRepository;
 
@@ -88,13 +100,13 @@ public class PlaceSeeder implements CommandLineRunner {
         List<Place> existing = placeRepository.findByName(name);
         if (existing.isEmpty()) {
             Place place = new Place(name, county, sport, lat, lon);
-            place.fillMissing(township, elevationM, distanceKm, climbM, difficulty);
+            place.fillMissing(township, elevationM, distanceKm, climbM, difficulty, BAIYUE.get(name));
             placeRepository.save(place);
             return;
         }
         // 舊資料庫的地點缺新欄位，補上 / Fill in columns added after the place was created
         for (Place p : existing) {
-            if (p.fillMissing(township, elevationM, distanceKm, climbM, difficulty)) {
+            if (p.fillMissing(township, elevationM, distanceKm, climbM, difficulty, BAIYUE.get(name))) {
                 placeRepository.save(p);
             }
         }

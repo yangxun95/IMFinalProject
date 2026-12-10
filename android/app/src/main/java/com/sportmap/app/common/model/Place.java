@@ -17,4 +17,5 @@ public class Place {
     public Double distanceKm;  // 路線長度（公里）：登山是單程，其他是整條路線 / Route km: one way for hikes, whole course otherwise (may be null)
     public Integer climbM;     // 累積爬升（公尺）/ Total climb in meters (may be null)
     public String difficulty;  // 入門、中級、進階 / Difficulty
+    public Integer baiyueRank; // 百岳編號，不是百岳是 null / 100-peaks rank, null if not one of them
 }

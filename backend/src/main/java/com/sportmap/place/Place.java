@@ -55,6 +55,9 @@ public class Place {
     // 累積爬升（公尺），只填有把握的登山路線，其他是 null / Total climb in meters; only for hikes we are sure about
     private Integer climbM;
 
+    // 百岳編號（baiyue_peaks.rank），不是百岳就是 null / 100-peaks rank, or null if not one of them
+    private Integer baiyueRank;
+
     // 難度：入門、中級、進階 / Difficulty: 入門 (easy), 中級 (medium), 進階 (hard)
     @Column(length = 10)
     private String difficulty;
@@ -82,14 +85,17 @@ public class Place {
     public Double getDistanceKm() { return distanceKm; }
     public String getDifficulty() { return difficulty; }
     public Integer getClimbM() { return climbM; }
+    public Integer getBaiyueRank() { return baiyueRank; }
 
     /**
      * 補上還是空的詳細資料，已經有值的欄位不動（管理員改過的資料不會被蓋掉）。回傳是否有改到。
      * Fill in detail fields that are still empty; fields that already have a value stay as they are
      * (so admin edits are not overwritten). Returns whether anything changed.
      */
-    public boolean fillMissing(String township, Integer elevationM, Double distanceKm, Integer climbM, String difficulty) {
+    public boolean fillMissing(String township, Integer elevationM, Double distanceKm, Integer climbM, String difficulty,
+                               Integer baiyueRank) {
         boolean changed = false;
+        if (this.baiyueRank == null && baiyueRank != null) { this.baiyueRank = baiyueRank; changed = true; }
         if (this.township == null && township != null) { this.township = township; changed = true; }
         if (this.elevationM == null && elevationM != null) { this.elevationM = elevationM; changed = true; }
         if (this.distanceKm == null && distanceKm != null) { this.distanceKm = distanceKm; changed = true; }
