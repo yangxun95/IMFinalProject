@@ -142,7 +142,7 @@ GitHub Desktop 顯示 conflict，代表你和別人改到同一個檔案的同�
 1. MySQL 要先開著。
 2. 在 `backend` 資料夾執行 `mvnw.cmd spring-boot:run`（macOS：`./mvnw spring-boot:run`）。
 3. 看到 `Started SportMapApplication` 後，瀏覽器開 http://localhost:8080/api/health 確認。
-4. 後端開著時，模擬器裡的 App 就會連到你電腦的後端。地圖顯示「已從後端載入 12 個地點」代表連通。
+4. 後端開著時，模擬器裡的 App 就會連到你電腦的後端。地圖上方顯示「已點亮 … / 39 個地點」，而且沒有跳出「連不到後端」提示，就代表連通了。
 
 ---
 

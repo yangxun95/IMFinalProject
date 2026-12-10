@@ -93,6 +93,14 @@ public class ScreenSmokeTest {
     }
 
     @Test
+    public void countyProgressCountsLitCounties() {
+        // 示範點亮的 5 個地點分布在南投、台北、花蓮 3 個縣市；地點涵蓋本島 19 縣市
+        // The 5 demo lit places are in 3 counties; the places cover all 19 main-island counties
+        assertEquals(39, DemoData.places().size());
+        assertEquals("3 / 19", com.sportmap.app.map.MapFragment.countyProgress(DemoData.places()));
+    }
+
+    @Test
     public void achievementTabsOpen() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
