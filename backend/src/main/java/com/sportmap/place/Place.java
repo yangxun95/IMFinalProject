@@ -41,6 +41,20 @@ public class Place {
     @Column(nullable = false)
     private double longitude;
 
+    // 鄉鎮市區，例如「仁愛鄉」/ Township or district
+    @Column(length = 20)
+    private String township;
+
+    // 海拔（公尺），只有登山有，其他是 null / Elevation in meters; hiking only, otherwise null
+    private Integer elevationM;
+
+    // 路線長度（公里），沒有固定路線的是 null / Route length in km; null when there is no fixed route
+    private Double distanceKm;
+
+    // 難度：入門、中級、進階 / Difficulty: 入門 (easy), 中級 (medium), 進階 (hard)
+    @Column(length = 10)
+    private String difficulty;
+
     // JPA 需要無參數建構子 / JPA requires a no-arg constructor
     protected Place() {
     }
@@ -59,4 +73,17 @@ public class Place {
     public SportType getSportType() { return sportType; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
+    public String getTownship() { return township; }
+    public Integer getElevationM() { return elevationM; }
+    public Double getDistanceKm() { return distanceKm; }
+    public String getDifficulty() { return difficulty; }
+
+    // 設定詳細資料（建立後再補）/ Set the detail fields after creation
+    public Place withDetails(String township, Integer elevationM, Double distanceKm, String difficulty) {
+        this.township = township;
+        this.elevationM = elevationM;
+        this.distanceKm = distanceKm;
+        this.difficulty = difficulty;
+        return this;
+    }
 }

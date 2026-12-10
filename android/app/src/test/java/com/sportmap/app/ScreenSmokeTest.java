@@ -2,6 +2,8 @@ package com.sportmap.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Intent;
 import android.view.View;
@@ -111,6 +113,48 @@ public class ScreenSmokeTest {
                 .putExtra(PlaceDetailActivity.EXTRA_LIT, false);
         PlaceDetailActivity activity = Robolectric.buildActivity(PlaceDetailActivity.class, intent).setup().get();
         assertNotNull(activity.findViewById(R.id.text_name));
+    }
+
+    @Test
+    public void placeDetailShowsDetailsForThePlace() {
+        // 連不到後端時，用同 id 的示範資料 / Without a backend, the demo details for the same id are shown
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), PlaceDetailActivity.class)
+                .putExtra(PlaceDetailActivity.EXTRA_ID, 2L)
+                .putExtra(PlaceDetailActivity.EXTRA_NAME, "玉山主峰")
+                .putExtra(PlaceDetailActivity.EXTRA_COUNTY, "南投縣")
+                .putExtra(PlaceDetailActivity.EXTRA_SPORT, "HIKE");
+        PlaceDetailActivity activity = Robolectric.buildActivity(PlaceDetailActivity.class, intent).setup().get();
+        assertEquals("南投縣 · 信義鄉 · 登山", ((TextView) activity.findViewById(R.id.text_subtitle)).getText().toString());
+        String stats = allText(activity.findViewById(R.id.row_stats));
+        assertTrue(stats, stats.contains("3,952 m"));
+        assertTrue(stats, stats.contains("10.9 km"));
+        assertTrue(stats, stats.contains("進階"));
+
+        // 水上地點沒有海拔 / A water place has no elevation box
+        Intent water = new Intent(ApplicationProvider.getApplicationContext(), PlaceDetailActivity.class)
+                .putExtra(PlaceDetailActivity.EXTRA_ID, 5L)
+                .putExtra(PlaceDetailActivity.EXTRA_NAME, "小琉球浮潛")
+                .putExtra(PlaceDetailActivity.EXTRA_COUNTY, "屏東縣")
+                .putExtra(PlaceDetailActivity.EXTRA_SPORT, "WATER");
+        PlaceDetailActivity waterActivity = Robolectric.buildActivity(PlaceDetailActivity.class, water).setup().get();
+        String waterStats = allText(waterActivity.findViewById(R.id.row_stats));
+        assertFalse(waterStats, waterStats.contains("海拔"));
+        assertTrue(waterStats, waterStats.contains("入門"));
+    }
+
+    // 把一個畫面區塊裡所有文字串起來 / Join every text inside a view tree
+    private static String allText(View view) {
+        if (view instanceof TextView) {
+            return ((TextView) view).getText() + " ";
+        }
+        StringBuilder sb = new StringBuilder();
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                sb.append(allText(group.getChildAt(i)));
+            }
+        }
+        return sb.toString();
     }
 
     @Test

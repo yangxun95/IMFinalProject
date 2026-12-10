@@ -88,7 +88,7 @@ UI 原型的畫面已經由組長先做成 Android 畫面，裡面放的是**示
 |---|---|---|
 | 資料表 | `place/Place.java` | — |
 | 查資料 | `place/PlaceRepository.java` | — |
-| API | `place/PlaceController.java`（`GET /api/places`） | `common/network/PlaceApi.java` |
+| API | `place/PlaceController.java`（`GET /api/places`、`GET /api/places/{id}`） | `common/network/PlaceApi.java` |
 | 資料格式 | — | `common/model/Place.java` |
 | 顯示在畫面 | — | `map/MapFragment.java` |
 | 測試 | `src/test/java/com/sportmap/ApiSmokeTest.java` | — |
