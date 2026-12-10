@@ -16,6 +16,9 @@ import org.springframework.web.server.ResponseStatusException;
  *
  * GET /api/places            全部地點 / all places
  * GET /api/places?sport=HIKE 只看登山 / hiking only
+ * GET /api/places?county=南投縣 只看某個縣市 / one county only
+ * GET /api/places?q=山       名稱、縣市或鄉鎮含有「山」/ name, county or township contains the text
+ *   三個參數可以一起用，例如 ?sport=HIKE&county=南投縣 / The parameters can be combined
  * GET /api/places/{id}       單一地點詳情，找不到回 404 / one place, 404 if not found
  */
 @RestController
@@ -29,11 +32,24 @@ public class PlaceController {
     }
 
     @GetMapping
-    public List<Place> list(@RequestParam(required = false) SportType sport) {
-        if (sport == null) {
-            return placeRepository.findAll();
-        }
-        return placeRepository.findBySportType(sport);
+    public List<Place> list(@RequestParam(required = false) SportType sport,
+                            @RequestParam(required = false) String county,
+                            @RequestParam(required = false) String q) {
+        return placeRepository.search(sport, blankToNull(county), blankToNull(q));
+    }
+
+    /**
+     * 各縣市有幾個地點（依地點數由多到少），給地圖的縣市完成度和管理後台用。
+     * Place count per county, most first; used by the map's county progress and the admin pages.
+     */
+    @GetMapping("/counties")
+    public List<CountyCount> counties() {
+        return placeRepository.countByCounty();
+    }
+
+    // 空白字串當成沒給 / Treat a blank string as not given
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     @GetMapping("/{id}")

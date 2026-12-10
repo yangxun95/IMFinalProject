@@ -27,7 +27,9 @@ import com.sportmap.app.common.ui.Sports;
 import com.sportmap.app.common.ui.Ui;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -36,9 +38,11 @@ import retrofit2.Response;
 /**
  * 畫面 1 地圖首頁（工作包 C）。地圖是手繪台灣輪廓（TaiwanMapView），與 UI 原型相同。
  * 地點從後端載入，連不到後端時改用示範資料；「已點亮」目前用示範資料，等工作包 D 的打卡 API。
+ * 上方的縣市完成度 = 有點亮地點的縣市數 / 有地點的縣市數（本島 19 縣市）。
  *
  * Screen 1: map home (work package C).
  * Places come from the backend, falling back to demo data; "lit" status is demo data until package D's check-in API exists.
+ * The county progress at the top = counties with a lit place / counties that have places (19 on the main island).
  */
 public class MapFragment extends Fragment {
 
@@ -161,6 +165,7 @@ public class MapFragment extends Fragment {
             }
         }
         ((TextView) root.findViewById(R.id.text_lit_count)).setText("已點亮 " + lit + " / " + places.size() + " 個地點");
+        ((TextView) root.findViewById(R.id.text_county_count)).setText(countyProgress(places));
         ProgressBar progress = root.findViewById(R.id.progress_lit);
         progress.setMax(Math.max(1, places.size()));
         progress.setProgress(lit);
@@ -169,6 +174,22 @@ public class MapFragment extends Fragment {
             Toast.makeText(requireContext(), "連不到後端，先顯示示範資料", Toast.LENGTH_SHORT).show();
         }
         refreshMarkers();
+    }
+
+    /**
+     * 縣市完成度：有點亮至少一個地點的縣市數 / 有地點的縣市數，例如「3 / 19」。
+     * County progress: counties with at least one lit place / counties that have places, e.g. "3 / 19".
+     */
+    public static String countyProgress(List<Place> all) {
+        Set<String> counties = new HashSet<>();
+        Set<String> litCounties = new HashSet<>();
+        for (Place p : all) {
+            counties.add(p.county);
+            if (DemoData.LIT_PLACES.contains(p.name)) {
+                litCounties.add(p.county);
+            }
+        }
+        return litCounties.size() + " / " + counties.size();
     }
 
     private boolean isLit(Place p) {

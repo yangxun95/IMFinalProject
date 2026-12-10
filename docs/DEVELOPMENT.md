@@ -25,10 +25,10 @@ android/   Android App（用 Android Studio 打開）
 3. 進到 `backend` 資料夾執行：
    - Windows：`mvnw.cmd spring-boot:run`
    - macOS：`./mvnw spring-boot:run`
-4. 看到 `Started SportMapApplication` 就成功了。第一次會自動建立 `sportmap` 資料庫和 12 個示範地點。
+4. 看到 `Started SportMapApplication` 就成功了。第一次會自動建立 `sportmap` 資料庫和 39 個示範地點。
 5. 用瀏覽器確認：
    - http://localhost:8080/api/health → 顯示 `{"status":"ok"}`
-   - http://localhost:8080/api/places → 顯示 12 個地點
+   - http://localhost:8080/api/places → 顯示 39 個地點（本島 19 縣市）
    - http://localhost:8080/admin → 管理後台首頁
 
 **跑測試**（不用裝 MySQL，會用記憶體資料庫）：`./mvnw test`（Windows：`mvnw.cmd test`）
@@ -39,7 +39,7 @@ android/   Android App（用 Android Studio 打開）
 2. 第一次打開會下載套件，等右下角進度條跑完。
 3. 上方選一台模擬器，按綠色 ▶ 執行。
 4. 打開 App 會先到**歡迎頁**。要直接進地圖：最後一頁按「我已經有帳號，登入」→「填入示範帳號」（`trail@example.com`／`hiking2026`）→ 登入 → 進入地圖。
-5. 地圖分頁是手繪台灣地圖，有 12 個地點 pin（點 pin 會跳出地點卡片）：
+5. 地圖分頁是手繪台灣地圖，有 39 個地點 pin（點 pin 會跳出地點卡片）：
    - 後端有啟動 → 地點從後端載入，代表前後端連通了。
    - 後端沒啟動 → 跳出「連不到後端，先顯示示範資料」，地圖照樣能操作。
 
@@ -88,7 +88,7 @@ UI 原型的畫面已經由組長先做成 Android 畫面，裡面放的是**示
 |---|---|---|
 | 資料表 | `place/Place.java` | — |
 | 查資料 | `place/PlaceRepository.java` | — |
-| API | `place/PlaceController.java`（`GET /api/places`、`GET /api/places/{id}`） | `common/network/PlaceApi.java` |
+| API | `place/PlaceController.java`（`GET /api/places?sport=&county=&q=`、`GET /api/places/{id}`、`GET /api/places/counties`） | `common/network/PlaceApi.java` |
 | 資料格式 | — | `common/model/Place.java` |
 | 顯示在畫面 | — | `map/MapFragment.java` |
 | 測試 | `src/test/java/com/sportmap/ApiSmokeTest.java` | — |
