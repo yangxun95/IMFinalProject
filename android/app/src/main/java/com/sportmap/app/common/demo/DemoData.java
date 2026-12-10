@@ -28,27 +28,39 @@ public final class DemoData {
             "合歡山主峰", "七星山", "大佳河濱路跑", "日月潭環湖", "太魯閣峽谷"));
 
     /**
-     * 連不到後端時的地點清單，內容與後端 PlaceSeeder 相同。
-     * Fallback places when the backend is unreachable; same as the backend PlaceSeeder.
+     * 連不到後端時的地點清單，內容與後端 PlaceSeeder 相同（改一邊就要改另一邊）。
+     * Fallback places when the backend is unreachable; same as the backend PlaceSeeder (keep both in sync).
      */
     public static List<Place> places() {
         List<Place> list = new ArrayList<>();
-        add(list, 1, "合歡山主峰", "南投縣", "HIKE", 24.14, 121.27);
-        add(list, 2, "玉山主峰", "南投縣", "HIKE", 23.47, 120.96);
-        add(list, 3, "雪山主峰", "台中市", "HIKE", 24.38, 121.23);
-        add(list, 4, "七星山", "台北市", "HIKE", 25.17, 121.55);
-        add(list, 5, "小琉球浮潛", "屏東縣", "WATER", 22.34, 120.37);
-        add(list, 6, "墾丁南灣", "屏東縣", "WATER", 22.00, 120.76);
-        add(list, 7, "龜山島海泳", "宜蘭縣", "WATER", 24.84, 121.90);
-        add(list, 8, "大佳河濱路跑", "台北市", "RUN", 25.06, 121.42);
-        add(list, 9, "台南古都馬拉松", "台南市", "RUN", 23.00, 120.20);
-        add(list, 10, "日月潭環湖", "南投縣", "BIKE", 23.86, 120.91);
-        add(list, 11, "太魯閣峽谷", "花蓮縣", "BIKE", 24.17, 121.55);
-        add(list, 12, "花東縱谷", "台東縣", "BIKE", 23.15, 121.22);
+        add(list, 1, "合歡山主峰", "南投縣", "仁愛鄉", "HIKE", 24.14, 121.27, 3417, 2.2, "入門");
+        add(list, 2, "玉山主峰", "南投縣", "信義鄉", "HIKE", 23.47, 120.96, 3952, 10.9, "進階");
+        add(list, 3, "雪山主峰", "台中市", "和平區", "HIKE", 24.38, 121.23, 3886, 10.9, "進階");
+        add(list, 4, "七星山", "台北市", "北投區", "HIKE", 25.17, 121.55, 1120, 2.4, "入門");
+        add(list, 5, "小琉球浮潛", "屏東縣", "琉球鄉", "WATER", 22.34, 120.37, null, null, "入門");
+        add(list, 6, "墾丁南灣", "屏東縣", "恆春鎮", "WATER", 22.00, 120.76, null, null, "入門");
+        add(list, 7, "龜山島海泳", "宜蘭縣", "頭城鎮", "WATER", 24.84, 121.90, null, 1.5, "進階");
+        add(list, 8, "大佳河濱路跑", "台北市", "中山區", "RUN", 25.06, 121.42, null, 5.0, "入門");
+        add(list, 9, "台南古都馬拉松", "台南市", "東區", "RUN", 23.00, 120.20, null, 42.2, "進階");
+        add(list, 10, "日月潭環湖", "南投縣", "魚池鄉", "BIKE", 23.86, 120.91, null, 30.0, "中級");
+        add(list, 11, "太魯閣峽谷", "花蓮縣", "秀林鄉", "BIKE", 24.17, 121.55, null, 19.0, "中級");
+        add(list, 12, "花東縱谷", "台東縣", "池上鄉", "BIKE", 23.15, 121.22, null, 40.0, "中級");
         return list;
     }
 
-    private static void add(List<Place> list, long id, String name, String county, String sport, double lat, double lng) {
+    // 名稱、縣市、鄉鎮、運動、緯度、經度、海拔、距離、難度 / Name, county, township, sport, lat, lon, elevation, distance, difficulty
+    /** 依 id 找示範地點，找不到回 null / Find a demo place by id, or null */
+    public static Place place(long id) {
+        for (Place p : places()) {
+            if (p.id == id) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static void add(List<Place> list, long id, String name, String county, String township, String sport,
+                            double lat, double lng, Integer elevationM, Double distanceKm, String difficulty) {
         Place p = new Place();
         p.id = id;
         p.name = name;
@@ -56,6 +68,10 @@ public final class DemoData {
         p.sportType = sport;
         p.latitude = lat;
         p.longitude = lng;
+        p.township = township;
+        p.elevationM = elevationM;
+        p.distanceKm = distanceKm;
+        p.difficulty = difficulty;
         list.add(p);
     }
 

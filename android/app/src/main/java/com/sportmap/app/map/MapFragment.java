@@ -215,6 +215,7 @@ public class MapFragment extends Fragment {
             return;
         }
         startActivity(new Intent(requireContext(), PlaceDetailActivity.class)
+                .putExtra(PlaceDetailActivity.EXTRA_ID, selected.id)
                 .putExtra(PlaceDetailActivity.EXTRA_NAME, selected.name)
                 .putExtra(PlaceDetailActivity.EXTRA_COUNTY, selected.county)
                 .putExtra(PlaceDetailActivity.EXTRA_SPORT, selected.sportType)

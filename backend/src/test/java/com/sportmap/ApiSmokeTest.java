@@ -49,6 +49,23 @@ class ApiSmokeTest {
     }
 
     @Test
+    void placeDetailHasElevationDistanceAndDifficulty() throws Exception {
+        mockMvc.perform(get("/api/places/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name", is("合歡山主峰")))
+                .andExpect(jsonPath("$.township", is("仁愛鄉")))
+                .andExpect(jsonPath("$.elevationM", is(3417)))
+                .andExpect(jsonPath("$.distanceKm", is(2.2)))
+                .andExpect(jsonPath("$.difficulty", is("入門")));
+    }
+
+    @Test
+    void unknownPlaceIs404() throws Exception {
+        mockMvc.perform(get("/api/places/9999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void adminPageShowsPlaceCount() throws Exception {
         mockMvc.perform(get("/admin"))
                 .andExpect(status().isOk())

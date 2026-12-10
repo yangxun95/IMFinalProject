@@ -12,4 +12,8 @@ public class Place {
     public String sportType;   // HIKE、WATER、RUN、BIKE
     public double latitude;    // 緯度 / Latitude
     public double longitude;   // 經度 / Longitude
+    public String township;    // 鄉鎮市區 / Township or district
+    public Integer elevationM; // 海拔（公尺），只有登山有 / Elevation in meters, hiking only (may be null)
+    public Double distanceKm;  // 路線長度（公里）/ Route length in km (may be null)
+    public String difficulty;  // 入門、中級、進階 / Difficulty
 }

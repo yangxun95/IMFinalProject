@@ -12,4 +12,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
 
     // 依運動類型查詢 / Find places by sport type
     List<Place> findBySportType(SportType sportType);
+
+    // 依名稱查詢（給 PlaceSeeder 避免重複）/ Find by exact name (lets PlaceSeeder skip duplicates)
+    List<Place> findByName(String name);
 }
