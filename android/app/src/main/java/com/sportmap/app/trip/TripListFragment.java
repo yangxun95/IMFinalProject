@@ -11,12 +11,14 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.sportmap.app.R;
 import com.sportmap.app.common.network.ApiClient;
 import com.sportmap.app.common.ui.Sports;
@@ -37,11 +39,12 @@ import retrofit2.Response;
 /**
  * 畫面 26 我的行程（工作包 I）：規劃新行程、即將出發（含天氣摘要與裝備進度）、已完成。
  * 行程從後端 GET /api/trips 載入，連不到後端時顯示示範行程（與後端 TripSeeder 相同）。
- * 天氣摘要目前是示範資料（步驟 5 接中央氣象署）；賽事卡片是工作包 J 的示範資料。
+ * 長按行程卡片可以刪除（先確認）。天氣摘要目前是示範資料（步驟 5 接中央氣象署）；賽事卡片是工作包 J 的示範資料。
  *
  * Screen 26: my trips (work package I): plan a trip, upcoming trips with weather and gear progress, and
  * completed trips. Trips load from GET /api/trips, falling back to demo trips (same as the backend
- * TripSeeder). The weather summary is demo data until step 5; the event card is package J's demo data.
+ * TripSeeder). Long-press a trip to delete it after a confirmation. The weather summary is demo data until
+ * step 5; the event card is package J's demo data.
  */
 public class TripListFragment extends Fragment {
 
@@ -105,9 +108,11 @@ public class TripListFragment extends Fragment {
         for (Trip t : trips) {
             if (!t.isDone()) {
                 // 天氣摘要是示範資料（步驟 5 接中央氣象署）/ Weather summary is demo data until step 5
-                upcomingList.addView(upcoming(t.title, t.sportType, withText(t.companions), whenText(t),
+                View card = upcoming(t.title, t.sportType, withText(t.companions), whenText(t),
                         statusLabel(t.status), false, "晴時多雲 −2～8°C · 降雨 10%",
-                        "裝備 " + t.gearPacked + "/" + t.gearTotal, TripPlanActivity.class));
+                        "裝備 " + t.gearPacked + "/" + t.gearTotal, TripPlanActivity.class);
+                enableDelete(card, t);
+                upcomingList.addView(card);
             }
         }
         // 示範資料：收藏的賽事（工作包 J）/ Demo data: a bookmarked event (package J)
@@ -121,9 +126,54 @@ public class TripListFragment extends Fragment {
         list.addView(doneList);
         for (Trip t : trips) {
             if (t.isDone()) {
-                doneList.addView(done(t.title, doneText(t), t.sportType));
+                View row = done(t.title, doneText(t), t.sportType);
+                enableDelete(row, t);
+                doneList.addView(row);
             }
         }
+    }
+
+    // ===== 長按刪除 / Long press to delete =====
+    private void enableDelete(View card, Trip t) {
+        card.setOnLongClickListener(v -> {
+            confirmDelete(t);
+            return true;
+        });
+        // 讓讀螢幕軟體也知道可以長按刪除 / Tell screen readers that a long press deletes
+        card.setContentDescription(t.title + "，長按可刪除");
+    }
+
+    private void confirmDelete(Trip t) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("刪除行程？")
+                .setMessage("「" + t.title + "」會從我的行程移除，刪除後無法復原。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("刪除", (dialog, which) -> deleteTrip(t))
+                .show();
+    }
+
+    private void deleteTrip(Trip t) {
+        ApiClient.create(TripApi.class).deleteTrip(t.id).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (!isAdded()) {
+                    return;
+                }
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "已刪除「" + t.title + "」", Toast.LENGTH_SHORT).show();
+                    loadTrips();
+                } else {
+                    Toast.makeText(requireContext(), "刪除失敗（" + response.code() + "）", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable error) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "連不到後端，沒辦法刪除", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 
     // ===== 文字格式（測試會用）/ Text formats (used by tests) =====
@@ -133,13 +183,13 @@ public class TripListFragment extends Fragment {
         return companions == null || companions.trim().isEmpty() ? "自己" : "和" + companions;
     }
 
-    /** 「12/19 週六 05:00 出發 · 預計 08:13 下山」/ Start and planned return */
+    /** 「12/19 週六 05:00 出發 · 預計 08:13 下山」；登山以外寫「結束」/ Start and planned return; 結束 (end) for non-hikes */
     public static String whenText(Trip t) {
         LocalDateTime start = LocalDateTime.parse(t.startAt);
         LocalDateTime back = LocalDateTime.parse(t.returnAt);
         return start.getMonthValue() + "/" + start.getDayOfMonth() + " " + WEEKDAYS[start.getDayOfWeek().getValue() - 1]
                 + " " + TripPlanActivity.hhmm(start.getHour() * 60 + start.getMinute()) + " 出發 · 預計 "
-                + TripPlanActivity.hhmm(back.getHour() * 60 + back.getMinute()) + " 下山";
+                + TripPlanActivity.hhmm(back.getHour() * 60 + back.getMinute()) + ("HIKE".equals(t.sportType) ? " 下山" : " 結束");
     }
 
     /** 「10/04 · 2 時 30 分」/ Date and duration of a finished trip */

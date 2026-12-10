@@ -2,6 +2,7 @@ package com.sportmap.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -488,6 +489,58 @@ public class ScreenSmokeTest {
         String done = allText(activity.findViewById(R.id.list_done_trips));
         assertTrue(done, done.contains("10/04 · 2 時 30 分"));
         assertTrue(done, done.contains("11/15 · 1 時 40 分"));
+    }
+
+    @Test
+    public void tripEstimateDependsOnSport() {
+        assertEquals(163, TripPlanActivity.estimateMinutes("HIKE", 4.4, 312, 0));
+        assertEquals(75, TripPlanActivity.estimateMinutes("RUN", 10, 0, 0));
+        assertEquals(120, TripPlanActivity.estimateMinutes("BIKE", 30, 500, 0));   // 自行車不算爬升 / Cycling ignores climb
+        assertEquals(90, TripPlanActivity.estimateMinutes("WATER", 0, 0, 90));
+    }
+
+    @Test
+    public void tripPlanForWaterAsksForActivityTime() {
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), TripPlanActivity.class)
+                .putExtra(TripPlanActivity.EXTRA_PLACE_ID, 5L);   // 小琉球浮潛 / Xiaoliuqiu snorkelling
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class, intent).setup().get();
+        assertEquals("小琉球浮潛", ((TextView) activity.findViewById(R.id.text_route_name)).getText().toString());
+        assertEquals("1 時 30 分", ((TextView) activity.findViewById(R.id.text_estimate)).getText().toString());
+        // 05:00 出發＋90 分＋休息 30 分 / 05:00 start + 90 min + 30 min rest
+        assertEquals("07:00", ((TextView) activity.findViewById(R.id.text_return_time)).getText().toString());
+        ((android.widget.EditText) activity.findViewById(R.id.input_duration)).setText("120");
+        assertEquals("07:30", ((TextView) activity.findViewById(R.id.text_return_time)).getText().toString());
+        assertNull(activity.findViewById(R.id.input_climb));
+    }
+
+    @Test
+    public void tripPlanAsksForMissingDistanceAndClimb() {
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), TripPlanActivity.class)
+                .putExtra(TripPlanActivity.EXTRA_PLACE_ID, 14L);   // 基隆山：沒有距離、爬升資料 / No distance or climb data
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class, intent).setup().get();
+        assertEquals("登山口 → 基隆山", ((TextView) activity.findViewById(R.id.text_route_name)).getText().toString());
+        ((android.widget.EditText) activity.findViewById(R.id.input_distance)).setText("3");
+        ((android.widget.EditText) activity.findViewById(R.id.input_climb)).setText("300");
+        // 3 km ÷ 2 km/h = 90 分＋爬升 300 m 30 分 / 90 min walking + 30 min for 300 m climb
+        assertEquals("2 時 0 分", ((TextView) activity.findViewById(R.id.text_estimate)).getText().toString());
+        assertEquals("07:30", ((TextView) activity.findViewById(R.id.text_return_time)).getText().toString());
+    }
+
+    @Test
+    public void longPressingATripAsksBeforeDeleting() {
+        TripsActivity activity = Robolectric.buildActivity(TripsActivity.class).setup().get();
+        ShadowLooper.idleMainLooper();
+        LinearLayout upcoming = activity.findViewById(R.id.list_upcoming_trips);
+        upcoming.getChildAt(0).performLongClick();
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull(dialog);
+        assertTrue(dialog.isShowing());
+        // 取消就不會刪 / Cancelling deletes nothing
+        ((androidx.appcompat.app.AlertDialog) dialog).getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(dialog.isShowing());
+        assertTrue(allText(upcoming).contains("合歡山主峰 雪季二訪"));
     }
 
     @Test

@@ -22,6 +22,7 @@ public record TripView(
         double distanceKm,
         int climbM,
         int restMinutes,
+        Integer durationMinutes,
         String companions,
         int gearPacked,
         int gearTotal,
@@ -30,6 +31,6 @@ public record TripView(
     public static TripView of(Trip t, Place p) {
         return new TripView(t.getId(), t.getPlaceId(), p.getName(), p.getCounty(), p.getSportType(), t.getTitle(),
                 t.getStartAt(), t.getReturnAt(), t.getDistanceKm(), t.getClimbM(), t.getRestMinutes(),
-                t.getCompanions(), t.getGearPacked(), t.getGearTotal(), t.getStatus());
+                t.getDurationMinutes(), t.getCompanions(), t.getGearPacked(), t.getGearTotal(), t.getStatus());
     }
 }

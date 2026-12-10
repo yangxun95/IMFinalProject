@@ -101,8 +101,10 @@ public class PlaceDetailActivity extends BaseActivity {
 
         findViewById(R.id.btn_check_in).setOnClickListener(v ->
                 startActivity(new Intent(this, CheckInActivity.class).putExtra(CheckInActivity.EXTRA_PLACE_NAME, name)));
+        // 規劃這個地點的行程 / Plan a trip to this place
         findViewById(R.id.btn_plan_trip).setOnClickListener(v ->
-                startActivity(new Intent(this, com.sportmap.app.trip.TripPlanActivity.class)));
+                startActivity(new Intent(this, com.sportmap.app.trip.TripPlanActivity.class)
+                        .putExtra(com.sportmap.app.trip.TripPlanActivity.EXTRA_PLACE_ID, id)));
     }
 
     // 向後端拿這個地點的詳細資料 / Load this place's details from the backend

@@ -12,6 +12,7 @@ public class TripRequest {
     public double distanceKm;
     public int climbM;
     public int restMinutes;
+    public Integer durationMinutes;   // 只有水上活動要給 / Water sports only
     public String companions;
     public int gearPacked;
     public int gearTotal;

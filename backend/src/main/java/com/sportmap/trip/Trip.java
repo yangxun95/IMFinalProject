@@ -11,6 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.sportmap.place.SportType;
+
 /**
  * 一個行程 / One trip.
  * 對應資料表 trips / Maps to the trips table.
@@ -46,7 +48,10 @@ public class Trip {
     // 預計休息分鐘數 / Planned rest in minutes
     private int restMinutes;
 
-    // 預計下山時間＝出發＋走路時間＋休息，由後端計算 / Planned return = start + walking + rest, computed here
+    // 水上活動自己填的活動時間（分鐘），其他運動是 null / Activity minutes entered for water sports, otherwise null
+    private Integer durationMinutes;
+
+    // 預計結束時間＝出發＋依運動估算的時間＋休息，由後端計算 / Planned return = start + estimate for the sport + rest
     @Column(nullable = false)
     private LocalDateTime returnAt;
 
@@ -69,8 +74,8 @@ public class Trip {
     protected Trip() {
     }
 
-    public Trip(Long userId, Long placeId, String title, LocalDateTime startAt, double distanceKm, int climbM,
-                int restMinutes, String companions, int gearPacked, int gearTotal) {
+    public Trip(Long userId, Long placeId, SportType sport, String title, LocalDateTime startAt, double distanceKm,
+                int climbM, int restMinutes, Integer durationMinutes, String companions, int gearPacked, int gearTotal) {
         this.userId = userId;
         this.placeId = placeId;
         this.title = title;
@@ -78,10 +83,11 @@ public class Trip {
         this.distanceKm = distanceKm;
         this.climbM = climbM;
         this.restMinutes = restMinutes;
+        this.durationMinutes = durationMinutes;
         this.companions = companions;
         this.gearPacked = gearPacked;
         this.gearTotal = gearTotal;
-        this.returnAt = startAt.plusMinutes(TripTimes.walkingMinutes(distanceKm, climbM) + restMinutes);
+        this.returnAt = startAt.plusMinutes(TripTimes.estimateMinutes(sport, distanceKm, climbM, durationMinutes) + restMinutes);
     }
 
     public Long getId() { return id; }
@@ -92,6 +98,7 @@ public class Trip {
     public double getDistanceKm() { return distanceKm; }
     public int getClimbM() { return climbM; }
     public int getRestMinutes() { return restMinutes; }
+    public Integer getDurationMinutes() { return durationMinutes; }
     public LocalDateTime getReturnAt() { return returnAt; }
     public String getCompanions() { return companions; }
     public int getGearPacked() { return gearPacked; }

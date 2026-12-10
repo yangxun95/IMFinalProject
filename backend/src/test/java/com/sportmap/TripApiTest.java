@@ -69,7 +69,39 @@ class TripApiTest {
                 .andExpect(status().isBadRequest());
         // 已準備比總數多 / More packed than total
         mockMvc.perform(post("/api/trips").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"placeId\":1,\"title\":\"x\",\"startAt\":\"2026-12-26T05:00:00\",\"gearPacked\":5,\"gearTotal\":2}"))
+                        .content("{\"placeId\":1,\"title\":\"x\",\"startAt\":\"2026-12-26T05:00:00\",\"distanceKm\":1,\"gearPacked\":5,\"gearTotal\":2}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void returnTimeUsesTheSportsSpeed() throws Exception {
+        // 路跑（地點 8）10 km ÷ 8 km/h = 75 分 / Running (place 8): 10 km at 8 km/h = 75 min
+        mockMvc.perform(post("/api/trips").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"placeId\":8,\"title\":\"跑步\",\"startAt\":\"2026-12-27T06:00:00\",\"distanceKm\":10}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.returnAt", is("2026-12-27T07:15:00")));
+        // 自行車（地點 10）30 km ÷ 15 km/h = 120 分＋休息 15 / Cycling (place 10): 30 km = 120 min plus 15 rest
+        mockMvc.perform(post("/api/trips").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"placeId\":10,\"title\":\"環湖\",\"startAt\":\"2026-12-27T08:00:00\",\"distanceKm\":30,\"restMinutes\":15}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.returnAt", is("2026-12-27T10:15:00")));
+        // 水上（地點 5）用自己填的 90 分 / Water (place 5) uses the 90 minutes entered
+        mockMvc.perform(post("/api/trips").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"placeId\":5,\"title\":\"浮潛\",\"startAt\":\"2026-12-27T09:00:00\",\"durationMinutes\":90}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.returnAt", is("2026-12-27T10:30:00")))
+                .andExpect(jsonPath("$.durationMinutes", is(90)));
+    }
+
+    @Test
+    void eachSportNeedsItsOwnInput() throws Exception {
+        // 水上沒填活動時間 / Water sport without an activity time
+        mockMvc.perform(post("/api/trips").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"placeId\":5,\"title\":\"浮潛\",\"startAt\":\"2026-12-27T09:00:00\"}"))
+                .andExpect(status().isBadRequest());
+        // 登山沒填距離 / Hike without a distance
+        mockMvc.perform(post("/api/trips").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"placeId\":1,\"title\":\"x\",\"startAt\":\"2026-12-27T09:00:00\"}"))
                 .andExpect(status().isBadRequest());
     }
 }

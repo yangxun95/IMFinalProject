@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import com.sportmap.common.CurrentUser;
 import com.sportmap.place.Place;
 import com.sportmap.place.PlaceRepository;
+import com.sportmap.place.SportType;
 
 /**
  * 示範使用者沒有任何行程時，放入與 UI 原型相同的行程（1 個即將出發、2 個已完成）。
@@ -37,14 +38,15 @@ public class TripSeeder implements CommandLineRunner {
             return;
         }
         // 松雪樓→合歡山主峰 原路來回 4.4 km、爬升 312 m / Round trip 4.4 km with 312 m climb
-        tripRepository.save(new Trip(user, placeId("合歡山主峰"), "合歡山主峰 雪季二訪",
-                LocalDateTime.of(2026, 12, 19, 5, 0), 4.4, 312, 30, "小美、大熊", 5, 8));
+        tripRepository.save(new Trip(user, placeId("合歡山主峰"), SportType.HIKE, "合歡山主峰 雪季二訪",
+                LocalDateTime.of(2026, 12, 19, 5, 0), 4.4, 312, 30, null, "小美、大熊", 5, 8));
 
-        Trip qixing = new Trip(user, placeId("七星山"), "七星山 主東峰",
-                LocalDateTime.of(2026, 10, 4, 8, 0), 4.0, 300, 0, null, 6, 6);   // 2 時 30 分 / 2 h 30 min
+        Trip qixing = new Trip(user, placeId("七星山"), SportType.HIKE, "七星山 主東峰",
+                LocalDateTime.of(2026, 10, 4, 8, 0), 4.0, 300, 0, null, null, 6, 6);   // 2 時 30 分 / 2 h 30 min
         qixing.setStatus(TripStatus.DONE);
-        Trip taroko = new Trip(user, placeId("太魯閣峽谷"), "太魯閣峽谷 騎車",
-                LocalDateTime.of(2026, 11, 15, 9, 0), 3.0, 0, 10, null, 5, 5);   // 1 時 40 分 / 1 h 40 min
+        // 自行車 20 km ÷ 15 km/h = 80 分＋休息 20 分 / 20 km by bike = 80 min plus 20 min rest
+        Trip taroko = new Trip(user, placeId("太魯閣峽谷"), SportType.BIKE, "太魯閣峽谷 騎車",
+                LocalDateTime.of(2026, 11, 15, 9, 0), 20.0, 0, 20, null, null, 5, 5);   // 1 時 40 分 / 1 h 40 min
         taroko.setStatus(TripStatus.DONE);
         tripRepository.saveAll(List.of(qixing, taroko));
     }

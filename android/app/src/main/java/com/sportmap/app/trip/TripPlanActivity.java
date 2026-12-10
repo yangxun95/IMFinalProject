@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,7 +27,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.sportmap.app.R;
 import com.sportmap.app.common.demo.DemoData;
+import com.sportmap.app.common.model.Place;
 import com.sportmap.app.common.network.ApiClient;
+import com.sportmap.app.common.network.PlaceApi;
 import com.sportmap.app.common.ui.SimplePageActivity;
 import com.sportmap.app.common.ui.Ui;
 import com.sportmap.app.social.GroupCreateActivity;
@@ -44,24 +47,38 @@ import retrofit2.Response;
 
 /**
  * 畫面 27 規劃行程（工作包 I）：路線、時間（自動算預計下山時間）、天氣、裝備清單、同行人、緊急聯絡人。
- * 預估時間公式：平地每小時 2 km，每爬升 300 m 多加 30 分鐘（後端 TripTimes 用同一個公式）。
- * 「儲存行程」會 POST /api/trips 存進資料庫。路線目前固定是合歡山主峰的示範路線；
- * 天氣是示範資料，之後接中央氣象署開放資料。
+ * 從地點詳情按「規劃行程」會帶入那個地點（EXTRA_PLACE_ID），沒帶就是合歡山主峰。
+ * 預估時間依運動不同（見 estimateMinutes，後端 TripTimes 用同一套公式）；地點沒有距離、爬升資料時讓使用者自己填。
+ * 「儲存行程」會 POST /api/trips 存進資料庫。天氣、裝備、同行人、緊急聯絡人目前是示範資料。
  *
  * Screen 27: trip planning (work package I): route, time (return time calculated automatically), weather,
- * gear checklist, companions and an emergency contact. Estimate: 2 km per hour on the flat plus 30 minutes
- * per 300 m of climb (the backend TripTimes uses the same formula). "Save" POSTs to /api/trips. The route is
- * still the fixed Hehuan demo route; weather is demo data until the Central Weather Administration open data
- * is connected.
+ * gear checklist, companions and an emergency contact. Opened from a place detail it plans that place
+ * (EXTRA_PLACE_ID), otherwise Hehuan main peak. The estimate depends on the sport (see estimateMinutes; the
+ * backend TripTimes uses the same formulas); the user fills in distance or climb the place has no data for.
+ * "Save" POSTs to /api/trips. Weather, gear, companions and the contact are still demo data.
  */
 public class TripPlanActivity extends SimplePageActivity {
 
-    // 路線：合歡山主峰（places.id = 1），距離 4.4 km、爬升 312 m / Route: Hehuan main peak (id 1), 4.4 km, 312 m climb
-    private static final long PLACE_ID = 1;
-    private static final String PLACE_NAME = "合歡山主峰";
-    private static final double DISTANCE_KM = 4.4;
-    private static final int CLIMB_M = 312;
+    /** 要規劃哪個地點（places.id），沒給就是合歡山主峰 / Which place to plan (places.id); Hehuan main peak if absent */
+    public static final String EXTRA_PLACE_ID = "place_id";
+
     private static final int START_MINUTES = 5 * 60;   // 05:00 出發 / 05:00 start
+    private static final int DEFAULT_WATER_MINUTES = 90;   // 水上活動預設 90 分 / Default water activity: 90 min
+
+    // 各運動的平均速度（公里／小時），與後端 TripTimes 相同 / Speeds in km/h, the same as the backend TripTimes
+    static final double HIKE_KMH = 2.0;
+    static final double RUN_KMH = 8.0;
+    static final double BIKE_KMH = 15.0;
+
+    // 目前規劃的地點與路線數字 / The place being planned and its route numbers
+    private Place place;
+    private double distanceKm;       // 登山是來回距離 / Round trip for hikes
+    private int climbM;
+    private int durationMinutes = DEFAULT_WATER_MINUTES;   // 只有水上用 / Water sports only
+    private LinearLayout routeCard;
+    private TextView estimateValue;
+    private TextView returnLabel;
+    private TextView weatherTitle;
 
     // 裝備：名稱、是否因天氣建議 / Gear: name, suggested because of the weather
     private static final String[][] GEAR = {{"頭燈＋備用電池", "0"}, {"保暖層（羽絨衣）", "1"}, {"手套、毛帽", "1"}, {"冰爪", "1"},
@@ -81,7 +98,16 @@ public class TripPlanActivity extends SimplePageActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setPageTitle("規劃行程");
-        content.addView(routeCard());
+
+        // 先用示範資料顯示，再向後端拿最新的地點資料 / Show demo data first, then load the place from the backend
+        long placeId = getIntent().getLongExtra(EXTRA_PLACE_ID, 1);
+        place = DemoData.place(placeId);
+        if (place == null) {
+            place = DemoData.place(1);
+        }
+        routeCard = card("地點與路線");
+        content.addView(routeCard);
+        usePlace(place);
         content.addView(timeCard());
         content.addView(weatherCard());
         content.addView(gearCard());
@@ -94,11 +120,73 @@ public class TripPlanActivity extends SimplePageActivity {
         MaterialButton go = addBottomPrimary("出發並開啟安全分享", 2f);
         go.setId(R.id.btn_start_trip);
         go.setOnClickListener(v -> startActivity(new Intent(this, TripLiveActivity.class)));
+        loadPlace(placeId);
+    }
+
+    private void loadPlace(long placeId) {
+        ApiClient.create(PlaceApi.class).getPlace(placeId).enqueue(new Callback<Place>() {
+            @Override
+            public void onResponse(@NonNull Call<Place> call, @NonNull Response<Place> response) {
+                if (!isFinishing() && response.isSuccessful() && response.body() != null) {
+                    usePlace(response.body());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Place> call, @NonNull Throwable t) {
+                // 連不到後端：用示範資料 / Backend unreachable: keep the demo data
+            }
+        });
+    }
+
+    // 換成這個地點：帶入距離、爬升，重畫路線卡 / Switch to this place: take its distance and climb, redraw the route card
+    private void usePlace(Place p) {
+        place = p;
+        boolean hike = "HIKE".equals(p.sportType);
+        // 登山的地點距離是單程，行程要原路來回 / A hike's place distance is one way; the trip goes there and back
+        distanceKm = p.distanceKm == null ? 0 : (hike ? p.distanceKm * 2 : p.distanceKm);
+        climbM = hike && p.climbM != null ? p.climbM : 0;
+        renderRoute();
+        if (weatherTitle != null) {
+            weatherTitle.setText("天氣預報 · " + p.name + " 12/19");
+        }
+        if (returnLabel != null) {
+            returnLabel.setText(hike ? "預計下山時間" : "預計結束時間");
+        }
+        updateReturn();
     }
 
     /** 走路時間（分鐘）＝ 距離 ÷ 2 km/h ＋ 每 300 m 爬升 30 分 / Walking minutes = distance / 2 km/h + 30 min per 300 m */
     static int walkingMinutes(double km, int climbM) {
-        return (int) Math.round(km / 2.0 * 60 + climbM / 300.0 * 30);
+        return (int) Math.round(km / HIKE_KMH * 60 + climbM / 300.0 * 30);
+    }
+
+    /**
+     * 依運動估算活動分鐘數（不含休息），與後端 TripTimes.estimateMinutes 相同。
+     * 登山用走路公式；路跑每小時 8 km；自行車每小時 15 km；水上直接用自己填的分鐘數。
+     *
+     * Estimated activity minutes for a sport, rest not included; the same as the backend TripTimes.estimateMinutes.
+     * Hikes use the walking formula, running 8 km/h, cycling 15 km/h, and water sports the minutes entered.
+     */
+    public static int estimateMinutes(String sport, double km, int climbM, int durationMinutes) {
+        switch (sport == null ? "" : sport) {
+            case "HIKE":
+                return walkingMinutes(km, climbM);
+            case "RUN":
+                return (int) Math.round(km / RUN_KMH * 60);
+            case "BIKE":
+                return (int) Math.round(km / BIKE_KMH * 60);
+            default:
+                return durationMinutes;
+        }
+    }
+
+    private int estimate() {
+        return estimateMinutes(place.sportType, distanceKm, climbM, durationMinutes);
+    }
+
+    private boolean isWater() {
+        return "WATER".equals(place.sportType);
     }
 
     static String hhmm(int minutes) {
@@ -127,12 +215,17 @@ public class TripPlanActivity extends SimplePageActivity {
             Toast.makeText(this, "日期請填 2026/12/19，時間請填 05:00 的格式", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (isWater() ? durationMinutes <= 0 : distanceKm <= 0) {
+            Toast.makeText(this, isWater() ? "請填活動時間" : "請填距離", Toast.LENGTH_SHORT).show();
+            return;
+        }
         TripRequest request = new TripRequest();
-        request.placeId = PLACE_ID;
-        request.title = PLACE_NAME + " " + start.getMonthValue() + "/" + start.getDayOfMonth();
+        request.placeId = place.id;
+        request.title = place.name + " " + start.getMonthValue() + "/" + start.getDayOfMonth();
         request.startAt = start.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        request.distanceKm = DISTANCE_KM;
-        request.climbM = CLIMB_M;
+        request.distanceKm = isWater() ? 0 : distanceKm;
+        request.climbM = climbM;
+        request.durationMinutes = isWater() ? durationMinutes : null;
         request.restMinutes = rest;
         request.companions = companionsText();
         request.gearPacked = packedCount();
@@ -194,8 +287,17 @@ public class TripPlanActivity extends SimplePageActivity {
     }
 
     // ===== 路線 / Route =====
-    private View routeCard() {
-        LinearLayout card = card("地點與路線");
+    // 起點名稱；沒有資料的登山路線寫「登山口」/ Trailhead names; other hikes say 登山口 (trailhead)
+    private static String trailhead(Place p) {
+        return p.id == 1 ? "松雪樓" : "登山口";
+    }
+
+    // 依地點與運動重畫路線卡 / Redraw the route card for the current place and sport
+    private void renderRoute() {
+        LinearLayout card = routeCard;
+        card.removeViews(1, card.getChildCount() - 1);   // 留下標題 / Keep the title
+        boolean hike = "HIKE".equals(place.sportType);
+
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         ImageView route = new ImageView(this);
@@ -208,29 +310,120 @@ public class TripPlanActivity extends SimplePageActivity {
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(Ui.dp(this, 12), 0, 0, 0);
-        t.addView(text("松雪樓 → 合歡山主峰", 16, true, R.color.text_primary));
-        t.addView(text("原路來回 · 南投縣仁愛鄉", 12, false, R.color.text_secondary));
+        TextView name = text(hike ? trailhead(place) + " → " + place.name : place.name, 16, true, R.color.text_primary);
+        name.setId(R.id.text_route_name);
+        t.addView(name);
+        String kind = hike ? "原路來回" : isWater() ? "水上活動" : "完整路線";
+        t.addView(text(kind + " · " + place.county + (place.township != null ? place.township : ""), 12, false, R.color.text_secondary));
         row.addView(t);
         card.addView(row);
 
-        int minutes = walkingMinutes(DISTANCE_KM, CLIMB_M);
+        // 沒有資料的欄位讓使用者自己填 / Let the user fill in what the place has no data for
+        boolean needDistance = !isWater() && place.distanceKm == null;
+        boolean needClimb = hike && place.climbM == null;
+        if (isWater()) {
+            card.addView(numberField("活動時間（分鐘）", String.valueOf(durationMinutes), false, R.id.input_duration,
+                    v -> durationMinutes = (int) v), matchWrap(12));
+        }
+        if (needDistance || needClimb) {
+            LinearLayout inputs = new LinearLayout(this);
+            if (needDistance) {
+                inputs.addView(numberField(hike ? "來回距離（km）" : "距離（km）", "", true, R.id.input_distance,
+                        v -> distanceKm = v), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            }
+            if (needClimb) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (needDistance) {
+                    lp.setMarginStart(Ui.dp(this, 10));
+                }
+                inputs.addView(numberField("爬升（m）", "", false, R.id.input_climb, v -> climbM = (int) v), lp);
+            }
+            card.addView(inputs, matchWrap(12));
+            card.addView(text("這個地點還沒有" + (needDistance && needClimb ? "距離和爬升" : needDistance ? "距離" : "爬升")
+                    + "資料，請自己填。", 12, false, R.color.text_secondary), matchWrap(4));
+        }
+
         LinearLayout stats = new LinearLayout(this);
-        stats.addView(statBox("來回距離", DISTANCE_KM + " km"));
-        stats.addView(statBox("爬升", "+" + CLIMB_M + " m"));
-        stats.addView(statBox("預估時間", (minutes / 60) + " 時 " + (minutes % 60) + " 分"));
+        if (!isWater()) {
+            stats.addView(statBox(hike ? "來回距離" : "距離", formatKm(distanceKm)));
+        }
+        if (hike) {
+            stats.addView(statBox("爬升", "+" + climbM + " m"));
+        }
+        View estimateBox = statBox(isWater() ? "活動時間" : "預估時間", "");
+        estimateValue = (TextView) ((LinearLayout) estimateBox).getChildAt(1);
+        estimateValue.setId(R.id.text_estimate);
+        stats.addView(estimateBox);
         card.addView(stats, matchWrap(12));
-        card.addView(text("預估方式：平地每小時 2 km，每爬升 300 m 多加 30 分鐘。", 12, false, R.color.text_secondary), matchWrap(8));
-        MaterialButton add = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        add.setText("＋ 加入下一個地點（例如 石門山）");
-        add.setTextColor(Ui.color(this, R.color.forest));
-        add.setStrokeColorResource(R.color.moss);
-        add.setCornerRadius(Ui.dp(this, 18));
-        add.setTextSize(13);
-        add.setOnClickListener(v -> Toast.makeText(this, "多地點路線開發中", Toast.LENGTH_SHORT).show());
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40));
-        alp.topMargin = Ui.dp(this, 8);
-        card.addView(add, alp);
-        return card;
+        updateEstimate();
+
+        String how = hike ? "預估方式：平地每小時 2 km，每爬升 300 m 多加 30 分鐘。"
+                : "RUN".equals(place.sportType) ? "預估方式：路跑每小時 8 km。"
+                : "BIKE".equals(place.sportType) ? "預估方式：自行車每小時 15 km。"
+                : "水上活動依海況差很多，請自己填預計活動時間。";
+        card.addView(text(how, 12, false, R.color.text_secondary), matchWrap(8));
+        if (hike) {
+            MaterialButton add = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            add.setText("＋ 加入下一個地點（例如 石門山）");
+            add.setTextColor(Ui.color(this, R.color.forest));
+            add.setStrokeColorResource(R.color.moss);
+            add.setCornerRadius(Ui.dp(this, 18));
+            add.setTextSize(13);
+            add.setOnClickListener(v -> Toast.makeText(this, "多地點路線開發中", Toast.LENGTH_SHORT).show());
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40));
+            alp.topMargin = Ui.dp(this, 8);
+            card.addView(add, alp);
+        }
+    }
+
+    private interface NumberListener {
+        void onNumber(double value);
+    }
+
+    // 數字輸入框，改了就重算時間 / A number field that recomputes the times when edited
+    private TextInputLayout numberField(String hint, String value, boolean decimal, int id, NumberListener listener) {
+        int type = InputType.TYPE_CLASS_NUMBER | (decimal ? InputType.TYPE_NUMBER_FLAG_DECIMAL : 0);
+        TextInputLayout layout = field(hint, value, type);
+        EditText edit = layout.getEditText();
+        edit.setId(id);
+        edit.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                double v;
+                try {
+                    v = Double.parseDouble(s.toString().trim());
+                } catch (NumberFormatException e) {
+                    v = 0;   // 空白或亂填當 0 / Blank or invalid counts as 0
+                }
+                listener.onNumber(Math.max(0, v));
+                updateEstimate();
+                updateReturn();
+            }
+        });
+        return layout;
+    }
+
+    // 4.4 → 「4.4 km」，30.0 → 「30 km」/ 4.4 → "4.4 km", 30.0 → "30 km"
+    static String formatKm(double km) {
+        if (km == Math.rint(km)) {
+            return String.format(Locale.US, "%d km", (long) km);
+        }
+        return String.format(Locale.US, "%.1f km", km);
+    }
+
+    private void updateEstimate() {
+        if (estimateValue != null) {
+            int minutes = estimate();
+            estimateValue.setText((minutes / 60) + " 時 " + (minutes % 60) + " 分");
+        }
     }
 
     private View statBox(String label, String value) {
@@ -289,7 +482,8 @@ public class TripPlanActivity extends SimplePageActivity {
         result.setGravity(Gravity.CENTER_VERTICAL);
         result.setBackgroundResource(R.drawable.bg_note_verified);
         result.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
-        result.addView(text("預計下山時間", 13, false, R.color.status_verified_text), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        returnLabel = text("HIKE".equals(place.sportType) ? "預計下山時間" : "預計結束時間", 13, false, R.color.status_verified_text);
+        result.addView(returnLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         returnTime = text("", 20, true, R.color.status_verified_text);
         returnTime.setId(R.id.text_return_time);
         returnTime.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -315,13 +509,16 @@ public class TripPlanActivity extends SimplePageActivity {
     }
 
     private void updateReturn() {
+        if (returnTime == null) {
+            return;   // 時間卡片還沒建立 / The time card is not built yet
+        }
         LocalDateTime start = parseStart("2026/1/1", fieldText(timeField));
         if (start == null) {
             returnTime.setText("--:--");   // 時間還沒填好 / Time not filled in yet
             return;
         }
         int startMinutes = start.getHour() * 60 + start.getMinute();
-        returnTime.setText(hhmm(startMinutes + walkingMinutes(DISTANCE_KM, CLIMB_M) + rest));
+        returnTime.setText(hhmm(startMinutes + estimate() + rest));
     }
 
     private TextInputLayout field(String hint, String value, int type) {
@@ -336,7 +533,8 @@ public class TripPlanActivity extends SimplePageActivity {
 
     // ===== 天氣 / Weather =====
     private View weatherCard() {
-        LinearLayout card = card("天氣預報 · 合歡山 12/19");
+        LinearLayout card = card("天氣預報 · " + place.name + " 12/19");
+        weatherTitle = (TextView) card.getChildAt(0);
         LinearLayout hours = new LinearLayout(this);
         int[][] h = {{5, R.drawable.ic_moon, -2}, {6, R.drawable.ic_moon, -1}, {7, R.drawable.ic_sun, 0},
                 {8, R.drawable.ic_sun, 3}, {9, R.drawable.ic_cloud, 5}, {10, R.drawable.ic_cloud, 7}};

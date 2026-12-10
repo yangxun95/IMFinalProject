@@ -17,6 +17,7 @@ public class Trip {
     public double distanceKm;
     public int climbM;
     public int restMinutes;
+    public Integer durationMinutes;   // 水上活動的活動時間 / Activity minutes for water sports
     public String companions;  // 同行人，用「、」分隔，可能是 null / Companions separated by 、, may be null
     public int gearPacked;
     public int gearTotal;

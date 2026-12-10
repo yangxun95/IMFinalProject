@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.sportmap.common.CurrentUser;
 import com.sportmap.place.Place;
 import com.sportmap.place.PlaceRepository;
+import com.sportmap.place.SportType;
 
 /**
  * 行程 API（工作包 I）。只能看到、刪除自己的行程。
@@ -25,7 +26,7 @@ import com.sportmap.place.PlaceRepository;
  *
  * GET    /api/trips       我的行程（依出發時間）/ my trips by start time
  * GET    /api/trips/{id}  一個行程 / one trip
- * POST   /api/trips       新增行程，後端算預計下山時間 / create a trip; the backend computes the return time
+ * POST   /api/trips       新增行程，後端依運動算預計結束時間 / create a trip; the backend computes the return time for its sport
  * DELETE /api/trips/{id}  刪除行程 / delete a trip
  */
 @RestController
@@ -53,15 +54,22 @@ public class TripController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TripView create(@Valid @RequestBody TripRequest request) {
-        if (!placeRepository.existsById(request.placeId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "找不到這個地點 / Unknown place");
+        Place place = placeRepository.findById(request.placeId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "找不到這個地點 / Unknown place"));
+        SportType sport = place.getSportType();
+        if (sport == SportType.WATER && request.durationMinutes() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "水上活動要填活動時間 / Water sports need durationMinutes");
+        }
+        if (sport != SportType.WATER && request.distanceKm() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "要填距離 / distanceKm is required");
         }
         if (request.gearPacked() > request.gearTotal()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "已準備的裝備比總數多 / More gear packed than listed");
         }
-        Trip trip = new Trip(CurrentUser.id(), request.placeId(), request.title().trim(), request.startAt(),
-                request.distanceKm(), request.climbM(), request.restMinutes(), request.companions(),
-                request.gearPacked(), request.gearTotal());
+        Trip trip = new Trip(CurrentUser.id(), place.getId(), sport, request.title().trim(), request.startAt(),
+                request.distanceKm(), request.climbM(), request.restMinutes(),
+                sport == SportType.WATER ? request.durationMinutes() : null,
+                request.companions(), request.gearPacked(), request.gearTotal());
         return view(tripRepository.save(trip));
     }
 

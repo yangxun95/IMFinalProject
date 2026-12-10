@@ -63,4 +63,10 @@
     <item name="list_upcoming_trips" type="id" />
     <item name="list_done_trips" type="id" />
     <item name="btn_save_trip" type="id" />
+    <!-- 規劃行程：路線輸入與預估 / Trip plan: route inputs and estimate -->
+    <item name="text_route_name" type="id" />
+    <item name="text_estimate" type="id" />
+    <item name="input_distance" type="id" />
+    <item name="input_climb" type="id" />
+    <item name="input_duration" type="id" />
 </resources>
