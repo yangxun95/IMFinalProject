@@ -59,4 +59,8 @@
     <item name="row_divisions" type="id" />
     <item name="text_finished" type="id" />
     <item name="btn_demo_finish" type="id" />
+    <!-- 我的行程：即將出發、已完成清單 / My trips: upcoming and done lists -->
+    <item name="list_upcoming_trips" type="id" />
+    <item name="list_done_trips" type="id" />
+    <item name="btn_save_trip" type="id" />
 </resources>

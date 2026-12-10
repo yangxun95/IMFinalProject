@@ -475,6 +475,60 @@ public class ScreenSmokeTest {
     }
 
     @Test
+    public void tripListShowsUpcomingAndDoneTrips() {
+        // 連不到後端時顯示示範行程：1 個即將出發＋1 個賽事、2 個已完成
+        // Without a backend the demo trips show: 1 upcoming + 1 event, 2 done
+        TripsActivity activity = Robolectric.buildActivity(TripsActivity.class).setup().get();
+        ShadowLooper.idleMainLooper();
+        String upcoming = allText(activity.findViewById(R.id.list_upcoming_trips));
+        assertTrue(upcoming, upcoming.contains("合歡山主峰 雪季二訪"));
+        assertTrue(upcoming, upcoming.contains("12/19 週六 05:00 出發 · 預計 08:13 下山"));
+        assertTrue(upcoming, upcoming.contains("和小美、大熊"));
+        assertTrue(upcoming, upcoming.contains("裝備 5/8"));
+        String done = allText(activity.findViewById(R.id.list_done_trips));
+        assertTrue(done, done.contains("10/04 · 2 時 30 分"));
+        assertTrue(done, done.contains("11/15 · 1 時 40 分"));
+    }
+
+    @Test
+    public void tripPlanParsesDateAndTime() {
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 19, 5, 0), TripPlanActivity.parseStart("2026/12/19", "05:00"));
+        assertEquals(java.time.LocalDateTime.of(2027, 1, 3, 6, 30), TripPlanActivity.parseStart(" 2027/1/3 ", "6:30"));
+        assertEquals(null, TripPlanActivity.parseStart("12/19", "05:00"));
+        assertEquals(null, TripPlanActivity.parseStart("2026/12/19", "25:00"));
+    }
+
+    @Test
+    public void tripPlanReturnTimeFollowsStartTime() {
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class).setup().get();
+        TextView back = activity.findViewById(R.id.text_return_time);
+        android.widget.EditText time = findEditTextWithText(activity.getWindow().getDecorView(), "05:00");
+        time.setText("06:00");
+        assertEquals("09:13", back.getText().toString());
+        time.setText("abc");
+        assertEquals("--:--", back.getText().toString());
+        // 時間不對時按儲存不會送出，也不會閃退 / Saving with a bad time sends nothing and does not crash
+        activity.findViewById(R.id.btn_save_trip).performClick();
+        assertEquals("儲存行程", ((TextView) activity.findViewById(R.id.btn_save_trip)).getText().toString());
+    }
+
+    private static android.widget.EditText findEditTextWithText(View view, String text) {
+        if (view instanceof android.widget.EditText && text.equals(((android.widget.EditText) view).getText().toString())) {
+            return (android.widget.EditText) view;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.widget.EditText found = findEditTextWithText(group.getChildAt(i), text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Test
     public void tripLiveGoesThroughSafetyStates() {
         TripLiveActivity activity = Robolectric.buildActivity(TripLiveActivity.class).setup().get();
         assertEquals(TripLiveActivity.Mode.ACTIVE, activity.getMode());

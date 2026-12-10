@@ -68,6 +68,8 @@ android/   Android App（用 Android Studio 打開）
 **共用的部分**（改之前先在群組說）：
 - Android：`common/`（網路連線、資料模型）、`MainActivity.java`、`res/values/`（顏色、尺寸、主題只有組長能改）
 - 後端：`common/`、`pom.xml`、`application.yml`
+
+**「目前是誰登入」一律用 `CurrentUser.id()`**（後端 `common/CurrentUser.java`）。登入功能（第 1 份）完成前，它固定回傳示範使用者 `1`；第 1 份做好登入後只改這一個檔案，大家的程式都不用改。資料表要記錄「是誰的」時，存一個 `userId` 欄位，例如行程的 `trip/Trip.java`。
 - 新增套件（library）一律寫在 `android/app/build.gradle.kts` 或 `backend/pom.xml`，並在群組說明，避免同一個套件出現兩種版本。
 
 ## 畫面已經先做好了

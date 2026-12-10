@@ -18,17 +18,36 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
 import com.sportmap.app.R;
+import com.sportmap.app.common.network.ApiClient;
 import com.sportmap.app.common.ui.Sports;
 import com.sportmap.app.common.ui.Ui;
 import com.sportmap.app.event.EventDetailActivity;
 import com.sportmap.app.footprint.JournalActivity;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 /**
- * 畫面 26 我的行程（工作包 I）：規劃新行程、即將出發（含天氣摘要與裝備進度）、已完成。目前是示範資料。
+ * 畫面 26 我的行程（工作包 I）：規劃新行程、即將出發（含天氣摘要與裝備進度）、已完成。
+ * 行程從後端 GET /api/trips 載入，連不到後端時顯示示範行程（與後端 TripSeeder 相同）。
+ * 天氣摘要目前是示範資料（步驟 5 接中央氣象署）；賽事卡片是工作包 J 的示範資料。
+ *
  * Screen 26: my trips (work package I): plan a trip, upcoming trips with weather and gear progress, and
- * completed trips. Demo data for now.
+ * completed trips. Trips load from GET /api/trips, falling back to demo trips (same as the backend
+ * TripSeeder). The weather summary is demo data until step 5; the event card is package J's demo data.
  */
 public class TripListFragment extends Fragment {
+
+    private static final String[] WEEKDAYS = {"週一", "週二", "週三", "週四", "週五", "週六", "週日"};
+
+    private LinearLayout list;
 
     @Nullable
     @Override
@@ -39,8 +58,37 @@ public class TripListFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        list = view.findViewById(R.id.list);
+        // 先顯示示範行程，畫面不會空白；後端回來再換掉 / Show demo trips first so the screen is never blank
+        render(demoTrips());
+    }
+
+    // 每次回到這頁都重新載入，剛規劃的行程才會出現 / Reload whenever the page shows, so a new trip appears
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadTrips();
+    }
+
+    private void loadTrips() {
+        ApiClient.create(TripApi.class).listTrips().enqueue(new Callback<List<Trip>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Trip>> call, @NonNull Response<List<Trip>> response) {
+                if (isAdded() && response.isSuccessful() && response.body() != null) {
+                    render(response.body());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Trip>> call, @NonNull Throwable t) {
+                // 連不到後端：保留示範行程 / Backend unreachable: keep the demo trips
+            }
+        });
+    }
+
+    private void render(List<Trip> trips) {
         Context c = requireContext();
-        LinearLayout list = view.findViewById(R.id.list);
+        list.removeAllViews();
 
         MaterialButton plan = (MaterialButton) LayoutInflater.from(c).inflate(R.layout.item_primary_button, list, false);
         plan.setId(R.id.btn_plan_new);
@@ -50,14 +98,93 @@ public class TripListFragment extends Fragment {
         list.addView(plan);
 
         list.addView(heading("即將出發"));
-        list.addView(upcoming("合歡山主峰 雪季二訪", "HIKE", "和小美、大熊", "12/19 週六 05:00 出發 · 預計 " + TripPlanActivity.hhmm(5 * 60 + TripPlanActivity.walkingMinutes(4.4, 312) + 30) + " 下山",
-                "已規劃", false, "晴時多雲 −2～8°C · 降雨 10%", "裝備 5/8", TripPlanActivity.class));
-        list.addView(upcoming("淡水河岸半程馬拉松", "RUN", "自己", "2027/1/10 週日 06:30 起跑",
+        LinearLayout upcomingList = new LinearLayout(c);
+        upcomingList.setId(R.id.list_upcoming_trips);
+        upcomingList.setOrientation(LinearLayout.VERTICAL);
+        list.addView(upcomingList);
+        for (Trip t : trips) {
+            if (!t.isDone()) {
+                // 天氣摘要是示範資料（步驟 5 接中央氣象署）/ Weather summary is demo data until step 5
+                upcomingList.addView(upcoming(t.title, t.sportType, withText(t.companions), whenText(t),
+                        statusLabel(t.status), false, "晴時多雲 −2～8°C · 降雨 10%",
+                        "裝備 " + t.gearPacked + "/" + t.gearTotal, TripPlanActivity.class));
+            }
+        }
+        // 示範資料：收藏的賽事（工作包 J）/ Demo data: a bookmarked event (package J)
+        upcomingList.addView(upcoming("淡水河岸半程馬拉松", "RUN", "自己", "2027/1/10 週日 06:30 起跑",
                 "賽事", true, "預報 25 天後提供", "裝備 2/6", EventDetailActivity.class));
 
         list.addView(heading("已完成"));
-        list.addView(done("七星山 主東峰", "10/04 · 2 時 30 分", "HIKE"));
-        list.addView(done("太魯閣峽谷 騎車", "11/15 · 1 時 40 分", "BIKE"));
+        LinearLayout doneList = new LinearLayout(c);
+        doneList.setId(R.id.list_done_trips);
+        doneList.setOrientation(LinearLayout.VERTICAL);
+        list.addView(doneList);
+        for (Trip t : trips) {
+            if (t.isDone()) {
+                doneList.addView(done(t.title, doneText(t), t.sportType));
+            }
+        }
+    }
+
+    // ===== 文字格式（測試會用）/ Text formats (used by tests) =====
+
+    /** 「和小美、大熊」，沒有同行人就是「自己」/ "With …", or 自己 (alone) when there are no companions */
+    public static String withText(@Nullable String companions) {
+        return companions == null || companions.trim().isEmpty() ? "自己" : "和" + companions;
+    }
+
+    /** 「12/19 週六 05:00 出發 · 預計 08:13 下山」/ Start and planned return */
+    public static String whenText(Trip t) {
+        LocalDateTime start = LocalDateTime.parse(t.startAt);
+        LocalDateTime back = LocalDateTime.parse(t.returnAt);
+        return start.getMonthValue() + "/" + start.getDayOfMonth() + " " + WEEKDAYS[start.getDayOfWeek().getValue() - 1]
+                + " " + TripPlanActivity.hhmm(start.getHour() * 60 + start.getMinute()) + " 出發 · 預計 "
+                + TripPlanActivity.hhmm(back.getHour() * 60 + back.getMinute()) + " 下山";
+    }
+
+    /** 「10/04 · 2 時 30 分」/ Date and duration of a finished trip */
+    public static String doneText(Trip t) {
+        LocalDateTime start = LocalDateTime.parse(t.startAt);
+        long minutes = Duration.between(start, LocalDateTime.parse(t.returnAt)).toMinutes();
+        return String.format(Locale.US, "%02d/%02d · %d 時 %d 分", start.getMonthValue(), start.getDayOfMonth(),
+                minutes / 60, minutes % 60);
+    }
+
+    static String statusLabel(String status) {
+        switch (status == null ? "" : status) {
+            case "ACTIVE":
+                return "進行中";
+            case "OVERDUE":
+                return "已逾時";
+            case "NOTIFIED":
+                return "已通知聯絡人";
+            default:
+                return "已規劃";
+        }
+    }
+
+    /** 示範行程，與後端 TripSeeder 相同 / Demo trips, the same as the backend TripSeeder */
+    public static List<Trip> demoTrips() {
+        List<Trip> trips = new ArrayList<>();
+        trips.add(demo(1, "七星山 主東峰", "HIKE", "2026-10-04T08:00:00", "2026-10-04T10:30:00", null, 6, 6, "DONE"));
+        trips.add(demo(2, "太魯閣峽谷 騎車", "BIKE", "2026-11-15T09:00:00", "2026-11-15T10:40:00", null, 5, 5, "DONE"));
+        trips.add(demo(3, "合歡山主峰 雪季二訪", "HIKE", "2026-12-19T05:00:00", "2026-12-19T08:13:00", "小美、大熊", 5, 8, "PLANNED"));
+        return trips;
+    }
+
+    private static Trip demo(long id, String title, String sport, String start, String back, String with,
+                             int packed, int total, String status) {
+        Trip t = new Trip();
+        t.id = id;
+        t.title = title;
+        t.sportType = sport;
+        t.startAt = start;
+        t.returnAt = back;
+        t.companions = with;
+        t.gearPacked = packed;
+        t.gearTotal = total;
+        t.status = status;
+        return t;
     }
 
     private TextView heading(String s) {

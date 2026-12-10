@@ -3,6 +3,7 @@ package com.sportmap.place;
 import java.util.List;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
  * A place whose name already exists is not added again; only its missing details are filled in,
  * so existing databases do not need to be recreated.
  */
+// 最先執行，行程等資料會指向地點 / Runs first; trips and other data point at places
 @Component
+@Order(1)
 public class PlaceSeeder implements CommandLineRunner {
 
     private final PlaceRepository placeRepository;

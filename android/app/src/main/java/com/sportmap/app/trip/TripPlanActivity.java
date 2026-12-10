@@ -3,7 +3,9 @@ package com.sportmap.app.trip;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
@@ -23,23 +26,39 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.sportmap.app.R;
 import com.sportmap.app.common.demo.DemoData;
+import com.sportmap.app.common.network.ApiClient;
 import com.sportmap.app.common.ui.SimplePageActivity;
 import com.sportmap.app.common.ui.Ui;
 import com.sportmap.app.social.GroupCreateActivity;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
  * 畫面 27 規劃行程（工作包 I）：路線、時間（自動算預計下山時間）、天氣、裝備清單、同行人、緊急聯絡人。
- * 預估時間公式：平地每小時 2 km，每爬升 300 m 多加 30 分鐘。天氣目前是示範資料，之後接中央氣象署開放資料。
+ * 預估時間公式：平地每小時 2 km，每爬升 300 m 多加 30 分鐘（後端 TripTimes 用同一個公式）。
+ * 「儲存行程」會 POST /api/trips 存進資料庫。路線目前固定是合歡山主峰的示範路線；
+ * 天氣是示範資料，之後接中央氣象署開放資料。
  *
  * Screen 27: trip planning (work package I): route, time (return time calculated automatically), weather,
  * gear checklist, companions and an emergency contact. Estimate: 2 km per hour on the flat plus 30 minutes
- * per 300 m of climb. Weather is demo data until the Central Weather Administration open data is connected.
+ * per 300 m of climb (the backend TripTimes uses the same formula). "Save" POSTs to /api/trips. The route is
+ * still the fixed Hehuan demo route; weather is demo data until the Central Weather Administration open data
+ * is connected.
  */
 public class TripPlanActivity extends SimplePageActivity {
 
-    // 路線：距離 4.4 km、爬升 312 m / Route: 4.4 km, 312 m climb
+    // 路線：合歡山主峰（places.id = 1），距離 4.4 km、爬升 312 m / Route: Hehuan main peak (id 1), 4.4 km, 312 m climb
+    private static final long PLACE_ID = 1;
+    private static final String PLACE_NAME = "合歡山主峰";
     private static final double DISTANCE_KM = 4.4;
     private static final int CLIMB_M = 312;
     private static final int START_MINUTES = 5 * 60;   // 05:00 出發 / 05:00 start
@@ -52,6 +71,8 @@ public class TripPlanActivity extends SimplePageActivity {
     private final boolean[] going = {true, true, false, false};
 
     private int rest = 30;
+    private TextInputEditText dateField;
+    private TextInputEditText timeField;
     private TextView returnTime;
     private TextView gearCount;
     private LinearLayout friendRow;
@@ -68,7 +89,8 @@ public class TripPlanActivity extends SimplePageActivity {
         content.addView(contactCard());
 
         MaterialButton save = addBottomSecondary("儲存行程", 1f);
-        save.setOnClickListener(v -> save.setText("已儲存"));
+        save.setId(R.id.btn_save_trip);
+        save.setOnClickListener(v -> save(save));
         MaterialButton go = addBottomPrimary("出發並開啟安全分享", 2f);
         go.setId(R.id.btn_start_trip);
         go.setOnClickListener(v -> startActivity(new Intent(this, TripLiveActivity.class)));
@@ -81,6 +103,94 @@ public class TripPlanActivity extends SimplePageActivity {
 
     static String hhmm(int minutes) {
         return String.format(Locale.US, "%02d:%02d", (minutes / 60) % 24, minutes % 60);
+    }
+
+    /**
+     * 把「2026/12/19」和「05:00」組成出發時間；格式不對回 null。
+     * Combine "2026/12/19" and "05:00" into a start time; null if either is malformed.
+     */
+    @Nullable
+    public static LocalDateTime parseStart(String date, String time) {
+        try {
+            LocalDate d = LocalDate.parse(date.trim(), DateTimeFormatter.ofPattern("yyyy/M/d"));
+            LocalTime t = LocalTime.parse(time.trim(), DateTimeFormatter.ofPattern("H:mm"));
+            return LocalDateTime.of(d, t);
+        } catch (DateTimeParseException | NullPointerException e) {
+            return null;
+        }
+    }
+
+    // ===== 儲存 / Save =====
+    private void save(MaterialButton button) {
+        LocalDateTime start = parseStart(fieldText(dateField), fieldText(timeField));
+        if (start == null) {
+            Toast.makeText(this, "日期請填 2026/12/19，時間請填 05:00 的格式", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        TripRequest request = new TripRequest();
+        request.placeId = PLACE_ID;
+        request.title = PLACE_NAME + " " + start.getMonthValue() + "/" + start.getDayOfMonth();
+        request.startAt = start.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        request.distanceKm = DISTANCE_KM;
+        request.climbM = CLIMB_M;
+        request.restMinutes = rest;
+        request.companions = companionsText();
+        request.gearPacked = packedCount();
+        request.gearTotal = GEAR.length;
+
+        button.setEnabled(false);
+        button.setText("儲存中…");
+        ApiClient.create(TripApi.class).createTrip(request).enqueue(new Callback<Trip>() {
+            @Override
+            public void onResponse(@NonNull Call<Trip> call, @NonNull Response<Trip> response) {
+                if (response.isSuccessful()) {
+                    button.setText("已儲存");
+                    Toast.makeText(TripPlanActivity.this, "行程已儲存，可以在「我的行程」看到", Toast.LENGTH_SHORT).show();
+                } else {
+                    failed(button, "儲存失敗（" + response.code() + "），請檢查填寫的內容");
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Trip> call, @NonNull Throwable t) {
+                failed(button, "連不到後端，行程沒有存起來");
+            }
+        });
+    }
+
+    private void failed(MaterialButton button, String message) {
+        button.setEnabled(true);
+        button.setText("儲存行程");
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private static String fieldText(@Nullable TextInputEditText field) {
+        return field == null || field.getText() == null ? "" : field.getText().toString();
+    }
+
+    // 有勾選的同行人，用「、」連起來；沒有就是 null / Selected companions joined by 、, or null
+    @Nullable
+    private String companionsText() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < friends.length; i++) {
+            if (going[i]) {
+                if (sb.length() > 0) {
+                    sb.append("、");
+                }
+                sb.append(friends[i]);
+            }
+        }
+        return sb.length() == 0 ? null : sb.toString();
+    }
+
+    private int packedCount() {
+        int n = 0;
+        for (boolean b : packed) {
+            if (b) {
+                n++;
+            }
+        }
+        return n;
     }
 
     // ===== 路線 / Route =====
@@ -145,11 +255,14 @@ public class TripPlanActivity extends SimplePageActivity {
     private View timeCard() {
         LinearLayout card = card("時間");
         LinearLayout row = new LinearLayout(this);
-        row.addView(field("日期", "2026/12/19", InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_DATE),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextInputLayout dateLayout = field("日期", "2026/12/19", InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_DATE);
+        dateField = (TextInputEditText) dateLayout.getEditText();
+        row.addView(dateLayout, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.setMarginStart(Ui.dp(this, 10));
-        row.addView(field("出發", hhmm(START_MINUTES), InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME), tlp);
+        TextInputLayout timeLayout = field("出發", hhmm(START_MINUTES), InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME);
+        timeField = (TextInputEditText) timeLayout.getEditText();
+        row.addView(timeLayout, tlp);
         card.addView(row, matchWrap(4));
         card.addView(text("休息時間", 13, false, R.color.text_secondary), matchWrap(12));
         ChipGroup rests = new ChipGroup(this);
@@ -182,12 +295,33 @@ public class TripPlanActivity extends SimplePageActivity {
         returnTime.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         result.addView(returnTime);
         card.addView(result, matchWrap(12));
+        // 改出發時間時，預計下山時間跟著變 / Update the return time as the start time is edited
+        timeField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                updateReturn();
+            }
+        });
         updateReturn();
         return card;
     }
 
     private void updateReturn() {
-        returnTime.setText(hhmm(START_MINUTES + walkingMinutes(DISTANCE_KM, CLIMB_M) + rest));
+        LocalDateTime start = parseStart("2026/1/1", fieldText(timeField));
+        if (start == null) {
+            returnTime.setText("--:--");   // 時間還沒填好 / Time not filled in yet
+            return;
+        }
+        int startMinutes = start.getHour() * 60 + start.getMinute();
+        returnTime.setText(hhmm(startMinutes + walkingMinutes(DISTANCE_KM, CLIMB_M) + rest));
     }
 
     private TextInputLayout field(String hint, String value, int type) {
@@ -274,13 +408,7 @@ public class TripPlanActivity extends SimplePageActivity {
     }
 
     private void updateGear() {
-        int n = 0;
-        for (boolean b : packed) {
-            if (b) {
-                n++;
-            }
-        }
-        gearCount.setText("已準備 " + n + " / " + GEAR.length);
+        gearCount.setText("已準備 " + packedCount() + " / " + GEAR.length);
     }
 
     // ===== 同行人 / Companions =====
