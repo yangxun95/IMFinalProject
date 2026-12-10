@@ -544,6 +544,54 @@ public class ScreenSmokeTest {
     }
 
     @Test
+    public void tripLiveFollowsTheBackendTrip() {
+        // 用沒有 id 的方式打開（不會呼叫後端），再套用一個後端回傳的行程
+        // Open without an id (no backend calls), then apply a trip as the backend would return it
+        TripLiveActivity activity = Robolectric.buildActivity(TripLiveActivity.class).setup().get();
+        com.sportmap.app.trip.Trip t = new com.sportmap.app.trip.Trip();
+        t.placeName = "日月潭環湖";
+        t.sportType = "BIKE";
+        t.startAt = "2026-12-27T08:00:00";
+        t.returnAt = "2026-12-27T10:30:00";
+        t.contactName = "小美";
+        t.status = "ACTIVE";
+        t.secondsUntilReturn = 3600 + 20 * 60;
+        activity.apply(t);
+        assertEquals("行進中 · 日月潭環湖", ((TextView) activity.findViewById(R.id.text_live_title)).getText().toString());
+        assertEquals("預計 10:30 結束，還有 1 時 20 分", ((TextView) activity.findViewById(R.id.text_live_return)).getText().toString());
+
+        // 後端說已逾時、再 10 分鐘通知 / The backend says overdue, contact notified in 10 minutes
+        t.status = "OVERDUE";
+        t.secondsUntilReturn = -60;
+        t.secondsUntilNotify = 600L;
+        activity.apply(t);
+        assertEquals(TripLiveActivity.Mode.OVERDUE, activity.getMode());
+        assertEquals("10:00", ((TextView) activity.findViewById(R.id.text_countdown)).getText().toString());
+
+        t.status = "NOTIFIED";
+        activity.apply(t);
+        assertEquals("已通知 小美", ((TextView) activity.findViewById(R.id.text_notified)).getText().toString());
+        t.status = "DONE";
+        activity.apply(t);
+        assertEquals(TripLiveActivity.Mode.SAFE, activity.getMode());
+        assertEquals("行程結束，平安結束", ((TextView) activity.findViewById(R.id.text_trip_done)).getText().toString());
+    }
+
+    @Test
+    public void tripPlanContactCanBeAFriend() {
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class).setup().get();
+        assertEquals("媽媽", ((TextView) activity.findViewById(R.id.text_contact_name)).getText().toString());
+        activity.findViewById(R.id.btn_change_contact).performClick();
+        ShadowLooper.idleMainLooper();
+        androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull(dialog);
+        // 第一個選項是第一位好友「阿哲」/ The first option is the first friend
+        dialog.getListView().performItemClick(null, 0, 0);
+        ShadowLooper.idleMainLooper();
+        assertEquals("阿哲", ((TextView) activity.findViewById(R.id.text_contact_name)).getText().toString());
+    }
+
+    @Test
     public void tripPlanParsesDateAndTime() {
         assertEquals(java.time.LocalDateTime.of(2026, 12, 19, 5, 0), TripPlanActivity.parseStart("2026/12/19", "05:00"));
         assertEquals(java.time.LocalDateTime.of(2027, 1, 3, 6, 30), TripPlanActivity.parseStart(" 2027/1/3 ", "6:30"));

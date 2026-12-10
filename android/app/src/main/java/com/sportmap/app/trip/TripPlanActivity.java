@@ -21,6 +21,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
@@ -39,6 +40,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
@@ -88,6 +91,14 @@ public class TripPlanActivity extends SimplePageActivity {
     private final boolean[] going = {true, true, false, false};
 
     private int rest = 30;
+    // 緊急聯絡人，預設是原型上的媽媽 / Emergency contact; defaults to the prototype's 媽媽 (mom)
+    private String contactName = "媽媽";
+    @Nullable
+    private String contactPhone = "0912-345-678";
+    @Nullable
+    private Long contactUserId = null;
+    // 已經存進後端的行程 id，還沒存是 -1 / Id of the trip once saved on the backend, -1 before
+    private long savedTripId = -1;
     private TextInputEditText dateField;
     private TextInputEditText timeField;
     private TextView returnTime;
@@ -119,7 +130,7 @@ public class TripPlanActivity extends SimplePageActivity {
         save.setOnClickListener(v -> save(save));
         MaterialButton go = addBottomPrimary("出發並開啟安全分享", 2f);
         go.setId(R.id.btn_start_trip);
-        go.setOnClickListener(v -> startActivity(new Intent(this, TripLiveActivity.class)));
+        go.setOnClickListener(v -> go(go));
         loadPlace(placeId);
     }
 
@@ -210,15 +221,37 @@ public class TripPlanActivity extends SimplePageActivity {
 
     // ===== 儲存 / Save =====
     private void save(MaterialButton button) {
-        LocalDateTime start = parseStart(fieldText(dateField), fieldText(timeField));
-        if (start == null) {
-            Toast.makeText(this, "日期請填 2026/12/19，時間請填 05:00 的格式", Toast.LENGTH_SHORT).show();
-            return;
+        save(button, null);
+    }
+
+    private interface SavedListener {
+        void onSaved(Trip trip);
+    }
+
+    // 填寫的內容有問題就回傳提示文字，沒問題回 null / A message when the form is not ready, or null
+    @Nullable
+    private String formProblem() {
+        if (parseStart(fieldText(dateField), fieldText(timeField)) == null) {
+            return "日期請填 2026/12/19，時間請填 05:00 的格式";
         }
         if (isWater() ? durationMinutes <= 0 : distanceKm <= 0) {
-            Toast.makeText(this, isWater() ? "請填活動時間" : "請填距離", Toast.LENGTH_SHORT).show();
+            return isWater() ? "請填活動時間" : "請填距離";
+        }
+        return null;
+    }
+
+    private void save(MaterialButton button, @Nullable SavedListener then) {
+        if (savedTripId > 0 && then == null) {
+            // 避免同一個行程存兩次 / Do not save the same trip twice
+            Toast.makeText(this, "這個行程已經儲存過了", Toast.LENGTH_SHORT).show();
             return;
         }
+        String problem = formProblem();
+        if (problem != null) {
+            Toast.makeText(this, problem, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LocalDateTime start = parseStart(fieldText(dateField), fieldText(timeField));
         TripRequest request = new TripRequest();
         request.placeId = place.id;
         request.title = place.name + " " + start.getMonthValue() + "/" + start.getDayOfMonth();
@@ -230,13 +263,21 @@ public class TripPlanActivity extends SimplePageActivity {
         request.companions = companionsText();
         request.gearPacked = packedCount();
         request.gearTotal = GEAR.length;
+        request.contactName = contactName;
+        request.contactPhone = contactPhone;
+        request.contactUserId = contactUserId;
 
         button.setEnabled(false);
         button.setText("儲存中…");
         ApiClient.create(TripApi.class).createTrip(request).enqueue(new Callback<Trip>() {
             @Override
             public void onResponse(@NonNull Call<Trip> call, @NonNull Response<Trip> response) {
-                if (response.isSuccessful()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    savedTripId = response.body().id;
+                    if (then != null) {
+                        then.onSaved(response.body());
+                        return;
+                    }
                     button.setText("已儲存");
                     Toast.makeText(TripPlanActivity.this, "行程已儲存，可以在「我的行程」看到", Toast.LENGTH_SHORT).show();
                 } else {
@@ -253,8 +294,45 @@ public class TripPlanActivity extends SimplePageActivity {
 
     private void failed(MaterialButton button, String message) {
         button.setEnabled(true);
-        button.setText("儲存行程");
+        button.setText(button.getId() == R.id.btn_start_trip ? "出發並開啟安全分享" : "儲存行程");
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    // ===== 出發：先存行程，再通知後端出發，然後打開行進中畫面 / Go: save, tell the backend we start, open the on-trip screen =====
+    private void go(MaterialButton button) {
+        String problem = formProblem();
+        if (problem != null) {
+            Toast.makeText(this, problem, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (savedTripId > 0) {
+            startTrip(button, savedTripId);
+        } else {
+            save(button, trip -> startTrip(button, trip.id));
+        }
+    }
+
+    private void startTrip(MaterialButton button, long tripId) {
+        button.setEnabled(false);
+        button.setText("出發中…");
+        ApiClient.create(TripApi.class).start(tripId).enqueue(new Callback<Trip>() {
+            @Override
+            public void onResponse(@NonNull Call<Trip> call, @NonNull Response<Trip> response) {
+                button.setEnabled(true);
+                button.setText("出發並開啟安全分享");
+                if (response.isSuccessful()) {
+                    startActivity(new Intent(TripPlanActivity.this, TripLiveActivity.class)
+                            .putExtra(TripLiveActivity.EXTRA_TRIP_ID, tripId));
+                } else {
+                    failed(button, "出發失敗（" + response.code() + "）");
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Trip> call, @NonNull Throwable t) {
+                failed(button, "連不到後端，沒辦法開始安全分享");
+            }
+        });
     }
 
     private static String fieldText(@Nullable TextInputEditText field) {
@@ -647,30 +725,122 @@ public class TripPlanActivity extends SimplePageActivity {
     }
 
     // ===== 緊急聯絡人 / Emergency contact =====
+    private LinearLayout contactRow;
+
     private View contactCard() {
         LinearLayout card = card("緊急聯絡人");
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView avatar = Ui.avatar(this, "媽", Ui.color(this, R.color.sand), 40, 0);
-        avatar.setTextColor(Ui.color(this, R.color.text_primary));
-        row.addView(avatar);
+        contactRow = new LinearLayout(this);
+        contactRow.setGravity(Gravity.CENTER_VERTICAL);
+        card.addView(contactRow, matchWrap(4));
+        renderContact();
+        TextView note = text("出發後過了預計下山時間會先提醒你，30 分鐘內沒回應才通知聯絡人。聯絡人是 App 好友會收到 App 通知；"
+                + "不管是不是好友，管理後台都會留紀錄。", 12, false, R.color.text_secondary);
+        note.setLineSpacing(Ui.dp(this, 3), 1f);
+        card.addView(note, matchWrap(10));
+        return card;
+    }
+
+    private void renderContact() {
+        contactRow.removeAllViews();
+        boolean friend = contactUserId != null;
+        TextView avatar = Ui.avatar(this, contactName.substring(0, 1),
+                friend ? DemoData.avatarColor(contactName) : Ui.color(this, R.color.sand), 40, 0);
+        if (!friend) {
+            avatar.setTextColor(Ui.color(this, R.color.text_primary));
+        }
+        contactRow.addView(avatar);
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(Ui.dp(this, 12), 0, 0, 0);
-        t.addView(text("媽媽", 15, false, R.color.text_primary));
-        t.addView(text("0912-***-678 · 簡訊＋App 通知", 12, false, R.color.text_secondary));
-        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView name = text(contactName, 15, false, R.color.text_primary);
+        name.setId(R.id.text_contact_name);
+        t.addView(name);
+        t.addView(text(friend ? "App 好友 · 逾時會收到 App 通知" : maskPhone(contactPhone) + " · 不是 App 好友，逾時紀錄在後台",
+                12, false, R.color.text_secondary));
+        contactRow.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton change = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        change.setId(R.id.btn_change_contact);
         change.setText("更換");
         change.setTextColor(Ui.color(this, R.color.text_primary));
         change.setStrokeColorResource(R.color.border);
         change.setCornerRadius(Ui.dp(this, 17));
-        row.addView(change, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40)));
-        card.addView(row, matchWrap(4));
-        TextView note = text("出發後會傳位置連結給緊急聯絡人。過了預計下山時間會先提醒你，30 分鐘內沒回應才通知對方。", 12, false, R.color.text_secondary);
-        note.setLineSpacing(Ui.dp(this, 3), 1f);
-        card.addView(note, matchWrap(10));
-        return card;
+        change.setOnClickListener(v -> chooseContact());
+        contactRow.addView(change, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40)));
+    }
+
+    /** 0912-345-678 → 0912-***-678，畫面上不顯示完整電話 / Hide the middle of the phone number on screen */
+    static String maskPhone(@Nullable String phone) {
+        if (phone == null || phone.length() < 7) {
+            return phone == null ? "沒有電話" : phone;
+        }
+        return phone.substring(0, 4) + "-***-" + phone.substring(phone.length() - 3);
+    }
+
+    /**
+     * 示範：好友的使用者 id。登入（第 1 份）和好友（第 5 份）做好前，好友依 DemoData.FRIENDS 的順序給 id 2、3、4…
+     * Demo: friends' user ids. Until sign-in (share 1) and friends (share 5) exist, friends get ids 2, 3, 4…
+     * in DemoData.FRIENDS order.
+     */
+    static long demoFriendUserId(String friend) {
+        for (int i = 0; i < DemoData.FRIENDS.length; i++) {
+            if (DemoData.FRIENDS[i].equals(friend)) {
+                return i + 2;
+            }
+        }
+        return -1;
+    }
+
+    // 選聯絡人：好友，或自己輸入姓名電話 / Pick a contact: a friend, or type a name and phone
+    private void chooseContact() {
+        List<String> options = new ArrayList<>();
+        for (String f : DemoData.FRIENDS) {
+            if (!"我".equals(f)) {
+                options.add(f + "（App 好友）");
+            }
+        }
+        options.add("輸入其他人的姓名和電話…");
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("緊急聯絡人")
+                .setItems(options.toArray(new String[0]), (dialog, which) -> {
+                    if (which == options.size() - 1) {
+                        typeContact();
+                    } else {
+                        String friend = options.get(which).replace("（App 好友）", "");
+                        contactName = friend;
+                        contactPhone = null;
+                        contactUserId = demoFriendUserId(friend);
+                        renderContact();
+                    }
+                })
+                .show();
+    }
+
+    private void typeContact() {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int p = Ui.dp(this, 20);
+        form.setPadding(p, Ui.dp(this, 8), p, 0);
+        TextInputLayout nameLayout = field("姓名", "", InputType.TYPE_CLASS_TEXT);
+        TextInputLayout phoneLayout = field("手機", "", InputType.TYPE_CLASS_PHONE);
+        form.addView(nameLayout);
+        form.addView(phoneLayout, matchWrap(8));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("輸入緊急聯絡人")
+                .setView(form)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("確定", (dialog, which) -> {
+                    String name = fieldText((TextInputEditText) nameLayout.getEditText()).trim();
+                    String phone = fieldText((TextInputEditText) phoneLayout.getEditText()).trim();
+                    if (name.isEmpty() || phone.isEmpty()) {
+                        Toast.makeText(this, "姓名和手機都要填", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    contactName = name.length() > 20 ? name.substring(0, 20) : name;
+                    contactPhone = phone.length() > 20 ? phone.substring(0, 20) : phone;
+                    contactUserId = null;
+                    renderContact();
+                })
+                .show();
     }
 
     private LinearLayout card(String title) {

@@ -26,4 +26,22 @@ public interface TripApi {
 
     @DELETE("api/trips/{id}")
     Call<Void> deleteTrip(@Path("id") long id);
+
+    // ===== 行進中安全分享，規則見後端 TripSafetyService / On-trip safety; rules in the backend TripSafetyService =====
+
+    @POST("api/trips/{id}/start")
+    Call<Trip> start(@Path("id") long id);
+
+    @POST("api/trips/{id}/extend")
+    Call<Trip> extend(@Path("id") long id);
+
+    @POST("api/trips/{id}/safe")
+    Call<Trip> safe(@Path("id") long id);
+
+    @POST("api/trips/{id}/sos")
+    Call<Trip> sos(@Path("id") long id);
+
+    /** 示範用：跳到逾時或通知聯絡人 / Demo only: jump to overdue or contact notified */
+    @POST("api/trips/{id}/demo-skip")
+    Call<Trip> demoSkip(@Path("id") long id);
 }

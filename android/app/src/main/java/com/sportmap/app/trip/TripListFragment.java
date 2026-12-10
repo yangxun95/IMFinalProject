@@ -111,6 +111,11 @@ public class TripListFragment extends Fragment {
                 View card = upcoming(t.title, t.sportType, withText(t.companions), whenText(t),
                         statusLabel(t.status), false, "晴時多雲 −2～8°C · 降雨 10%",
                         "裝備 " + t.gearPacked + "/" + t.gearTotal, TripPlanActivity.class);
+                if (t.isUnderWay()) {
+                    // 出發中的行程打開行進中畫面 / A trip under way opens the on-trip screen
+                    card.setOnClickListener(v -> startActivity(new Intent(c, TripLiveActivity.class)
+                            .putExtra(TripLiveActivity.EXTRA_TRIP_ID, t.id)));
+                }
                 enableDelete(card, t);
                 upcomingList.addView(card);
             }
@@ -271,6 +276,10 @@ public class TripListFragment extends Fragment {
         if (isEvent) {
             tagView.setBackground(Ui.rounded(Ui.color(c, R.color.rarity_legendary_bg), Ui.dp(c, 10)));
             tagView.setTextColor(Ui.color(c, R.color.rarity_legendary));
+        } else if ("已逾時".equals(tag) || "已通知聯絡人".equals(tag)) {
+            // 緊急狀態用緊急色，一定搭配文字 / Emergency states use the emergency color, always with text
+            tagView.setBackground(Ui.rounded(Ui.color(c, R.color.status_emergency), Ui.dp(c, 10)));
+            tagView.setTextColor(Ui.color(c, R.color.text_on_dark));
         } else {
             Ui.verifyTag(tagView, true, tag);
         }

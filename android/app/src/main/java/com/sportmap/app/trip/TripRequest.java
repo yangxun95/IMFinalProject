@@ -16,4 +16,7 @@ public class TripRequest {
     public String companions;
     public int gearPacked;
     public int gearTotal;
+    public String contactName;    // 緊急聯絡人 / Emergency contact
+    public String contactPhone;
+    public Long contactUserId;    // App 好友才有 / Only for app friends
 }

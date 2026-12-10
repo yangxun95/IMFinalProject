@@ -21,9 +21,20 @@ public class Trip {
     public String companions;  // 同行人，用「、」分隔，可能是 null / Companions separated by 、, may be null
     public int gearPacked;
     public int gearTotal;
+    public String contactName;    // 緊急聯絡人 / Emergency contact
+    public String contactPhone;
+    public Long contactUserId;    // 聯絡人是 App 好友時的使用者 id / The contact's user id if they are an app friend
     public String status;      // PLANNED、ACTIVE、OVERDUE、NOTIFIED、DONE
+    // 後端算好的倒數秒數，不受手機時區影響 / Countdowns computed by the backend, unaffected by the phone's time zone
+    public long secondsUntilReturn;
+    public Long secondsUntilNotify;
 
     public boolean isDone() {
         return "DONE".equals(status);
+    }
+
+    /** 已出發還沒結束（行進中、已逾時、已通知）/ Started and not finished yet */
+    public boolean isUnderWay() {
+        return "ACTIVE".equals(status) || "OVERDUE".equals(status) || "NOTIFIED".equals(status);
     }
 }

@@ -69,4 +69,9 @@
     <item name="input_distance" type="id" />
     <item name="input_climb" type="id" />
     <item name="input_duration" type="id" />
+    <item name="text_contact_name" type="id" />
+    <item name="btn_change_contact" type="id" />
+    <!-- 行進中 / On trip -->
+    <item name="text_live_title" type="id" />
+    <item name="text_live_return" type="id" />
 </resources>
