@@ -1,5 +1,6 @@
 package com.sportmap.trip;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 import com.sportmap.place.Place;
@@ -26,11 +27,24 @@ public record TripView(
         String companions,
         int gearPacked,
         int gearTotal,
-        TripStatus status) {
+        String contactName,
+        String contactPhone,
+        Long contactUserId,
+        TripStatus status,
+        // 距離預計下山還有幾秒（已過就是負的），由後端算，App 不用管手機時區
+        // Seconds until the planned return (negative once past), computed here so the phone's time zone does not matter
+        long secondsUntilReturn,
+        // 已逾時：再幾秒會通知聯絡人；其他狀態是 null / Overdue: seconds until the contact is notified; null otherwise
+        Long secondsUntilNotify) {
 
-    public static TripView of(Trip t, Place p) {
+    public static TripView of(Trip t, Place p, LocalDateTime now) {
+        Long untilNotify = t.getStatus() == TripStatus.OVERDUE
+                ? Math.max(0, Duration.between(now, t.getReturnAt().plusMinutes(TripSafetyService.NOTIFY_AFTER_MINUTES)).getSeconds())
+                : null;
         return new TripView(t.getId(), t.getPlaceId(), p.getName(), p.getCounty(), p.getSportType(), t.getTitle(),
                 t.getStartAt(), t.getReturnAt(), t.getDistanceKm(), t.getClimbM(), t.getRestMinutes(),
-                t.getDurationMinutes(), t.getCompanions(), t.getGearPacked(), t.getGearTotal(), t.getStatus());
+                t.getDurationMinutes(), t.getCompanions(), t.getGearPacked(), t.getGearTotal(),
+                t.getContactName(), t.getContactPhone(), t.getContactUserId(), t.getStatus(),
+                Duration.between(now, t.getReturnAt()).getSeconds(), untilNotify);
     }
 }

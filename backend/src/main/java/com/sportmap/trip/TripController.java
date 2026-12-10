@@ -1,5 +1,6 @@
 package com.sportmap.trip;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -28,6 +29,11 @@ import com.sportmap.place.SportType;
  * GET    /api/trips/{id}  一個行程 / one trip
  * POST   /api/trips       新增行程，後端依運動算預計結束時間 / create a trip; the backend computes the return time for its sport
  * DELETE /api/trips/{id}  刪除行程 / delete a trip
+ * POST   /api/trips/{id}/start、/extend、/safe、/sos  出發、延長 30 分、回報平安、求救 / start, extend, safe, SOS
+ * POST   /api/trips/{id}/demo-skip  示範：跳到逾時或通知 / demo: jump to overdue or notified
+ * GET    /api/trips/{id}/alerts     這個行程的安全事件 / this trip's safety events
+ * GET    /api/trips/alerts/inbox    我的 App 通知 / my in-app alerts
+ * 狀態規則見 TripSafetyService / Status rules: TripSafetyService
  */
 @RestController
 @RequestMapping("/api/trips")
@@ -35,10 +41,15 @@ public class TripController {
 
     private final TripRepository tripRepository;
     private final PlaceRepository placeRepository;
+    private final TripSafetyService safety;
+    private final TripAlertRepository alertRepository;
 
-    public TripController(TripRepository tripRepository, PlaceRepository placeRepository) {
+    public TripController(TripRepository tripRepository, PlaceRepository placeRepository, TripSafetyService safety,
+                          TripAlertRepository alertRepository) {
         this.tripRepository = tripRepository;
         this.placeRepository = placeRepository;
+        this.safety = safety;
+        this.alertRepository = alertRepository;
     }
 
     @GetMapping
@@ -69,8 +80,49 @@ public class TripController {
         Trip trip = new Trip(CurrentUser.id(), place.getId(), sport, request.title().trim(), request.startAt(),
                 request.distanceKm(), request.climbM(), request.restMinutes(),
                 sport == SportType.WATER ? request.durationMinutes() : null,
-                request.companions(), request.gearPacked(), request.gearTotal());
+                request.companions(), request.gearPacked(), request.gearTotal())
+                .withContact(blankToNull(request.contactName()), blankToNull(request.contactPhone()), request.contactUserId());
         return view(tripRepository.save(trip));
+    }
+
+    // ===== 行進中安全分享 / On-trip safety =====
+
+    @PostMapping("/{id}/start")
+    public TripView start(@PathVariable Long id) {
+        return view(safety.start(findMine(id), LocalDateTime.now()));
+    }
+
+    @PostMapping("/{id}/extend")
+    public TripView extend(@PathVariable Long id) {
+        return view(safety.extend(findMine(id), LocalDateTime.now()));
+    }
+
+    @PostMapping("/{id}/safe")
+    public TripView safe(@PathVariable Long id) {
+        return view(safety.safe(findMine(id), LocalDateTime.now()));
+    }
+
+    @PostMapping("/{id}/sos")
+    public TripView sos(@PathVariable Long id) {
+        return view(safety.sos(findMine(id), LocalDateTime.now()));
+    }
+
+    /** 示範用：跳過等待，直接到下一個逾時狀態 / Demo only: skip the wait to the next overdue state */
+    @PostMapping("/{id}/demo-skip")
+    public TripView demoSkip(@PathVariable Long id) {
+        return view(safety.demoSkip(findMine(id), LocalDateTime.now()));
+    }
+
+    /** 我的 App 通知裡的安全事件（逾時提醒，或好友通知我）/ Safety events in my in-app alerts */
+    @GetMapping("/alerts/inbox")
+    public List<TripAlert> inbox() {
+        return alertRepository.findByRecipientUserIdOrderByCreatedAtDescIdDesc(CurrentUser.id());
+    }
+
+    /** 一個行程的所有安全事件 / All safety events of one trip */
+    @GetMapping("/{id}/alerts")
+    public List<TripAlert> alerts(@PathVariable Long id) {
+        return alertRepository.findByTripIdOrderByIdAsc(findMine(id).getId());
     }
 
     @DeleteMapping("/{id}")
@@ -83,7 +135,11 @@ public class TripController {
     private TripView view(Trip trip) {
         Place place = placeRepository.findById(trip.getPlaceId())
                 .orElseThrow(() -> new IllegalStateException("行程指向不存在的地點 / Trip points at a missing place"));
-        return TripView.of(trip, place);
+        return TripView.of(trip, place, LocalDateTime.now());
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     // 找自己的行程；別人的行程也當作找不到 / Find one of my trips; someone else's counts as not found

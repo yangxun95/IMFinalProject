@@ -63,9 +63,24 @@ public class Trip {
     private int gearPacked;
     private int gearTotal;
 
+    // 緊急聯絡人（存在行程裡）/ Emergency contact, stored with the trip
+    @Column(length = 20)
+    private String contactName;
+    @Column(length = 20)
+    private String contactPhone;
+    // 聯絡人如果是 App 好友，就是他的使用者 id，逾時會收到 App 通知；不是好友就是 null
+    // The contact's user id when they are an app friend (they get an in-app alert); null otherwise
+    private Long contactUserId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private TripStatus status = TripStatus.PLANNED;
+
+    // 狀態改變的時間 / When the status changed
+    private LocalDateTime startedAt;
+    private LocalDateTime overdueAt;
+    private LocalDateTime notifiedAt;
+    private LocalDateTime finishedAt;
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -106,5 +121,58 @@ public class Trip {
     public TripStatus getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 
+    public String getContactName() { return contactName; }
+    public String getContactPhone() { return contactPhone; }
+    public Long getContactUserId() { return contactUserId; }
+    public LocalDateTime getStartedAt() { return startedAt; }
+    public LocalDateTime getOverdueAt() { return overdueAt; }
+    public LocalDateTime getNotifiedAt() { return notifiedAt; }
+    public LocalDateTime getFinishedAt() { return finishedAt; }
+
     public void setStatus(TripStatus status) { this.status = status; }
+
+    public Trip withContact(String name, String phone, Long userId) {
+        this.contactName = name;
+        this.contactPhone = phone;
+        this.contactUserId = userId;
+        return this;
+    }
+
+    // ===== 狀態變化，規則寫在 TripSafetyService / Status changes; the rules live in TripSafetyService =====
+
+    /** 出發：出發時間改成現在，預計下山時間跟著平移 / Start now; the planned return moves by the same amount */
+    void start(LocalDateTime now) {
+        long plannedMinutes = java.time.Duration.between(startAt, returnAt).toMinutes();
+        this.startAt = now;
+        this.returnAt = now.plusMinutes(plannedMinutes);
+        this.startedAt = now;
+        this.status = TripStatus.ACTIVE;
+    }
+
+    void markOverdue(LocalDateTime now) {
+        this.overdueAt = now;
+        this.status = TripStatus.OVERDUE;
+    }
+
+    void markNotified(LocalDateTime now) {
+        this.notifiedAt = now;
+        this.status = TripStatus.NOTIFIED;
+    }
+
+    /** 延長：預計下山時間改成現在＋分鐘數，回到行進中 / Extend: return at now + minutes, back to active */
+    void extend(LocalDateTime now, int minutes) {
+        this.returnAt = now.plusMinutes(minutes);
+        this.overdueAt = null;
+        this.status = TripStatus.ACTIVE;
+    }
+
+    void finish(LocalDateTime now) {
+        this.finishedAt = now;
+        this.status = TripStatus.DONE;
+    }
+
+    /** 示範用：把預計下山時間改到指定時間 / Demo only: move the planned return time */
+    void moveReturnTo(LocalDateTime when) {
+        this.returnAt = when;
+    }
 }

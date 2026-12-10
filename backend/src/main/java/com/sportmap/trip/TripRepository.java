@@ -13,4 +13,7 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     List<Trip> findByUserIdOrderByStartAtAsc(Long userId);
 
     long countByUserId(Long userId);
+
+    // 排程檢查用：進行中或已逾時的行程 / For the scheduled check: active or overdue trips
+    List<Trip> findByStatusIn(List<TripStatus> statuses);
 }

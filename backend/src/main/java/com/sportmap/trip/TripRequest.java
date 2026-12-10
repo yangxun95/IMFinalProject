@@ -25,5 +25,8 @@ public record TripRequest(
         @Min(1) @Max(1440) Integer durationMinutes,
         @Size(max = 200) String companions,
         @Min(0) int gearPacked,
-        @Min(0) int gearTotal) {
+        @Min(0) int gearTotal,
+        @Size(max = 20) String contactName,
+        @Size(max = 20) String contactPhone,
+        Long contactUserId) {
 }
