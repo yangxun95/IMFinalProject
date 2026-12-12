@@ -31,6 +31,8 @@ android/   Android App（用 Android Studio 打開）
    - http://localhost:8080/api/places → 顯示 39 個地點（本島 19 縣市）
    - http://localhost:8080/admin → 管理後台首頁
 
+**天氣（中央氣象署授權碼，選用）：** 沒設定也能跑，天氣會顯示「示範資料」。要真的天氣：到 https://opendata.cwa.gov.tw 註冊會員 → 登入後「取得授權碼」，再把它設成**環境變數** `CWA_API_KEY`（Windows：搜尋「編輯您帳戶的環境變數」→ 使用者變數 → 新增；設完要重開命令列視窗）。**授權碼不要寫進任何檔案、不要上傳 GitHub、不要貼在群組。** 確認：http://localhost:8080/api/weather?placeId=1 顯示 `"demo": false`。
+
 **跑測試**（不用裝 MySQL，會用記憶體資料庫）：`./mvnw test`（Windows：`mvnw.cmd test`）
 
 ## 2. 執行 App

@@ -124,6 +124,7 @@ public class TripPlanActivity extends SimplePageActivity {
         content.addView(gearCard());
         content.addView(friendsCard());
         content.addView(contactCard());
+        loadWeather();
 
         MaterialButton save = addBottomSecondary("儲存行程", 1f);
         save.setId(R.id.btn_save_trip);
@@ -158,9 +159,7 @@ public class TripPlanActivity extends SimplePageActivity {
         distanceKm = p.distanceKm == null ? 0 : (hike ? p.distanceKm * 2 : p.distanceKm);
         climbM = hike && p.climbM != null ? p.climbM : 0;
         renderRoute();
-        if (weatherTitle != null) {
-            weatherTitle.setText("天氣預報 · " + p.name + " 12/19");
-        }
+        loadWeather();
         if (returnLabel != null) {
             returnLabel.setText(hike ? "預計下山時間" : "預計結束時間");
         }
@@ -580,6 +579,24 @@ public class TripPlanActivity extends SimplePageActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 updateReturn();
+                if (lastWeather != null) {
+                    showWeather(lastWeather);   // 出發時間變了，換顯示的時段 / Show the hours around the new start time
+                }
+            }
+        });
+        // 改日期就重新查天氣 / A new date means a new forecast
+        dateField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                loadWeather();
             }
         });
         updateReturn();
@@ -610,44 +627,159 @@ public class TripPlanActivity extends SimplePageActivity {
     }
 
     // ===== 天氣 / Weather =====
+    private LinearLayout weatherBody;
+    @Nullable
+    private Weather lastWeather;
+
     private View weatherCard() {
-        LinearLayout card = card("天氣預報 · " + place.name + " 12/19");
+        LinearLayout card = card("天氣預報 · " + place.name);
         weatherTitle = (TextView) card.getChildAt(0);
+        weatherBody = new LinearLayout(this);
+        weatherBody.setId(R.id.weather_body);
+        weatherBody.setOrientation(LinearLayout.VERTICAL);
+        card.addView(weatherBody, matchWrap(4));
+        weatherBody.addView(text("讀取天氣中…", 13, false, R.color.text_secondary));
+        return card;
+    }
+
+    // 依地點和日期向後端拿天氣 / Ask the backend for the weather at this place on the chosen date
+    private void loadWeather() {
+        if (weatherBody == null) {
+            return;
+        }
+        LocalDateTime start = parseStart(fieldText(dateField), "00:00");
+        if (start == null) {
+            return;   // 日期還沒填好 / The date is not filled in yet
+        }
+        weatherTitle.setText("天氣預報 · " + place.name + " " + start.getMonthValue() + "/" + start.getDayOfMonth());
+        final long forPlace = place.id;
+        final String forDate = start.toLocalDate().toString();
+        ApiClient.create(WeatherApi.class).forecast(forPlace, forDate).enqueue(new Callback<Weather>() {
+            @Override
+            public void onResponse(@NonNull Call<Weather> call, @NonNull Response<Weather> response) {
+                // 只用最新一次的結果 / Ignore answers for an older place or date
+                LocalDateTime now = parseStart(fieldText(dateField), "00:00");
+                if (isFinishing() || place.id != forPlace || now == null || !forDate.equals(now.toLocalDate().toString())) {
+                    return;
+                }
+                if (response.isSuccessful() && response.body() != null) {
+                    showWeather(response.body());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Weather> call, @NonNull Throwable t) {
+                if (!isFinishing()) {
+                    showWeather(offlineWeather());
+                }
+            }
+        });
+    }
+
+    /** 連不到後端時的示範天氣（與後端示範資料相同）/ Demo weather when the backend is down (same as the backend's) */
+    public static Weather offlineWeather() {
+        Weather w = new Weather();
+        w.demo = true;
+        w.note = "連不到後端";
+        int[][] h = {{5, -2}, {6, -1}, {7, 0}, {8, 3}, {9, 5}, {10, 7}};
+        String[] sky = {"晴", "晴", "晴", "晴", "多雲", "多雲"};
+        for (int i = 0; i < h.length; i++) {
+            Weather.Hour hour = new Weather.Hour();
+            hour.time = String.format(Locale.US, "2026-12-19T%02d:00:00", h[i][0]);
+            hour.temperature = h[i][1];
+            hour.weather = sky[i];
+            hour.rainChance = 10;
+            w.hours.add(hour);
+        }
+        return w;
+    }
+
+    /**
+     * 從出發時間開始最多取 6 筆（不夠就往前補）/ Up to 6 entries from the start time (earlier ones fill a short list)
+     */
+    public static List<Weather.Hour> pickHours(List<Weather.Hour> all, int startHour) {
+        int from = 0;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).hour() <= startHour) {
+                from = i;   // 最後一個不晚於出發時間的 / The last entry not later than the start
+            }
+        }
+        from = Math.max(0, Math.min(from, all.size() - 6));
+        return all.subList(from, Math.min(all.size(), from + 6));
+    }
+
+    /** 天氣圖示：晚上晴天用月亮 / Weather icon; clear nights use the moon */
+    public static int weatherIcon(Weather.Hour h) {
+        String w = h.weather == null ? "" : h.weather;
+        if (w.contains("雪")) {
+            return R.drawable.ic_snow;
+        }
+        if (w.contains("雲") || w.contains("陰") || w.contains("雨")) {
+            return R.drawable.ic_cloud;
+        }
+        return h.hour() < 6 || h.hour() >= 18 ? R.drawable.ic_moon : R.drawable.ic_sun;
+    }
+
+    private void showWeather(Weather w) {
+        lastWeather = w;
+        weatherBody.removeAllViews();
+        LocalDateTime start = parseStart("2026/1/1", fieldText(timeField));
+        List<Weather.Hour> shown = pickHours(w.hours, start != null ? start.getHour() : 0);
+        if (shown.isEmpty()) {
+            TextView none = text(w.note != null ? w.note : "沒有預報資料", 13, false, R.color.text_secondary);
+            none.setId(R.id.text_weather_summary);
+            weatherBody.addView(none);
+            return;
+        }
         LinearLayout hours = new LinearLayout(this);
-        int[][] h = {{5, R.drawable.ic_moon, -2}, {6, R.drawable.ic_moon, -1}, {7, R.drawable.ic_sun, 0},
-                {8, R.drawable.ic_sun, 3}, {9, R.drawable.ic_cloud, 5}, {10, R.drawable.ic_cloud, 7}};
-        for (int[] hour : h) {
-            boolean cold = hour[2] <= 0;
+        boolean freezing = false;
+        int maxRain = 0;
+        for (Weather.Hour hour : shown) {
+            int temp = hour.temperature != null ? hour.temperature : 0;
+            boolean cold = hour.temperature != null && temp <= 0;
+            freezing |= cold;
+            if (hour.rainChance != null) {
+                maxRain = Math.max(maxRain, hour.rainChance);
+            }
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.setBackground(Ui.rounded(cold ? 0xFFE6EDF2 : Ui.color(this, R.color.background), Ui.dp(this, 10)));
             cell.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
-            TextView t = text(String.format(Locale.US, "%02d 時", hour[0]), 11, false, R.color.text_secondary);
+            TextView t = text(String.format(Locale.US, "%02d 時", hour.hour()), 11, false, R.color.text_secondary);
             t.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.addView(t);
             ImageView icon = new ImageView(this);
-            icon.setImageResource(hour[1]);
+            icon.setImageResource(weatherIcon(hour));
             Ui.tint(icon, cold ? R.color.sport_water : R.color.status_backfill_dot);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
             ilp.setMargins(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
             cell.addView(icon, ilp);
-            TextView temp = text(hour[2] + "°", 14, true, R.color.text_primary);
-            temp.setGravity(Gravity.CENTER_HORIZONTAL);
-            cell.addView(temp);
-            cell.setContentDescription(hour[0] + " 點 " + hour[2] + " 度");
+            TextView tv = text(hour.temperature != null ? temp + "°" : "—", 14, true, R.color.text_primary);
+            tv.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.addView(tv);
+            cell.setContentDescription(hour.hour() + " 點 " + (hour.weather != null ? hour.weather + " " : "")
+                    + (hour.temperature != null ? temp + " 度" : ""));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             lp.setMargins(Ui.dp(this, 2), 0, Ui.dp(this, 2), 0);
             hours.addView(cell, lp);
         }
-        card.addView(hours, matchWrap(4));
-        card.addView(text("降雨 10% · 風速 15 km/h · 日出 06:28 · 示範資料", 13, false, R.color.text_primary), matchWrap(10));
-        TextView warn = text("清晨低於 0°C，步道可能結冰，已在裝備清單加入「冰爪」。", 13, false, R.color.status_backfill_text);
-        warn.setBackgroundResource(R.drawable.bg_note_backfill);
-        int p = Ui.dp(this, 12);
-        warn.setPadding(p, Ui.dp(this, 10), p, Ui.dp(this, 10));
-        card.addView(warn, matchWrap(8));
-        return card;
+        weatherBody.addView(hours);
+        String summary = w.demo
+                ? "降雨 " + maxRain + "% · 示範資料" + (w.note != null ? "（" + w.note + "）" : "")
+                : "最高降雨機率 " + maxRain + "% · 資料來源：中央氣象署 鄉鎮預報"
+                        + (w.fetchedAt != null && w.fetchedAt.length() >= 16 ? "（" + w.fetchedAt.substring(11, 16) + " 更新）" : "");
+        TextView line = text(summary, 13, false, R.color.text_primary);
+        line.setId(R.id.text_weather_summary);
+        weatherBody.addView(line, matchWrap(10));
+        if (freezing) {
+            TextView warn = text("清晨低於 0°C，步道可能結冰，建議帶「冰爪」。", 13, false, R.color.status_backfill_text);
+            warn.setId(R.id.text_weather_warning);
+            warn.setBackgroundResource(R.drawable.bg_note_backfill);
+            int p = Ui.dp(this, 12);
+            warn.setPadding(p, Ui.dp(this, 10), p, Ui.dp(this, 10));
+            weatherBody.addView(warn, matchWrap(8));
+        }
     }
 
     // ===== 裝備 / Gear =====

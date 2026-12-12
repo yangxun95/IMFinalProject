@@ -592,6 +592,29 @@ public class ScreenSmokeTest {
     }
 
     @Test
+    public void weatherPicksHoursAroundTheStartAndIcons() {
+        com.sportmap.app.trip.Weather w = TripPlanActivity.offlineWeather();   // 05～10 時 / 05:00-10:00
+        // 06:00 出發也只有 6 筆可選，所以從 05 時開始 / Only 6 entries, so a 06:00 start still shows from 05:00
+        assertEquals(5, TripPlanActivity.pickHours(w.hours, 6).get(0).hour());
+        com.sportmap.app.trip.Weather.Hour night = w.hours.get(0);
+        assertEquals(R.drawable.ic_moon, TripPlanActivity.weatherIcon(night));   // 05 時晴天 / Clear at 05:00
+        night.weather = "多雲短暫雨";
+        assertEquals(R.drawable.ic_cloud, TripPlanActivity.weatherIcon(night));
+        assertEquals(R.drawable.ic_sun, TripPlanActivity.weatherIcon(w.hours.get(3)));   // 08 時晴 / Clear at 08:00
+    }
+
+    @Test
+    public void tripPlanWeatherCardFollowsPlaceAndDate() {
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class).setup().get();
+        assertNotNull(activity.findViewById(R.id.weather_body));
+        String card = allText(activity.findViewById(R.id.page_content));
+        assertTrue(card, card.contains("天氣預報 · 合歡山主峰 12/19"));
+        findEditTextWithText(activity.getWindow().getDecorView(), "2026/12/19").setText("2026/12/26");
+        card = allText(activity.findViewById(R.id.page_content));
+        assertTrue(card, card.contains("天氣預報 · 合歡山主峰 12/26"));
+    }
+
+    @Test
     public void tripPlanParsesDateAndTime() {
         assertEquals(java.time.LocalDateTime.of(2026, 12, 19, 5, 0), TripPlanActivity.parseStart("2026/12/19", "05:00"));
         assertEquals(java.time.LocalDateTime.of(2027, 1, 3, 6, 30), TripPlanActivity.parseStart(" 2027/1/3 ", "6:30"));
