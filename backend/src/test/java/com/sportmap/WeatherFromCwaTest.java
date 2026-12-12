@@ -53,7 +53,10 @@ class WeatherFromCwaTest {
                 return;
             }
             byte[] bytes = (path.startsWith("/files/") ? mountain : township).getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
+            // 檔案下載不標 JSON 也不標 charset（真的氣象署讀出亂碼的情況），程式要自己用 UTF-8 讀
+            // A file download with neither JSON type nor charset (what made real CWA data garbled); the code must read UTF-8
+            exchange.getResponseHeaders().add("Content-Type",
+                    path.startsWith("/files/") ? "application/octet-stream" : "application/json");
             exchange.sendResponseHeaders(200, bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.close();
@@ -78,13 +81,22 @@ class WeatherFromCwaTest {
         mockMvc.perform(get("/api/weather").param("placeId", "1").param("date", "2026-12-19"))
                 .andExpect(jsonPath("$.demo", is(false)))
                 .andExpect(jsonPath("$.periodHours", is(12)))
-                .andExpect(jsonPath("$.area", is("育樂區 合歡山")))
+                .andExpect(jsonPath("$.area", is("育樂區 合歡山")))   // 不能是亂碼 / Must not be mojibake
                 // 前一晚 18 時那段也要，清晨出發才看得到 / Includes the overnight period for an early start
                 .andExpect(jsonPath("$.hours", hasSize(3)))
                 .andExpect(jsonPath("$.hours[0].time", is("2026-12-18T18:00:00")))
                 .andExpect(jsonPath("$.hours[0].temperature", is(-2)));
         assertTrue(REQUESTS.stream().anyMatch(r -> r.startsWith("/file/F-B0053-033?") && r.contains("Authorization=TEST-KEY")),
                 REQUESTS.toString());
+    }
+
+    @Test
+    void emptyMountainSpotFallsBackToTownship() throws Exception {
+        // 阿里山大塔山旁邊的「阿里山」預報點沒有資料，改用鄉鎮預報（嘉義縣阿里山鄉）
+        // The 阿里山 spot next to 阿里山大塔山 has no data, so the township forecast is used
+        mockMvc.perform(get("/api/weather").param("placeId", "30").param("date", "2026-12-19"))
+                .andExpect(jsonPath("$.periodHours", is(1)))
+                .andExpect(jsonPath("$.area", is("嘉義縣阿里山鄉")));
     }
 
     @Test

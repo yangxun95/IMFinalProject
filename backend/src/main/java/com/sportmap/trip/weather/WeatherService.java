@@ -107,6 +107,11 @@ public class WeatherService {
             if (spot == null) {
                 log.info("{} 附近 {} 公里內沒有登山預報點，用鄉鎮預報 / No mountain spot within {} km of {}",
                         place.getName(), MOUNTAIN_MAX_KM, MOUNTAIN_MAX_KM, place.getName());
+            } else if (spot.periods().isEmpty()) {
+                // 有預報點但讀不到任何時段，可能是格式變了；用鄉鎮預報，不要回傳空的
+                // The spot has no periods we can read (the format may have changed); use the township forecast instead
+                log.warn("登山預報點 {} 讀不到任何時段，改用鄉鎮預報 / Mountain spot {} has no readable periods",
+                        spot.name(), spot.name());
             } else {
                 List<HourForecast> picked = pickPeriods(spot.periods(), date, now);
                 String note = picked.isEmpty() ? "登山預報只有未來 1 週" : null;
@@ -141,7 +146,7 @@ public class WeatherService {
                 + "&format=JSON"
                 + "&LocationName=" + enc(township)
                 + "&ElementName=" + enc(CwaForecastParser.TEMPERATURE + "," + CwaForecastParser.WEATHER + "," + CwaForecastParser.RAIN);
-        String json = http.get().uri(java.net.URI.create(url)).retrieve().body(String.class);
+        String json = fetchUtf8(url);
         List<HourForecast> parsed = CwaForecastParser.parse(json, township);
         cache.put(cacheKey, new Cached(now, parsed));
         return parsed;
@@ -153,13 +158,23 @@ public class WeatherService {
             return mountainSpots;
         }
         String url = fileBaseUrl + MOUNTAIN_DATASET + "?Authorization=" + enc(apiKey) + "&downloadType=WEB&format=JSON";
-        String json = http.get().uri(java.net.URI.create(url)).retrieve().body(String.class);
+        String json = fetchUtf8(url);
         List<MountainForecastParser.Spot> spots = MountainForecastParser.parse(json);
         log.info("登山預報載入 {} 個預報點（{} 字元）/ Mountain forecast loaded: {} spots ({} chars)",
                 spots.size(), json == null ? 0 : json.length(), spots.size(), json == null ? 0 : json.length());
         mountainSpots = spots;
         mountainAt = now;
         return spots;
+    }
+
+    /**
+     * 讀氣象署的回應，一律當 UTF-8。檔案型 API 不標 charset，交給預設會變成亂碼（2026-12-12 實測）。
+     * Read a CWA response as UTF-8. The file API sends no charset, and the default decoding garbles Chinese
+     * (seen on 2026-12-12).
+     */
+    private String fetchUtf8(String url) {
+        byte[] body = http.get().uri(java.net.URI.create(url)).retrieve().body(byte[].class);
+        return body == null ? "" : new String(body, StandardCharsets.UTF_8);
     }
 
     /**
