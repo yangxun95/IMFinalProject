@@ -708,6 +708,17 @@ public class TripPlanActivity extends SimplePageActivity {
         return all.subList(from, Math.min(all.size(), from + 6));
     }
 
+    /**
+     * 時段標籤：逐時的寫「05 時」，12 小時一段的登山預報寫「白天」或「夜間」。
+     * Cell label: "05 時" for hourly data, 白天 (day) or 夜間 (night) for 12-hour mountain periods.
+     */
+    public static String hourLabel(Weather.Hour h, int periodHours) {
+        if (periodHours >= 12) {
+            return h.hour() >= 6 && h.hour() < 18 ? "白天" : "夜間";
+        }
+        return String.format(Locale.US, "%02d 時", h.hour());
+    }
+
     /** 天氣圖示：晚上晴天用月亮 / Weather icon; clear nights use the moon */
     public static int weatherIcon(Weather.Hour h) {
         String w = h.weather == null ? "" : h.weather;
@@ -746,7 +757,7 @@ public class TripPlanActivity extends SimplePageActivity {
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.setBackground(Ui.rounded(cold ? 0xFFE6EDF2 : Ui.color(this, R.color.background), Ui.dp(this, 10)));
             cell.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
-            TextView t = text(String.format(Locale.US, "%02d 時", hour.hour()), 11, false, R.color.text_secondary);
+            TextView t = text(hourLabel(hour, w.periodHours), 11, false, R.color.text_secondary);
             t.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.addView(t);
             ImageView icon = new ImageView(this);
@@ -765,9 +776,10 @@ public class TripPlanActivity extends SimplePageActivity {
             hours.addView(cell, lp);
         }
         weatherBody.addView(hours);
+        String kind = w.periodHours >= 12 ? "登山預報（" + w.area + "）" : "鄉鎮預報（" + w.area + "）";
         String summary = w.demo
                 ? "降雨 " + maxRain + "% · 示範資料" + (w.note != null ? "（" + w.note + "）" : "")
-                : "最高降雨機率 " + maxRain + "% · 資料來源：中央氣象署 鄉鎮預報"
+                : "最高降雨機率 " + maxRain + "% · 資料來源：中央氣象署 " + kind
                         + (w.fetchedAt != null && w.fetchedAt.length() >= 16 ? "（" + w.fetchedAt.substring(11, 16) + " 更新）" : "");
         TextView line = text(summary, 13, false, R.color.text_primary);
         line.setId(R.id.text_weather_summary);

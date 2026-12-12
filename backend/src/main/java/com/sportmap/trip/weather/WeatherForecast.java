@@ -18,6 +18,8 @@ public record WeatherForecast(
         String source,
         LocalDateTime fetchedAt,
         boolean demo,
+        // 每筆代表幾小時：鄉鎮預報 1，登山預報 12 / Hours per entry: 1 for township, 12 for the mountain forecast
+        int periodHours,
         // 沒有預報時的說明，例如超過 3 天；有預報是 null / Why there is no forecast (e.g. over 3 days ahead), or null
         String note,
         List<HourForecast> hours) {

@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.sportmap.trip.weather.CwaForecastParser;
 import com.sportmap.trip.weather.HourForecast;
+import com.sportmap.trip.weather.MountainForecastParser;
 
 /**
  * 天氣：解析氣象署樣本、沒有授權碼時給示範資料（功能 #23）。
@@ -54,6 +55,24 @@ class WeatherTest {
         assertEquals("多雲短暫雨", hours.get(2).weather());
         // 鄉鎮名稱不對就是空的 / Unknown township gives nothing
         assertTrue(CwaForecastParser.parse(sample(), "不存在鄉").isEmpty());
+    }
+
+    @Test
+    void parsesMountainForecastAndFindsTheNearestSpot() throws Exception {
+        String json = new String(new ClassPathResource("cwa/F-B0053-033-sample.json").getInputStream().readAllBytes(),
+                StandardCharsets.UTF_8);
+        List<MountainForecastParser.Spot> spots = MountainForecastParser.parse(json);
+        assertEquals(2, spots.size());
+        // 合歡山主峰（24.14, 121.27）離合歡山預報點不到 1 公里 / Hehuan main peak is under 1 km from the 合歡山 spot
+        MountainForecastParser.Spot spot = MountainForecastParser.nearest(spots, 24.14, 121.27, 5);
+        assertEquals("合歡山", spot.name());
+        HourForecast night = spot.periods().get(0);
+        assertEquals(LocalDateTime.of(2026, 12, 18, 18, 0), night.time());
+        assertEquals(-2, night.temperature());   // 用平均溫度，不是最高溫 / Average, not the maximum
+        assertEquals("晴", night.weather());
+        assertEquals(0, night.rainChance());
+        // 台北太遠，找不到 / Taipei is too far away
+        assertNull(MountainForecastParser.nearest(spots, 25.04, 121.56, 5));
     }
 
     @Test

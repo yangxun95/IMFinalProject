@@ -601,6 +601,13 @@ public class ScreenSmokeTest {
         night.weather = "多雲短暫雨";
         assertEquals(R.drawable.ic_cloud, TripPlanActivity.weatherIcon(night));
         assertEquals(R.drawable.ic_sun, TripPlanActivity.weatherIcon(w.hours.get(3)));   // 08 時晴 / Clear at 08:00
+        assertEquals("05 時", TripPlanActivity.hourLabel(w.hours.get(0), 1));
+        // 登山預報 12 小時一段 / Mountain forecast in 12-hour periods
+        com.sportmap.app.trip.Weather.Hour evening = new com.sportmap.app.trip.Weather.Hour();
+        evening.time = "2026-12-18T18:00:00";
+        assertEquals("夜間", TripPlanActivity.hourLabel(evening, 12));
+        evening.time = "2026-12-19T06:00:00";
+        assertEquals("白天", TripPlanActivity.hourLabel(evening, 12));
     }
 
     @Test

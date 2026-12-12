@@ -15,6 +15,7 @@ public class Weather {
     public String source;      // 資料來源 / Data source
     public String fetchedAt;   // 後端向氣象署拿資料的時間 / When the backend fetched it
     public boolean demo;
+    public int periodHours = 1;   // 每筆幾小時：鄉鎮 1、登山 12 / Hours per entry: 1 township, 12 mountain
     public String note;        // 沒有預報時的說明 / Why there is no forecast
     public List<Hour> hours = new ArrayList<>();
 

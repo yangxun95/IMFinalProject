@@ -20,7 +20,8 @@ import com.sportmap.place.Place;
 
 /**
  * 天氣預報（功能 #23），資料來自中央氣象署開放資料「鄉鎮天氣預報－未來 3 天」：溫度逐時、降雨機率每 3 小時一段。
- * 注意：鄉鎮預報代表鄉鎮的聚落，不是山頂；高山地點要另外用登山（育樂）預報。
+ * 地點 5 公里內有「育樂（登山）天氣預報」的預報點時（例如合歡山），改用登山預報（12 小時一段），
+ * 因為鄉鎮預報代表聚落，不是山頂（2026-12-12 實測：仁愛鄉 27°C，合歡山 9°C）。
  *
  * 授權碼從環境變數 CWA_API_KEY 讀（application.yml 的 sportmap.cwa.api-key），不能寫進程式或 GitHub。
  * 沒有授權碼、氣象署連不到、或地點沒有鄉鎮資料時，回傳 demo = true 的示範資料，App 會標「示範資料」，
@@ -37,11 +38,24 @@ import com.sportmap.place.Place;
 public class WeatherService {
 
     static final String SOURCE = "中央氣象署 鄉鎮天氣預報（溫度逐時，降雨機率 3 小時一段）";
+    static final String MOUNTAIN_SOURCE = "中央氣象署 育樂（登山）天氣預報，12 小時一段";
+    /**
+     * 登山預報的資料集：育樂區未來 1 週逐 12 小時（2026-12-12 用真的資料確認有合歡山）。
+     * Mountain dataset: recreation areas, 1 week in 12-hour periods (confirmed with real data to include 合歡山).
+     */
+    static final String MOUNTAIN_DATASET = "F-B0053-033";
+    /** 地點離登山預報點多近才用它（公里）/ How close a place must be to a mountain spot to use it, in km */
+    static final double MOUNTAIN_MAX_KM = 5;
+    private static final Duration MOUNTAIN_CACHE_FOR = Duration.ofMinutes(60);
     private static final Duration CACHE_FOR = Duration.ofMinutes(30);
     private static final Logger log = LoggerFactory.getLogger(WeatherService.class);
 
     private final String apiKey;
     private final String baseUrl;
+    private final String fileBaseUrl;
+    // 登山預報整份（所有預報點）上次拿到的時間與內容 / The whole mountain forecast (all spots) and when it was fetched
+    private volatile LocalDateTime mountainAt;
+    private volatile List<MountainForecastParser.Spot> mountainSpots;
     private final RestClient http = RestClient.create();
     // 鄉鎮 → 上次拿到的資料 / Township → last answer from CWA
     private final Map<String, Cached> cache = new ConcurrentHashMap<>();
@@ -50,9 +64,11 @@ public class WeatherService {
     }
 
     public WeatherService(@Value("${sportmap.cwa.api-key:}") String apiKey,
-                          @Value("${sportmap.cwa.base-url:https://opendata.cwa.gov.tw/api/v1/rest/datastore/}") String baseUrl) {
+                          @Value("${sportmap.cwa.base-url:https://opendata.cwa.gov.tw/api/v1/rest/datastore/}") String baseUrl,
+                          @Value("${sportmap.cwa.file-base-url:https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/}") String fileBaseUrl) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.baseUrl = baseUrl;
+        this.fileBaseUrl = fileBaseUrl;
     }
 
     public boolean hasKey() {
@@ -72,6 +88,21 @@ public class WeatherService {
         if (!hasKey()) {
             return demo(place, area, date, now, "還沒設定氣象署授權碼（CWA_API_KEY），先顯示示範資料");
         }
+        // 山區先找 5 公里內的登山預報點；鄉鎮預報代表聚落，山頂會差很多
+        // Mountains first: a mountain spot within 5 km; the township forecast describes the settlement, not the summit
+        try {
+            MountainForecastParser.Spot spot = MountainForecastParser.nearest(mountainSpots(now),
+                    place.getLatitude(), place.getLongitude(), MOUNTAIN_MAX_KM);
+            if (spot != null) {
+                List<HourForecast> picked = pickPeriods(spot.periods(), date, now);
+                String note = picked.isEmpty() ? "登山預報只有未來 1 週" : null;
+                return new WeatherForecast(place.getName(), "育樂區 " + spot.name(), MOUNTAIN_SOURCE, now, false, 12,
+                        note, picked);
+            }
+        } catch (Exception e) {
+            // 登山預報失敗就退回鄉鎮預報 / Fall back to the township forecast
+            log.warn("登山預報讀取失敗 / Mountain forecast failed: {}", e.getClass().getSimpleName());
+        }
         List<HourForecast> all;
         try {
             all = hours(dataset, place.getTownship(), now);
@@ -82,7 +113,7 @@ public class WeatherService {
         }
         List<HourForecast> picked = pick(all, date, now);
         String note = picked.isEmpty() ? "鄉鎮預報只有未來 3 天，出發前 3 天內再來看" : null;
-        return new WeatherForecast(place.getName(), area, SOURCE, now, false, note, picked);
+        return new WeatherForecast(place.getName(), area, SOURCE, now, false, 1, note, picked);
     }
 
     private List<HourForecast> hours(String dataset, String township, LocalDateTime now) throws Exception {
@@ -100,6 +131,37 @@ public class WeatherService {
         List<HourForecast> parsed = CwaForecastParser.parse(json, township);
         cache.put(cacheKey, new Cached(now, parsed));
         return parsed;
+    }
+
+    // 登山預報整份，1 小時內只拿一次 / The whole mountain forecast, fetched at most once an hour
+    private List<MountainForecastParser.Spot> mountainSpots(LocalDateTime now) throws Exception {
+        if (mountainSpots != null && mountainAt.plus(MOUNTAIN_CACHE_FOR).isAfter(now)) {
+            return mountainSpots;
+        }
+        String url = fileBaseUrl + MOUNTAIN_DATASET + "?Authorization=" + enc(apiKey) + "&downloadType=WEB&format=JSON";
+        String json = http.get().uri(java.net.URI.create(url)).retrieve().body(String.class);
+        List<MountainForecastParser.Spot> spots = MountainForecastParser.parse(json);
+        mountainSpots = spots;
+        mountainAt = now;
+        return spots;
+    }
+
+    /**
+     * 12 小時一段的預報：指定日期就取「前一晚 18 時起」到當天結束，清晨出發才看得到前一晚那段；沒指定就取現在起 24 小時。
+     * 12-hour periods: for a date, from 18:00 the evening before to the end of the day, so an early start sees the
+     * overnight period; otherwise the next 24 hours.
+     */
+    static List<HourForecast> pickPeriods(List<HourForecast> all, LocalDate date, LocalDateTime now) {
+        List<HourForecast> out = new ArrayList<>();
+        for (HourForecast h : all) {
+            boolean keep = date != null
+                    ? !h.time().isBefore(date.minusDays(1).atTime(18, 0)) && h.time().isBefore(date.plusDays(1).atStartOfDay())
+                    : !h.time().isBefore(now.minusHours(12)) && h.time().isBefore(now.plusHours(24));
+            if (keep) {
+                out.add(h);
+            }
+        }
+        return out;
     }
 
     // 指定日期就取那天；沒指定就取現在起 24 小時 / That day, or the next 24 hours
@@ -128,7 +190,7 @@ public class WeatherService {
         for (int i = 0; i < h.length; i++) {
             hours.add(new HourForecast(day.atTime(h[i][0], 0), h[i][1], w[i], 10));
         }
-        return new WeatherForecast(place.getName(), area, "示範資料", now, true, note, hours);
+        return new WeatherForecast(place.getName(), area, "示範資料", now, true, 1, note, hours);
     }
 
     private static String enc(String s) {

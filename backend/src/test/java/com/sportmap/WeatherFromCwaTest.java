@@ -38,12 +38,15 @@ class WeatherFromCwaTest {
 
     @DynamicPropertySource
     static void fakeCwa(DynamicPropertyRegistry registry) throws Exception {
-        String body = WeatherTest.sample();
+        String township = WeatherTest.sample();
+        String mountain = new String(new org.springframework.core.io.ClassPathResource("cwa/F-B0053-033-sample.json")
+                .getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
-            REQUESTS.add(URLDecoder.decode(exchange.getRequestURI().getRawPath() + "?" + exchange.getRequestURI().getRawQuery(),
-                    StandardCharsets.UTF_8));
-            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            String path = exchange.getRequestURI().getRawPath();
+            REQUESTS.add(URLDecoder.decode(path + "?" + exchange.getRequestURI().getRawQuery(), StandardCharsets.UTF_8));
+            // 檔案型（登山）放在 /file/ 底下 / The file (mountain) dataset lives under /file/
+            byte[] bytes = (path.startsWith("/file/") ? mountain : township).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
             exchange.sendResponseHeaders(200, bytes.length);
             exchange.getResponseBody().write(bytes);
@@ -52,6 +55,7 @@ class WeatherFromCwaTest {
         server.start();
         registry.add("sportmap.cwa.api-key", () -> "TEST-KEY");
         registry.add("sportmap.cwa.base-url", () -> "http://127.0.0.1:" + server.getAddress().getPort() + "/");
+        registry.add("sportmap.cwa.file-base-url", () -> "http://127.0.0.1:" + server.getAddress().getPort() + "/file/");
     }
 
     @AfterAll
@@ -63,25 +67,39 @@ class WeatherFromCwaTest {
     private MockMvc mockMvc;
 
     @Test
-    void forecastComesFromCwaForTheRightTownship() throws Exception {
+    void mountainPlacesUseTheMountainForecast() throws Exception {
+        // 合歡山主峰：5 公里內有「合歡山」登山預報點 / Hehuan main peak has the 合歡山 mountain spot within 5 km
         mockMvc.perform(get("/api/weather").param("placeId", "1").param("date", "2026-12-19"))
                 .andExpect(jsonPath("$.demo", is(false)))
-                .andExpect(jsonPath("$.note", nullValue()))
+                .andExpect(jsonPath("$.periodHours", is(12)))
+                .andExpect(jsonPath("$.area", is("育樂區 合歡山")))
+                // 前一晚 18 時那段也要，清晨出發才看得到 / Includes the overnight period for an early start
+                .andExpect(jsonPath("$.hours", hasSize(3)))
+                .andExpect(jsonPath("$.hours[0].time", is("2026-12-18T18:00:00")))
+                .andExpect(jsonPath("$.hours[0].temperature", is(-2)));
+        assertTrue(REQUESTS.stream().anyMatch(r -> r.startsWith("/file/F-B0053-033?") && r.contains("Authorization=TEST-KEY")),
+                REQUESTS.toString());
+    }
+
+    @Test
+    void otherPlacesUseTheTownshipForecast() throws Exception {
+        // 玉山主峰離合歡山很遠，用信義鄉的鄉鎮預報 / Yushan is far from 合歡山, so it uses the 信義鄉 township forecast
+        mockMvc.perform(get("/api/weather").param("placeId", "2").param("date", "2026-12-19"))
+                .andExpect(jsonPath("$.demo", is(false)))
+                .andExpect(jsonPath("$.periodHours", is(1)))
+                .andExpect(jsonPath("$.area", is("南投縣信義鄉")))
                 .andExpect(jsonPath("$.hours", hasSize(3)))   // 12/20 那筆被篩掉 / The 12/20 entry is filtered out
                 .andExpect(jsonPath("$.hours[2].weather", is("多雲短暫雨")))
                 .andExpect(jsonPath("$.hours[2].rainChance", is(60)));
-        String request = REQUESTS.get(0);
-        // 南投縣的資料集，只問仁愛鄉 / Nantou's dataset, asking only for 仁愛鄉
-        assertTrue(request.startsWith("/F-D0047-021?"), request);
-        assertTrue(request.contains("LocationName=仁愛鄉"), request);
-        assertTrue(request.contains("Authorization=TEST-KEY"), request);
+        assertTrue(REQUESTS.stream().anyMatch(r -> r.startsWith("/F-D0047-021?") && r.contains("LocationName=信義鄉")),
+                REQUESTS.toString());
 
         // 超過 3 天沒有預報，不是示範資料而是說明 / Beyond 3 days: a note, not demo data
-        mockMvc.perform(get("/api/weather").param("placeId", "1").param("date", "2027-01-30"))
+        mockMvc.perform(get("/api/weather").param("placeId", "2").param("date", "2027-01-30"))
                 .andExpect(jsonPath("$.demo", is(false)))
                 .andExpect(jsonPath("$.hours", hasSize(0)))
                 .andExpect(jsonPath("$.note", is("鄉鎮預報只有未來 3 天，出發前 3 天內再來看")));
-        // 30 分鐘內同一個鄉鎮只問一次 / The same township is fetched once per 30 minutes
-        assertTrue(REQUESTS.size() == 1, REQUESTS.toString());
+        // 同一個鄉鎮 30 分鐘內只問一次 / The same township is fetched once per 30 minutes
+        assertTrue(REQUESTS.stream().filter(r -> r.contains("LocationName=信義鄉")).count() == 1, REQUESTS.toString());
     }
 }
