@@ -19,13 +19,16 @@ import org.springframework.web.client.RestClient;
 import com.sportmap.place.Place;
 
 /**
- * 天氣預報（功能 #23），資料來自中央氣象署開放資料「鄉鎮天氣預報－未來 3 天」，每 3 小時一筆。
+ * 天氣預報（功能 #23），資料來自中央氣象署開放資料「鄉鎮天氣預報－未來 3 天」：溫度逐時、降雨機率每 3 小時一段。
+ * 注意：鄉鎮預報代表鄉鎮的聚落，不是山頂；高山地點要另外用登山（育樂）預報。
  *
  * 授權碼從環境變數 CWA_API_KEY 讀（application.yml 的 sportmap.cwa.api-key），不能寫進程式或 GitHub。
  * 沒有授權碼、氣象署連不到、或地點沒有鄉鎮資料時，回傳 demo = true 的示範資料，App 會標「示範資料」，
  * 所以沒申請授權碼的組員也能正常開發。同一個鄉鎮 30 分鐘內只問氣象署一次。
  *
- * Weather forecast (feature #23) from the Central Weather Administration's 3-day township forecast (every 3 hours).
+ * Weather forecast (feature #23) from the Central Weather Administration's 3-day township forecast (hourly
+ * temperature, 3-hour rain chance). It describes the township's settlement, not a summit; high mountains need the
+ * mountain (recreation) forecast.
  * The key comes from the CWA_API_KEY environment variable and must never be committed. Without a key, when CWA
  * is unreachable, or when a place has no township, the answer is demo data with demo = true, which the app labels,
  * so teammates without a key can still work. Each township is fetched at most once per 30 minutes.
@@ -33,7 +36,7 @@ import com.sportmap.place.Place;
 @Service
 public class WeatherService {
 
-    static final String SOURCE = "中央氣象署 鄉鎮天氣預報（3 小時一筆）";
+    static final String SOURCE = "中央氣象署 鄉鎮天氣預報（溫度逐時，降雨機率 3 小時一段）";
     private static final Duration CACHE_FOR = Duration.ofMinutes(30);
     private static final Logger log = LoggerFactory.getLogger(WeatherService.class);
 
