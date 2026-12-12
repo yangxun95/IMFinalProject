@@ -611,6 +611,39 @@ public class ScreenSmokeTest {
     }
 
     @Test
+    public void placeFilterMatchesNameCountyAndSport() {
+        List<Place> all = DemoData.places();
+        assertEquals("合歡山主峰", TripPlanActivity.filterPlaces(all, "合歡", null).get(0).name);
+        // 臺／台都可以 / Both 臺 and 台 match
+        assertEquals(TripPlanActivity.filterPlaces(all, "台中", null).size(), TripPlanActivity.filterPlaces(all, "臺中", null).size());
+        // 縣市＋運動 / County plus sport
+        for (Place p : TripPlanActivity.filterPlaces(all, "南投", "HIKE")) {
+            assertEquals("HIKE", p.sportType);
+            assertEquals("南投縣", p.county);
+        }
+        assertEquals(39, TripPlanActivity.filterPlaces(all, " ", null).size());
+        assertTrue(TripPlanActivity.filterPlaces(all, "不存在的山", null).isEmpty());
+    }
+
+    @Test
+    public void tripPlanCanSwitchToAnotherPlace() {
+        TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class).setup().get();
+        activity.findViewById(R.id.btn_change_place).performClick();
+        // 選單馬上打開，先用示範地點 / The picker opens at once with the demo places
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertTrue(sheet instanceof com.google.android.material.bottomsheet.BottomSheetDialog);
+        ((android.widget.EditText) sheet.findViewById(R.id.input_place_search)).setText("日月潭");
+        LinearLayout choices = sheet.findViewById(R.id.list_place_choices);
+        assertEquals(1, choices.getChildCount());
+        choices.getChildAt(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("日月潭環湖", ((TextView) activity.findViewById(R.id.text_route_name)).getText().toString());
+        // 自行車 30 km → 2 時 0 分 / Cycling 30 km takes 2 h 0 min
+        assertEquals("2 時 0 分", ((TextView) activity.findViewById(R.id.text_estimate)).getText().toString());
+    }
+
+    @Test
     public void iceWarningUsesTheMinimum() {
         // 平均 1°C、最低 -3°C 的夜晚要提醒結冰 / A night averaging 1°C with a low of -3°C must warn about ice
         com.sportmap.app.trip.Weather.Hour night = new com.sportmap.app.trip.Weather.Hour();

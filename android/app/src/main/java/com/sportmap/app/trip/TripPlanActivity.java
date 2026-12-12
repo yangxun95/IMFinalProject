@@ -99,6 +99,14 @@ public class TripPlanActivity extends SimplePageActivity {
     private Long contactUserId = null;
     // 已經存進後端的行程 id，還沒存是 -1 / Id of the trip once saved on the backend, -1 before
     private long savedTripId = -1;
+    private MaterialButton saveButton;
+    private MaterialButton changePlace;
+    // 選地點用的清單：先用示範地點，後端回來再換成最新的 / Places for the picker: demo places until the backend answers
+    private List<Place> allPlaces = DemoData.places();
+    private boolean placesLoaded = false;
+    // 選單開著時，清單更新要重畫 / Redraws the open picker when the list updates
+    @Nullable
+    private Runnable refreshPicker;
     private TextInputEditText dateField;
     private TextInputEditText timeField;
     private TextView returnTime;
@@ -117,6 +125,22 @@ public class TripPlanActivity extends SimplePageActivity {
             place = DemoData.place(1);
         }
         routeCard = card("地點與路線");
+        // 標題列右邊放「更換」，不擠到路線名稱 / 更換 sits at the right of the title row, leaving the route name room
+        TextView routeTitle = (TextView) routeCard.getChildAt(0);
+        routeCard.removeViewAt(0);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(routeTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        changePlace = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        changePlace.setId(R.id.btn_change_place);
+        changePlace.setText("更換地點");
+        changePlace.setTextSize(13);
+        changePlace.setTextColor(Ui.color(this, R.color.forest));
+        changePlace.setStrokeColorResource(R.color.moss);
+        changePlace.setCornerRadius(Ui.dp(this, 18));
+        changePlace.setOnClickListener(v -> choosePlace());
+        header.addView(changePlace, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40)));
+        routeCard.addView(header, 0);
         content.addView(routeCard);
         usePlace(place);
         content.addView(timeCard());
@@ -127,6 +151,7 @@ public class TripPlanActivity extends SimplePageActivity {
         loadWeather();
 
         MaterialButton save = addBottomSecondary("儲存行程", 1f);
+        saveButton = save;
         save.setId(R.id.btn_save_trip);
         save.setOnClickListener(v -> save(save));
         MaterialButton go = addBottomPrimary("出發並開啟安全分享", 2f);
@@ -392,8 +417,11 @@ public class TripPlanActivity extends SimplePageActivity {
         t.addView(name);
         String kind = hike ? "原路來回" : isWater() ? "水上活動" : "完整路線";
         t.addView(text(kind + " · " + place.county + (place.township != null ? place.township : ""), 12, false, R.color.text_secondary));
-        row.addView(t);
+        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(row);
+        if (changePlace != null) {
+            changePlace.setContentDescription("更換地點，目前是 " + place.name);
+        }
 
         // 沒有資料的欄位讓使用者自己填 / Let the user fill in what the place has no data for
         boolean needDistance = !isWater() && place.distanceKm == null;
@@ -624,6 +652,173 @@ public class TripPlanActivity extends SimplePageActivity {
         edit.setText(value);
         layout.addView(edit);
         return layout;
+    }
+
+    // ===== 選地點 / Choose a place =====
+
+    /**
+     * 依關鍵字（名稱、縣市、鄉鎮，台／臺都可以）和運動篩選地點；sport 是 null 代表全部。
+     * Filter places by text (name, county or township; 台 and 臺 both match) and sport; a null sport means all.
+     */
+    public static List<Place> filterPlaces(List<Place> places, @Nullable String query, @Nullable String sport) {
+        String q = query == null ? "" : query.trim().replace('臺', '台');
+        List<Place> out = new ArrayList<>();
+        for (Place p : places) {
+            if (sport != null && !sport.equals(p.sportType)) {
+                continue;
+            }
+            String text = (p.name + " " + p.county + " " + (p.township != null ? p.township : "")).replace('臺', '台');
+            if (q.isEmpty() || text.contains(q)) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    // 馬上打開選單，同時向後端拿最新地點 / Open the picker at once and fetch the latest places meanwhile
+    private void choosePlace() {
+        showPlaceSheet();
+        if (placesLoaded) {
+            return;
+        }
+        ApiClient.create(PlaceApi.class).listPlaces().enqueue(new Callback<List<Place>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Place>> call, @NonNull Response<List<Place>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    allPlaces = response.body();
+                    placesLoaded = true;
+                    if (refreshPicker != null && !isFinishing()) {
+                        refreshPicker.run();
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Place>> call, @NonNull Throwable t) {
+                // 連不到後端：繼續用示範地點 / Backend unreachable: keep the demo places
+            }
+        });
+    }
+
+    // 下方滑出的選單：搜尋、運動篩選、地點清單 / Bottom sheet: search, sport filter and the place list
+    private void showPlaceSheet() {
+        com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+                new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 20);
+        box.setPadding(pad, Ui.dp(this, 16), pad, Ui.dp(this, 16));
+        box.setBackgroundColor(Ui.color(this, R.color.background));
+        box.addView(text("選擇地點", 18, true, R.color.text_primary));
+
+        TextInputLayout searchLayout = field("搜尋山名、地點或縣市", "", InputType.TYPE_CLASS_TEXT);
+        TextInputEditText search = (TextInputEditText) searchLayout.getEditText();
+        search.setId(R.id.input_place_search);
+        box.addView(searchLayout, matchWrap(10));
+
+        ChipGroup sports = new ChipGroup(this);
+        sports.setSingleSelection(true);
+        sports.setSelectionRequired(true);
+        sports.setChipSpacingHorizontal(Ui.dp(this, 6));
+        box.addView(sports, matchWrap(6));
+
+        LinearLayout list = new LinearLayout(this);
+        list.setId(R.id.list_place_choices);
+        list.setOrientation(LinearLayout.VERTICAL);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(list);
+        // 清單最多佔畫面 55% 高，鍵盤出來也看得到 / The list takes at most 55% of the screen, so it fits above the keyboard
+        int maxHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.55f);
+        box.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxHeight));
+
+        final String[] sport = {null};
+        Runnable refresh = () -> renderPlaceChoices(list, filterPlaces(allPlaces, fieldText(search), sport[0]), sheet);
+        String[] codes = {null, "HIKE", "WATER", "RUN", "BIKE"};
+        for (String code : codes) {
+            Chip chip = (Chip) LayoutInflater.from(this).inflate(R.layout.item_chip, sports, false);
+            chip.setText(code == null ? "全部" : com.sportmap.app.common.ui.Sports.label(code));
+            chip.setChecked(code == null);
+            chip.setOnCheckedChangeListener((b, checked) -> {
+                if (checked) {
+                    sport[0] = code;
+                    refresh.run();
+                }
+            });
+            sports.addView(chip);
+        }
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                refresh.run();
+            }
+        });
+        refresh.run();
+        refreshPicker = refresh;
+        sheet.setOnDismissListener(d -> refreshPicker = null);
+        sheet.setContentView(box);
+        sheet.show();
+    }
+
+    private void renderPlaceChoices(LinearLayout list, List<Place> places, android.app.Dialog sheet) {
+        list.removeAllViews();
+        if (places.isEmpty()) {
+            TextView none = text("找不到符合的地點", 14, false, R.color.text_secondary);
+            none.setPadding(0, Ui.dp(this, 16), 0, 0);
+            list.addView(none);
+            return;
+        }
+        for (Place p : places) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(Ui.dp(this, 56));
+            row.setClickable(true);
+            row.setFocusable(true);
+            android.util.TypedValue ripple = new android.util.TypedValue();
+            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+            row.setBackgroundResource(ripple.resourceId);
+            View dot = new View(this);
+            dot.setBackgroundResource(R.drawable.bg_circle);
+            Ui.tintBackground(dot, com.sportmap.app.common.ui.Sports.color(p.sportType));
+            row.addView(dot, new LinearLayout.LayoutParams(Ui.dp(this, 10), Ui.dp(this, 10)));
+            LinearLayout texts = new LinearLayout(this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setPadding(Ui.dp(this, 12), 0, 0, 0);
+            texts.addView(text(p.name, 15, p.id == place.id, R.color.text_primary));
+            String sub = p.county + (p.township != null ? p.township : "") + " · "
+                    + com.sportmap.app.common.ui.Sports.label(p.sportType)
+                    + (p.baiyueRank != null ? " · 百岳 #" + p.baiyueRank : "")
+                    + (p.id == place.id ? " · 目前選擇" : "");
+            texts.addView(text(sub, 12, false, R.color.text_secondary));
+            row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            row.setContentDescription(p.name + "，" + sub);
+            row.setOnClickListener(v -> {
+                sheet.dismiss();
+                switchPlace(p);
+            });
+            list.addView(row);
+        }
+    }
+
+    // 換地點：之前存的行程不算這個地點，要重新存 / New place: an earlier save was for another place, so save again
+    private void switchPlace(Place p) {
+        if (p.id == place.id) {
+            return;
+        }
+        savedTripId = -1;
+        if (saveButton != null) {
+            saveButton.setEnabled(true);
+            saveButton.setText("儲存行程");
+        }
+        usePlace(p);
+        loadPlace(p.id);
     }
 
     // ===== 天氣 / Weather =====
