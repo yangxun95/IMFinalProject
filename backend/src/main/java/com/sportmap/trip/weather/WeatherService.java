@@ -1,6 +1,7 @@
 package com.sportmap.trip.weather;
 
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -14,7 +15,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import com.sportmap.place.Place;
 
@@ -58,7 +61,13 @@ public class WeatherService {
     // 登山預報整份（所有預報點）上次拿到的時間與內容 / The whole mountain forecast (all spots) and when it was fetched
     private volatile LocalDateTime mountainAt;
     private volatile List<MountainForecastParser.Spot> mountainSpots;
-    private final RestClient http = RestClient.create();
+    // 會跟著轉址（氣象署的檔案型 API 會轉到真正的檔案位置）/ Follows redirects (the CWA file API redirects to the file)
+    private final RestClient http = RestClient.builder()
+            .requestFactory(new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                    .followRedirects(HttpClient.Redirect.NORMAL)
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .build()))
+            .build();
     // 鄉鎮 → 上次拿到的資料 / Township → last answer from CWA
     private final Map<String, Cached> cache = new ConcurrentHashMap<>();
 
@@ -95,7 +104,10 @@ public class WeatherService {
         try {
             MountainForecastParser.Spot spot = MountainForecastParser.nearest(mountainSpots(now),
                     place.getLatitude(), place.getLongitude(), MOUNTAIN_MAX_KM);
-            if (spot != null) {
+            if (spot == null) {
+                log.info("{} 附近 {} 公里內沒有登山預報點，用鄉鎮預報 / No mountain spot within {} km of {}",
+                        place.getName(), MOUNTAIN_MAX_KM, MOUNTAIN_MAX_KM, place.getName());
+            } else {
                 List<HourForecast> picked = pickPeriods(spot.periods(), date, now);
                 String note = picked.isEmpty() ? "登山預報只有未來 1 週" : null;
                 return new WeatherForecast(place.getName(), "育樂區 " + spot.name(), MOUNTAIN_SOURCE, now, false, 12,
@@ -103,14 +115,14 @@ public class WeatherService {
             }
         } catch (Exception e) {
             // 登山預報失敗就退回鄉鎮預報 / Fall back to the township forecast
-            log.warn("登山預報讀取失敗 / Mountain forecast failed: {}", e.getClass().getSimpleName());
+            log.warn("登山預報讀取失敗，改用鄉鎮預報 / Mountain forecast failed, using the township forecast: {}", describe(e));
         }
         List<HourForecast> all;
         try {
             all = hours(dataset, place.getTownship(), now);
         } catch (Exception e) {
             // 不要把網址印出來，網址裡有授權碼 / Do not log the URL: it contains the key
-            log.warn("氣象署預報讀取失敗 / CWA forecast failed: {}", e.getClass().getSimpleName());
+            log.warn("氣象署預報讀取失敗 / CWA forecast failed: {}", describe(e));
             return demo(place, area, date, now, "氣象署暫時連不到，先顯示示範資料");
         }
         List<HourForecast> picked = pick(all, date, now);
@@ -143,9 +155,22 @@ public class WeatherService {
         String url = fileBaseUrl + MOUNTAIN_DATASET + "?Authorization=" + enc(apiKey) + "&downloadType=WEB&format=JSON";
         String json = http.get().uri(java.net.URI.create(url)).retrieve().body(String.class);
         List<MountainForecastParser.Spot> spots = MountainForecastParser.parse(json);
+        log.info("登山預報載入 {} 個預報點（{} 字元）/ Mountain forecast loaded: {} spots ({} chars)",
+                spots.size(), json == null ? 0 : json.length(), spots.size(), json == null ? 0 : json.length());
         mountainSpots = spots;
         mountainAt = now;
         return spots;
+    }
+
+    /**
+     * 錯誤說明：類別名稱，加上氣象署回的 HTTP 狀態碼。不印網址，因為網址裡有授權碼。
+     * An error description: the class name plus CWA's HTTP status. Never the URL, which contains the key.
+     */
+    static String describe(Exception e) {
+        if (e instanceof RestClientResponseException r) {
+            return e.getClass().getSimpleName() + " HTTP " + r.getStatusCode().value();
+        }
+        return e.getClass().getSimpleName() + (e.getCause() != null ? " ← " + e.getCause().getClass().getSimpleName() : "");
     }
 
     /**

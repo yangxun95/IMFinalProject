@@ -45,8 +45,14 @@ class WeatherFromCwaTest {
         server.createContext("/", exchange -> {
             String path = exchange.getRequestURI().getRawPath();
             REQUESTS.add(URLDecoder.decode(path + "?" + exchange.getRequestURI().getRawQuery(), StandardCharsets.UTF_8));
-            // 檔案型（登山）放在 /file/ 底下 / The file (mountain) dataset lives under /file/
-            byte[] bytes = (path.startsWith("/file/") ? mountain : township).getBytes(StandardCharsets.UTF_8);
+            // 檔案型（登山）先轉址到真正的檔案，跟氣象署一樣 / The file (mountain) API redirects to the file, like CWA does
+            if (path.startsWith("/file/")) {
+                exchange.getResponseHeaders().add("Location", "/files/mountain.json");
+                exchange.sendResponseHeaders(302, -1);
+                exchange.close();
+                return;
+            }
+            byte[] bytes = (path.startsWith("/files/") ? mountain : township).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
             exchange.sendResponseHeaders(200, bytes.length);
             exchange.getResponseBody().write(bytes);
