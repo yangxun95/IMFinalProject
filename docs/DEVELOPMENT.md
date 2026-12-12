@@ -23,7 +23,7 @@ android/   Android App（用 Android Studio 打開）
    - Windows（PowerShell）：`$env:DB_USER="root"; $env:DB_PASSWORD="你的密碼"`
    - macOS：`export DB_USER=root DB_PASSWORD=你的密碼`
 3. 進到 `backend` 資料夾執行：
-   - Windows：`mvnw.cmd spring-boot:run`
+   - Windows PowerShell：`.\mvnw.cmd spring-boot:run`（前面要加 `.\`；用 cmd 的話是 `mvnw.cmd spring-boot:run`）
    - macOS：`./mvnw spring-boot:run`
 4. 看到 `Started SportMapApplication` 就成功了。第一次會自動建立 `sportmap` 資料庫和 39 個示範地點。
 5. 用瀏覽器確認：
@@ -33,7 +33,7 @@ android/   Android App（用 Android Studio 打開）
 
 **天氣（中央氣象署授權碼，選用）：** 沒設定也能跑，天氣會顯示「示範資料」。要真的天氣：到 https://opendata.cwa.gov.tw 註冊會員 → 登入後「取得授權碼」，再把它設成**環境變數** `CWA_API_KEY`（Windows：搜尋「編輯您帳戶的環境變數」→ 使用者變數 → 新增；設完要重開命令列視窗）。**授權碼不要寫進任何檔案、不要上傳 GitHub、不要貼在群組。** 確認：http://localhost:8080/api/weather?placeId=1 顯示 `"demo": false`。
 
-**跑測試**（不用裝 MySQL，會用記憶體資料庫）：`./mvnw test`（Windows：`mvnw.cmd test`）
+**跑測試**（不用裝 MySQL，會用記憶體資料庫）：`./mvnw test`（Windows PowerShell：`.\mvnw.cmd test`）
 
 ## 2. 執行 App
 
@@ -45,7 +45,7 @@ android/   Android App（用 Android Studio 打開）
    - 後端有啟動 → 地點從後端載入，代表前後端連通了。
    - 後端沒啟動 → 跳出「連不到後端，先顯示示範資料」，地圖照樣能操作。
 
-**畫面自動測試**（不用開模擬器，會自動打開每個畫面點一遍，確認不會閃退）：在 `android` 資料夾執行 `gradlew.bat testDebugUnitTest`（macOS：`./gradlew testDebugUnitTest`）。第一次會下載約 200 MB。新增畫面時，請在 `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` 加一段測試。
+**畫面自動測試**（不用開模擬器，會自動打開每個畫面點一遍，確認不會閃退）：在 `android` 資料夾執行 `.\gradlew.bat testDebugUnitTest`（PowerShell 要加 `.\`；macOS：`./gradlew testDebugUnitTest`）。第一次會下載約 200 MB。新增畫面時，請在 `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` 加一段測試。
 
 **用實體手機測試：** 手機和電腦要連同一個 Wi‑Fi，並把 `android/app/src/main/java/com/sportmap/app/common/network/ApiClient.java` 裡的 `BASE_URL` 改成電腦的區網 IP（例如 `http://192.168.1.23:8080/`）。**這個改動不要上傳**，每個人的 IP 不一樣。
 
