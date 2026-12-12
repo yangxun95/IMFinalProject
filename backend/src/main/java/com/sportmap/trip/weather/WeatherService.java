@@ -230,7 +230,7 @@ public class WeatherService {
         String[] w = {"晴", "晴", "晴", "晴", "多雲", "多雲"};
         List<HourForecast> hours = new ArrayList<>();
         for (int i = 0; i < h.length; i++) {
-            hours.add(new HourForecast(day.atTime(h[i][0], 0), h[i][1], w[i], 10));
+            hours.add(new HourForecast(day.atTime(h[i][0], 0), h[i][1], w[i], 10, h[i][1]));
         }
         return new WeatherForecast(place.getName(), area, "示範資料", now, true, 1, note, hours);
     }

@@ -611,6 +611,21 @@ public class ScreenSmokeTest {
     }
 
     @Test
+    public void iceWarningUsesTheMinimum() {
+        // 平均 1°C、最低 -3°C 的夜晚要提醒結冰 / A night averaging 1°C with a low of -3°C must warn about ice
+        com.sportmap.app.trip.Weather.Hour night = new com.sportmap.app.trip.Weather.Hour();
+        night.time = "2026-12-18T18:00:00";
+        night.temperature = 1;
+        night.minTemperature = -3;
+        com.sportmap.app.trip.Weather.Hour day = new com.sportmap.app.trip.Weather.Hour();
+        day.time = "2026-12-19T06:00:00";
+        day.temperature = 8;
+        assertEquals(Integer.valueOf(-3), TripPlanActivity.lowestTemperature(java.util.Arrays.asList(night, day)));
+        // 沒有最低溫就用溫度 / Without a minimum, the temperature is used
+        assertEquals(Integer.valueOf(8), TripPlanActivity.lowestTemperature(java.util.Collections.singletonList(day)));
+    }
+
+    @Test
     public void tripPlanWeatherCardFollowsPlaceAndDate() {
         TripPlanActivity activity = Robolectric.buildActivity(TripPlanActivity.class).setup().get();
         assertNotNull(activity.findViewById(R.id.weather_body));

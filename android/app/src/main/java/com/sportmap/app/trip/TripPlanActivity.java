@@ -719,6 +719,22 @@ public class TripPlanActivity extends SimplePageActivity {
         return String.format(Locale.US, "%02d 時", h.hour());
     }
 
+    /**
+     * 這些時段裡最低的溫度（有最低溫用最低溫）；結冰提醒看它 ≤ 0°C。沒有資料回 null。
+     * The lowest temperature over these entries (using each minimum when known); the ice warning fires at ≤ 0°C.
+     */
+    @Nullable
+    public static Integer lowestTemperature(List<Weather.Hour> hours) {
+        Integer lowest = null;
+        for (Weather.Hour h : hours) {
+            Integer t = h.coldest();
+            if (t != null && (lowest == null || t < lowest)) {
+                lowest = t;
+            }
+        }
+        return lowest;
+    }
+
     /** 天氣圖示：晚上晴天用月亮 / Weather icon; clear nights use the moon */
     public static int weatherIcon(Weather.Hour h) {
         String w = h.weather == null ? "" : h.weather;
@@ -743,12 +759,11 @@ public class TripPlanActivity extends SimplePageActivity {
             return;
         }
         LinearLayout hours = new LinearLayout(this);
-        boolean freezing = false;
         int maxRain = 0;
         for (Weather.Hour hour : shown) {
             int temp = hour.temperature != null ? hour.temperature : 0;
-            boolean cold = hour.temperature != null && temp <= 0;
-            freezing |= cold;
+            // 用最低溫判斷冷不冷，平均 1°C 的夜晚最低可能已經結冰 / Judge by the minimum: a 1°C average night can still freeze
+            boolean cold = hour.coldest() != null && hour.coldest() <= 0;
             if (hour.rainChance != null) {
                 maxRain = Math.max(maxRain, hour.rainChance);
             }
@@ -784,8 +799,9 @@ public class TripPlanActivity extends SimplePageActivity {
         TextView line = text(summary, 13, false, R.color.text_primary);
         line.setId(R.id.text_weather_summary);
         weatherBody.addView(line, matchWrap(10));
-        if (freezing) {
-            TextView warn = text("清晨低於 0°C，步道可能結冰，建議帶「冰爪」。", 13, false, R.color.status_backfill_text);
+        Integer lowest = lowestTemperature(shown);
+        if (lowest != null && lowest <= 0) {
+            TextView warn = text("最低 " + lowest + "°C，步道可能結冰，建議帶「冰爪」。", 13, false, R.color.status_backfill_text);
             warn.setId(R.id.text_weather_warning);
             warn.setBackgroundResource(R.drawable.bg_note_backfill);
             int p = Ui.dp(this, 12);

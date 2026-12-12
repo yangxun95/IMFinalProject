@@ -70,7 +70,8 @@ public final class CwaForecastParser {
         // Use the temperature times; take the weather and rain of the period covering each time
         List<HourForecast> hours = new ArrayList<>();
         for (Map.Entry<LocalDateTime, Integer> e : temps.entrySet()) {
-            hours.add(new HourForecast(e.getKey(), e.getValue(), covering(weather, e.getKey()), covering(rain, e.getKey())));
+            hours.add(new HourForecast(e.getKey(), e.getValue(), covering(weather, e.getKey()), covering(rain, e.getKey()),
+                    e.getValue()));
         }
         return hours;
     }

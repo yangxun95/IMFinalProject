@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * 解析中央氣象署「育樂天氣預報」（登山，例如 F-B0053-033，每 12 小時一段）的 JSON。
+ * 讀「平均溫度」「最低溫度」（結冰提醒用）「天氣現象」「降雨機率」。
  * 格式（2026-12-12 用真的資料確認）：cwaopendata → Dataset → … → 每個地點有 LocationName、Latitude、Longitude、
  * WeatherElement[]；每個因子有 ElementName（例如「平均溫度」）和 Time[]，每段有 StartTime、EndTime、
  * ElementValue（單一物件，例如 {"Temperature": "9"}）。
@@ -99,6 +100,7 @@ public final class MountainForecastParser {
         Map<LocalDateTime, Integer> temps = new TreeMap<>();
         Map<LocalDateTime, String> weather = new TreeMap<>();
         Map<LocalDateTime, Integer> rain = new TreeMap<>();
+        Map<LocalDateTime, Integer> mins = new TreeMap<>();
         if (elements == null || !elements.isArray()) {
             return List.of();
         }
@@ -111,7 +113,8 @@ public final class MountainForecastParser {
             boolean isTemp = name.equals("平均溫度") || name.equals("溫度");
             boolean isWeather = name.contains("天氣現象");
             boolean isRain = name.contains("降雨機率");
-            if (!isTemp && !isWeather && !isRain) {
+            boolean isMin = name.equals("最低溫度");
+            if (!isTemp && !isWeather && !isRain && !isMin) {
                 continue;
             }
             JsonNode times = CwaForecastParser.field(element, "time");
@@ -135,6 +138,16 @@ public final class MountainForecastParser {
                     if (v != null) {
                         temps.put(start, v);
                     }
+                } else if (isMin) {
+                    // 欄位名稱沒看過真的資料，找不到 MinTemperature 就取第一個數字
+                    // Field name not seen in real data yet: take MinTemperature, else the first number
+                    Integer v = number(CwaForecastParser.field(value, "minTemperature"));
+                    if (v == null) {
+                        v = firstNumber(value);
+                    }
+                    if (v != null) {
+                        mins.put(start, v);
+                    }
                 } else if (isWeather) {
                     String v = text(CwaForecastParser.field(value, "weather"));
                     if (v != null) {
@@ -147,9 +160,24 @@ public final class MountainForecastParser {
         }
         List<HourForecast> out = new ArrayList<>();
         for (Map.Entry<LocalDateTime, Integer> e : temps.entrySet()) {
-            out.add(new HourForecast(e.getKey(), e.getValue(), weather.get(e.getKey()), rain.get(e.getKey())));
+            out.add(new HourForecast(e.getKey(), e.getValue(), weather.get(e.getKey()), rain.get(e.getKey()),
+                    mins.get(e.getKey())));
         }
         return out;
+    }
+
+    private static Integer firstNumber(JsonNode value) {
+        if (value == null || !value.isObject()) {
+            return null;
+        }
+        Iterator<JsonNode> it = value.elements();
+        while (it.hasNext()) {
+            Integer v = number(it.next());
+            if (v != null) {
+                return v;
+            }
+        }
+        return null;
     }
 
     private static String text(JsonNode node) {

@@ -50,6 +50,7 @@ class WeatherTest {
         assertEquals(-1, first.temperature());
         assertEquals("晴", first.weather());
         assertEquals(10, first.rainChance());
+        assertEquals(-1, first.minTemperature());   // 逐時資料的最低溫就是溫度 / Hourly data: the minimum is the temperature
         // 「-」代表沒資料 / "-" means no value
         assertNull(hours.get(1).rainChance());
         assertEquals("多雲短暫雨", hours.get(2).weather());
@@ -69,6 +70,7 @@ class WeatherTest {
         HourForecast night = spot.periods().get(0);
         assertEquals(LocalDateTime.of(2026, 12, 18, 18, 0), night.time());
         assertEquals(-2, night.temperature());   // 用平均溫度，不是最高溫 / Average, not the maximum
+        assertEquals(-5, night.minTemperature());   // 最低溫，結冰提醒用 / The minimum, for the ice warning
         assertEquals("晴", night.weather());
         assertEquals(0, night.rainChance());
         // 台北太遠，找不到 / Taipei is too far away

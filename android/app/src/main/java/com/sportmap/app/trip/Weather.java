@@ -25,6 +25,12 @@ public class Weather {
         public Integer temperature;
         public String weather;     // 例如「晴」「多雲短暫雨」/ e.g. 晴 (sunny)
         public Integer rainChance; // 降雨機率 %，可能是 null / Chance of rain in %, may be null
+        public Integer minTemperature; // 這段時間的最低溫，結冰提醒用 / The period's minimum, for the ice warning
+
+        /** 判斷冷不冷用的溫度：有最低溫用最低溫 / The temperature to judge cold by: the minimum when known */
+        public Integer coldest() {
+            return minTemperature != null ? minTemperature : temperature;
+        }
 
         public int hour() {
             return Integer.parseInt(time.substring(11, 13));
