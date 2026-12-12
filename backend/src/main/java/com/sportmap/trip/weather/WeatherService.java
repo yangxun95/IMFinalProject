@@ -41,7 +41,9 @@ public class WeatherService {
     static final String MOUNTAIN_SOURCE = "中央氣象署 育樂（登山）天氣預報，12 小時一段";
     /**
      * 登山預報的資料集：育樂區未來 1 週逐 12 小時（2026-12-12 用真的資料確認有合歡山）。
+     * F-B0053-031 是同樣的地點但逐 24 小時，比較粗，所以不用。
      * Mountain dataset: recreation areas, 1 week in 12-hour periods (confirmed with real data to include 合歡山).
+     * F-B0053-031 covers the same spots in 24-hour periods, which is coarser, so it is not used.
      */
     static final String MOUNTAIN_DATASET = "F-B0053-033";
     /** 地點離登山預報點多近才用它（公里）/ How close a place must be to a mountain spot to use it, in km */
