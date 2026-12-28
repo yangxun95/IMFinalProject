@@ -15,6 +15,8 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.sportmap.app.FakeCall;
 import com.sportmap.app.MainActivity;
 import com.sportmap.app.R;
@@ -29,8 +31,11 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 
@@ -274,5 +279,24 @@ public class PackScreensTest {
             }
         }
         return sb.toString();
+    }
+
+    // 每個主題包檔案的圖示都找得到；檔名要用圖示代碼（ic_pack_battery），不是主題包代碼，不然會變成星星
+    // Every pack file's icon exists. The drawable is named after the icon key, not the pack, or a star is shown
+    @Test
+    public void everyPackFileHasItsIcon() throws IOException {
+        File[] files = new File("../../backend/src/main/resources/data/packs").listFiles((dir, name) -> name.endsWith(".json"));
+        assertNotNull(files);
+        assertTrue(files.length > 0);
+        for (File file : files) {
+            JsonObject pack = JsonParser.parseString(
+                    new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
+            for (JsonObject owner : Arrays.asList(pack, pack.getAsJsonObject("badge"))) {
+                String icon = owner.get("icon").getAsString();
+                boolean found = "star".equals(icon)
+                        || PackUi.icon(ApplicationProvider.getApplicationContext(), icon) != R.drawable.ic_star;
+                assertTrue(file.getName() + " 找不到圖示 / missing icon: ic_pack_" + icon + ".xml", found);
+            }
+        }
     }
 }
