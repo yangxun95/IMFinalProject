@@ -8,6 +8,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.sportmap.app.footprint.FootprintsFragment;
@@ -40,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(item -> {
-            showTab(createTab(item.getItemId()));
+            showTab(item.getItemId());
             return true;
         });
         // 再點一次目前分頁時不重新載入 / Tapping the current tab again does nothing
@@ -50,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
         // 地圖本來就是預設選中的分頁，所以直接放上去（選同一頁不會觸發切換）
         // The map tab is already selected by default, so show it directly (reselecting does not switch)
         if (savedInstanceState == null) {
-            showTab(new MapFragment());
+            showTab(R.id.nav_map);
         }
     }
 
@@ -68,12 +71,31 @@ public class MainActivity extends AppCompatActivity {
         return new MapFragment();
     }
 
-    // 把分頁放進畫面 / Put the fragment on screen
-    private void showTab(Fragment fragment) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                .replace(R.id.fragment_container, fragment)
-                .commit();
+    /**
+     * 切到某個分頁。開過的分頁先藏起來、不丟掉，切回來就不用整頁重建；藏起來的分頁停在 STARTED，
+     * 再顯示時會跑 onResume，所以每次都要更新的資料請寫在 onResume。
+     * Switches to a tab. Tabs opened before are hidden rather than thrown away, so coming back does not rebuild the whole
+     * page. A hidden tab stays at STARTED and gets onResume when shown again; load data that must be fresh there.
+     */
+    private void showTab(int itemId) {
+        String tag = "tab_" + itemId;
+        FragmentManager manager = getSupportFragmentManager();
+        FragmentTransaction change = manager.beginTransaction()
+                .setReorderingAllowed(true)
+                .setCustomAnimations(R.anim.tab_in, 0);
+        for (Fragment other : manager.getFragments()) {
+            if (other.getId() == R.id.fragment_container && !tag.equals(other.getTag())) {
+                change.hide(other).setMaxLifecycle(other, Lifecycle.State.STARTED);
+            }
+        }
+        Fragment tab = manager.findFragmentByTag(tag);
+        if (tab == null) {
+            tab = createTab(itemId);
+            change.add(R.id.fragment_container, tab, tag);
+        } else {
+            change.show(tab);
+        }
+        // 馬上完成，連續快點時才不會重複建立同一頁 / Finish at once so quick taps never create the same tab twice
+        change.setMaxLifecycle(tab, Lifecycle.State.RESUMED).commitNow();
     }
 }

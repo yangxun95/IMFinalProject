@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 切換分頁的短淡入。系統內建的淡入淡出要半秒，而且新舊兩頁一起畫，看起來會卡。
+     A short fade for switching tabs. The system fade takes half a second and draws both pages at once, which looks slow. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="100"
+    android:fromAlpha="0.4"
+    android:interpolator="@android:interpolator/decelerate_quad"
+    android:toAlpha="1" />

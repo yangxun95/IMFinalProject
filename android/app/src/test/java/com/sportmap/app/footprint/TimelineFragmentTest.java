@@ -107,7 +107,9 @@ public class TimelineFragmentTest {
         open(Response.success(Arrays.asList(
                 entry("合歡山主峰", "HIKE", "GPS", true, 39, 1, "2026-12-10T08:00:00"),
                 entry("大佳河濱路跑", "RUN", "GPS", true, 20, 1, "2026-12-09T08:00:00"))));
-        ChipGroup chips = activity.findViewById(R.id.chip_group_sport);
+        // 地圖分頁也有同名的篩選，只在目前分頁裡找 / The hidden map tab has the same chips; look in this tab only
+        ChipGroup chips = activity.getSupportFragmentManager().findFragmentById(R.id.fragment_container)
+                .requireView().findViewById(R.id.chip_group_sport);
         chips.getChildAt(3).performClick();   // 路跑 / running
         ShadowLooper.idleMainLooper();
         assertTrue(texts(list).contains("大佳河濱路跑"));

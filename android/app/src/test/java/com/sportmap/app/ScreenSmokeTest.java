@@ -213,7 +213,9 @@ public class ScreenSmokeTest {
         MainActivity activity = openFootprints();
         LinearLayout list = activity.findViewById(R.id.list_entries);
         int all = list.getChildCount();
-        ChipGroup chips = activity.findViewById(R.id.chip_group_sport);
+        // 地圖分頁也有同名的篩選，只在目前分頁裡找 / The hidden map tab has the same chips; look in this tab only
+        ChipGroup chips = activity.getSupportFragmentManager().findFragmentById(R.id.fragment_container)
+                .requireView().findViewById(R.id.chip_group_sport);
         chips.getChildAt(1).performClick();   // 登山 / hiking
         ShadowLooper.idleMainLooper();
         assertEquals(true, list.getChildCount() < all && list.getChildCount() > 0);

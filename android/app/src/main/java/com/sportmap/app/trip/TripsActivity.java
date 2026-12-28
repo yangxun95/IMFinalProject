@@ -51,7 +51,7 @@ public class TripsActivity extends BaseActivity {
         Fragment child = position == 0 ? new TripListFragment() : new EventsFragment();
         getSupportFragmentManager()
                 .beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .setCustomAnimations(R.anim.tab_in, 0)
                 .replace(R.id.trip_container, child)
                 .commit();
     }

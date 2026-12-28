@@ -74,7 +74,7 @@ public class SocialFragment extends Fragment {
         }
         getChildFragmentManager()
                 .beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .setCustomAnimations(R.anim.tab_in, 0)
                 .replace(R.id.social_container, child)
                 .commit();
     }
