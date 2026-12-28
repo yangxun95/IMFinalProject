@@ -28,6 +28,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sportmap.auth.UserRepository;
 import com.sportmap.profile.NotificationRepository;
 import com.sportmap.profile.PrivacyService;
+import com.sportmap.social.FriendRequest;
+import com.sportmap.social.FriendRequestRepository;
+import com.sportmap.social.Friendship;
+import com.sportmap.social.FriendshipRepository;
+import com.sportmap.social.Member;
+import com.sportmap.social.MemberRepository;
+import com.sportmap.social.SocialAccountDeletion;
 import com.sportmap.social.SocialGroupJoinCounter;
 
 import jakarta.servlet.Filter;
@@ -59,6 +66,18 @@ class FriendApiTest {
 
     @Autowired
     private SocialGroupJoinCounter groupJoinCounter;
+
+    @Autowired
+    private FriendRequestRepository friendRequestRepository;
+
+    @Autowired
+    private FriendshipRepository friendshipRepository;
+
+    @Autowired
+    private MemberRepository memberRepository;
+
+    @Autowired
+    private SocialAccountDeletion accountDeletion;
 
     // 用任一個示範帳號登入（密碼都是 hiking2026）/ Sign in as any demo account (password hiking2026)
     private MockMvc as(String account) throws Exception {
@@ -235,5 +254,32 @@ class FriendApiTest {
                 .formatted(java.time.LocalDate.now().minusDays(1).toString().replace('-', '/'))));
         assertTrue(g.get("hostIsMe").asBoolean());
         assertEquals(before + 1, groupJoinCounter.joinedSince(me, null));
+    }
+
+    // 刪除帳號：邀請和好友關係清掉，名字改掉，別人的資料不受影響
+    // Account deletion: requests and friendships go, the name is replaced, other people's data stays
+    @Test
+    void deletingAnAccountRemovesItsFriendRequestsAndFriendships() {
+        Member gone = memberRepository.save(new Member("要刪除的人", "#888888", 9001L));
+        Member friend = memberRepository.save(new Member("留下的朋友", "#888888", 9002L));
+        Member other = memberRepository.save(new Member("旁人", "#888888", 9003L));
+        friendshipRepository.save(new Friendship(gone, friend));
+        friendshipRepository.save(new Friendship(friend, gone));
+        friendshipRepository.save(new Friendship(friend, other));
+        friendRequestRepository.save(new FriendRequest(9001L, 9003L));
+        friendRequestRepository.save(new FriendRequest(9003L, 9001L));
+        FriendRequest unrelated = friendRequestRepository.save(new FriendRequest(9002L, 9003L));
+
+        accountDeletion.onAccountDeleted(9001L);
+
+        assertTrue(friendRequestRepository.findAll().stream()
+                .noneMatch(r -> r.requesterUserId == 9001L || r.targetUserId == 9001L));
+        assertTrue(friendRequestRepository.existsById(unrelated.id));
+        Member renamed = memberRepository.findById(gone.id).orElseThrow();
+        assertEquals("已刪除的使用者", renamed.name);
+        assertTrue(friendshipRepository.findByMember(renamed).isEmpty());
+        assertTrue(friendshipRepository.findByFriend(renamed).isEmpty());
+        assertEquals(1, friendshipRepository.findByMember(friend).size());
+        assertEquals("旁人", friendshipRepository.findByMember(friend).get(0).friend.name);
     }
 }

@@ -19,4 +19,7 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, Lo
     // 某人送給某人、還沒回覆的邀請 / A pending request from one account to another
     Optional<FriendRequest> findFirstByRequesterUserIdAndTargetUserIdAndStatus(Long requesterUserId, Long targetUserId,
                                                                              FriendRequest.Status status);
+
+    // 帳號刪除時清掉這個人送出和收到的所有邀請 / Removes every request sent or received, on account deletion
+    void deleteByRequesterUserIdOrTargetUserId(Long requesterUserId, Long targetUserId);
 }

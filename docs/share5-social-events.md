@@ -120,3 +120,15 @@
 **主題包：** `backend/src/main/resources/data/packs/friends.json`「揪團交朋友」，專屬徽章「揪團達人」（史詩），另外兩枚一般徽章「黃昏同行」「中台灣玩家」。
 
 **展示：** 社群右上角加好友 → 搜尋 rain → 送出邀請 → 用 rain_run@example.com 登入接受 → 回到「我」→ 排行榜點阿哲 → 切「我還沒有」→ 點一枚 → 在地圖上看相關地點。點大熊會看到「沒有公開徽章」。
+
+### 刪除帳號 / Account deletion
+
+`social/SocialAccountDeletion` 實作第 1 份的 `AccountDeletionListener`，帳號真正刪除時（申請後 30 天）會：
+
+- 刪掉這個人送出和收到的所有好友邀請（`friend_requests`）
+- 刪掉兩個方向的好友關係（`friendships`），朋友的好友清單裡就不會再出現他
+- 會員名字改成「已刪除的使用者」；揪團紀錄留著，別人的揪團人數不會變
+
+`social/SocialAccountDeletion` implements share 1's `AccountDeletionListener`. On final deletion it removes the user's
+sent and received friend requests and friendships in both directions, and renames the member; group-up history stays.
+測試 / Test: `FriendApiTest.deletingAnAccountRemovesItsFriendRequestsAndFriendships`.
