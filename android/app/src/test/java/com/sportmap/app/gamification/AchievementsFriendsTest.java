@@ -12,7 +12,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.sportmap.app.FakeBackend;
 import com.sportmap.app.MainActivity;
@@ -77,7 +76,7 @@ public class AchievementsFriendsTest {
 
     private static ActivityController<MainActivity> openAchievements() {
         ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
-        ((BottomNavigationView) c.get().findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
+        c.get().openAdventure(com.sportmap.app.game.AdventureFragment.BADGES);
         ShadowLooper.idleMainLooper();
         return c;
     }

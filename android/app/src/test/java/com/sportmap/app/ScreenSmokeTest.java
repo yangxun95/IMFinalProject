@@ -109,7 +109,7 @@ public class ScreenSmokeTest {
     @Test
     public void achievementTabsOpen() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
+        activity.openAdventure(com.sportmap.app.game.AdventureFragment.BADGES);
         ShadowLooper.idleMainLooper();
         TabLayout tabs = activity.findViewById(R.id.tabs);
         for (int i = 0; i < tabs.getTabCount(); i++) {
@@ -1086,10 +1086,10 @@ public class ScreenSmokeTest {
     @Test
     public void achievementsShowBackendData() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
+        activity.openAdventure(com.sportmap.app.game.AdventureFragment.BADGES);
         ShadowLooper.idleMainLooper();
         AchievementsFragment fragment = (AchievementsFragment) activity.getSupportFragmentManager()
-                .findFragmentById(R.id.fragment_container);
+                .findFragmentByTag("tab_" + R.id.nav_achievements).getChildFragmentManager().findFragmentById(R.id.adventure_container);
 
         GamificationModels.Achievements a = new GamificationModels.Achievements();
         a.earned = 1;

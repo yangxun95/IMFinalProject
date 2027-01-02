@@ -2,6 +2,7 @@ package com.sportmap.app.common.network;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.Toast;
@@ -28,9 +29,10 @@ public final class ApiClient {
     /*
      * 後端網址 / Backend address
      * - Android 模擬器：10.0.2.2 代表「跑模擬器的這台電腦」/ On the emulator, 10.0.2.2 is the host computer
-     * - 實體手機：改成電腦的區網 IP，例如 http://192.168.1.23:8080/ / On a real phone, use the laptop's LAN IP
+     * - 實體手機：用 USB 線接電腦，執行 adb reverse tcp:8080 tcp:8080，手機的 127.0.0.1 就會連到電腦，不用改網址
+     *   On a real phone: plug in USB and run "adb reverse tcp:8080 tcp:8080"; the phone's 127.0.0.1 then reaches the computer
      */
-    public static final String BASE_URL = "http://10.0.2.2:8080/";
+    public static final String BASE_URL = onEmulator() ? "http://10.0.2.2:8080/" : "http://127.0.0.1:8080/";
 
     private static Retrofit retrofit;
     // 避免同時多個 401 跳很多次歡迎頁 / Avoid opening the welcome screen several times for parallel 401s
@@ -68,6 +70,12 @@ public final class ApiClient {
                     .build();
         }
         return retrofit;
+    }
+
+    // 模擬器的硬體名稱是 ranchu 或 goldfish；robolectric 是單元測試 / Emulators report ranchu or goldfish; robolectric is unit tests
+    private static boolean onEmulator() {
+        return Build.HARDWARE.contains("ranchu") || Build.HARDWARE.contains("goldfish")
+                || "robolectric".equals(Build.FINGERPRINT) || "robolectric".equals(Build.HARDWARE);
     }
 
     // 取得某個 API 介面的實作 / Create an implementation of an API interface

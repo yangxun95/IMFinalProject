@@ -77,7 +77,8 @@ public class MainTabsTest {
     public void returningToATabRefreshesIt() {
         backend = FakeBackend.start(1);
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        open(activity, R.id.nav_achievements);
+        activity.openAdventure(com.sportmap.app.game.AdventureFragment.BADGES);
+        ShadowLooper.idleMainLooper();
         assertEquals(1, count("GET /api/achievements"));
         open(activity, R.id.nav_profile);
         assertEquals(1, count("GET /api/achievements"));

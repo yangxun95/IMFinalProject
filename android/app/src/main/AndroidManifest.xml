@@ -71,6 +71,8 @@
         <activity android:name=".postcard.PostcardWriteActivity" />
         <activity android:name=".postcard.PostcardInboxActivity" />
         <activity android:name=".postcard.PostcardDetailActivity" />
+        <!-- 冒險：我的小隊 / Adventure: my squad -->
+        <activity android:name=".squad.SquadActivity" />
         <!-- 讓相機 App 把照片寫進我們的暫存資料夾 / Lets the camera app write the photo into our cache folder -->
         <provider
             android:name="androidx.core.content.FileProvider"

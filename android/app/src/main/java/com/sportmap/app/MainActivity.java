@@ -1,5 +1,7 @@
 package com.sportmap.app;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -14,7 +16,7 @@ import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.sportmap.app.footprint.FootprintsFragment;
-import com.sportmap.app.gamification.AchievementsFragment;
+import com.sportmap.app.game.AdventureFragment;
 import com.sportmap.app.map.MapFragment;
 import com.sportmap.app.profile.ProfileFragment;
 import com.sportmap.app.social.SocialFragment;
@@ -24,6 +26,11 @@ import com.sportmap.app.social.SocialFragment;
  * Main screen: the bottom navigation switches between the five tabs.
  */
 public class MainActivity extends AppCompatActivity {
+
+    // 打開「冒險」分頁的哪一頁 / Which page of the adventure tab to open
+    private static final String EXTRA_ADVENTURE = "adventure_section";
+
+    private BottomNavigationView bottomNav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(item -> {
             showTab(item.getItemId());
             return true;
@@ -54,6 +61,39 @@ public class MainActivity extends AppCompatActivity {
         // The map tab is already selected by default, so show it directly (reselecting does not switch)
         if (savedInstanceState == null) {
             showTab(R.id.nav_map);
+            openFrom(getIntent());
+        }
+    }
+
+    /** 從別的畫面回到「冒險」的某一頁，例如打卡完成後 / Returns to a page of the adventure tab, e.g. after a check-in */
+    public static Intent adventure(Context context, int section) {
+        return new Intent(context, MainActivity.class)
+                .putExtra(EXTRA_ADVENTURE, section)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openFrom(intent);
+    }
+
+    private void openFrom(Intent intent) {
+        if (intent != null && intent.hasExtra(EXTRA_ADVENTURE)) {
+            openAdventure(intent.getIntExtra(EXTRA_ADVENTURE, AdventureFragment.PAL));
+        }
+    }
+
+    public void openTab(int itemId) {
+        bottomNav.setSelectedItemId(itemId);
+    }
+
+    /** 打開「冒險」分頁的某一頁 / Opens a page of the adventure tab */
+    public void openAdventure(int section) {
+        openTab(R.id.nav_achievements);
+        Fragment tab = getSupportFragmentManager().findFragmentByTag("tab_" + R.id.nav_achievements);
+        if (tab instanceof AdventureFragment) {
+            ((AdventureFragment) tab).open(section);
         }
     }
 
@@ -62,7 +102,7 @@ public class MainActivity extends AppCompatActivity {
         if (itemId == R.id.nav_footprints) {
             return new FootprintsFragment();
         } else if (itemId == R.id.nav_achievements) {
-            return new AchievementsFragment();
+            return new AdventureFragment();
         } else if (itemId == R.id.nav_social) {
             return new SocialFragment();
         } else if (itemId == R.id.nav_profile) {

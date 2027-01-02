@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 由遊戲原型的圖轉成 / Converted from the game prototype's drawing -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="130dp" android:height="130dp"
+    android:viewportWidth="260" android:viewportHeight="260">
+<group android:translateX="10" android:translateY="12">
+<path android:pathData="M78,84H116V98Q112,112,97,112Q82,112,78,98ZM124,84H162V98Q158,112,143,112Q128,112,124,98Z" android:fillColor="#17171C" />
+<path android:pathData="M116,90Q120,86,124,90" android:strokeColor="#17171C" android:strokeWidth="5" android:strokeLineCap="round" />
+<path android:pathData="M86,92L94,88M132,92L140,88" android:strokeColor="#8FB7DD" android:strokeWidth="4" android:strokeLineCap="round" />
+</group>
+</vector>

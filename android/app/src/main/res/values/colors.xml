@@ -43,4 +43,9 @@
     <color name="rarity_epic_bg">#E8DEF2</color>
     <color name="rarity_legendary">#8A5A0E</color>
     <color name="rarity_legendary_bg">#F3E6C8</color>
+
+    <!-- 打大魔王 / Boss fight: 血條與出招、晚上的房間、時機條 / health and attack, the night room, the timing bar -->
+    <color name="boss_hp">#C2452D</color>
+    <color name="boss_night">#3C2F4F</color>
+    <color name="boss_gold">#E9B45C</color>
 </resources>

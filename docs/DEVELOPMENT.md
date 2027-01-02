@@ -73,7 +73,7 @@ Authorization: Bearer <登入時拿到的 token>
 
 **畫面自動測試**（不用開模擬器，會自動打開每個畫面點一遍，確認不會閃退）：在 `android` 資料夾執行 `.\gradlew.bat testDebugUnitTest`（PowerShell 要加 `.\`；macOS：`./gradlew testDebugUnitTest`）。第一次會下載約 200 MB。新增畫面時，請在 `app/src/test/java/com/sportmap/app/ScreenSmokeTest.java` 加一段測試。
 
-**用實體手機測試：** 手機和電腦要連同一個 Wi‑Fi，並把 `android/app/src/main/java/com/sportmap/app/common/network/ApiClient.java` 裡的 `BASE_URL` 改成電腦的區網 IP（例如 `http://192.168.1.23:8080/`）。**這個改動不要上傳**，每個人的 IP 不一樣。
+**用實體手機測試：** 手機開啟 USB 偵錯，用線接電腦，在 PowerShell 執行 `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8080 tcp:8080`，再用 Android Studio 安裝。App 會自己分辨模擬器和手機，**不用改 `BASE_URL`**，也不用連同一個 Wi‑Fi。線拔掉再接要重新執行一次。
 
 ## 程式放哪裡
 

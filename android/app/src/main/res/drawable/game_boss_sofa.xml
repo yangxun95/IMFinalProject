@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 由遊戲原型的圖轉成 / Converted from the game prototype's drawing -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="115dp"
+    android:viewportWidth="320" android:viewportHeight="230">
+<path android:pathData="M20,218C20,224.08,82.68,229,160,229C237.32,229,300,224.08,300,218C300,211.92,237.32,207,160,207C82.68,207,20,211.92,20,218Z" android:fillColor="#140D1F" android:fillAlpha="0.5" />
+<path android:pathData="M62,220L68,198H86L82,220ZM258,220L252,198H234L238,220Z" android:fillColor="#3A2417" />
+<path android:pathData="M90,24H230C250.99,24,268,41.01,268,62V126C268,146.99,250.99,164,230,164H90C69.01,164,52,146.99,52,126V62C52,41.01,69.01,24,90,24Z" android:fillColor="#8A4F86" />
+<path android:pathData="M52,70Q52,24,90,24H230Q268,24,268,70Q248,44,208,44H112Q72,44,52,70" android:fillColor="#A566A0" />
+<path android:pathData="M78,112H242C253.05,112,262,120.95,262,132V182C262,193.05,253.05,202,242,202H78C66.95,202,58,193.05,58,182V132C58,120.95,66.95,112,78,112Z" android:fillColor="#4A2450" />
+<path android:pathData="M76,120H244Q236,168,160,168Q84,168,76,120" android:fillColor="#2A1030" />
+<path android:pathData="M92,120H114L103,140ZM124,120H146L135,144ZM176,120H198L187,144ZM208,120H230L219,140Z" android:fillColor="#FFF6E0" />
+<path android:pathData="M118,158Q160,138,202,158Q182,170,160,168Q138,166,118,158" android:fillColor="#E0705F" />
+<path android:pathData="M74,166H246C254.84,166,262,173.16,262,182V188C262,196.84,254.84,204,246,204H74C65.16,204,58,196.84,58,188V182C58,173.16,65.16,166,74,166Z" android:fillColor="#7A4276" />
+<path android:pathData="M160,170V200" android:strokeColor="#5B2D59" android:strokeWidth="4" android:strokeLineCap="round" />
+<path android:pathData="M44,86H48C62.36,86,74,97.64,74,112V178C74,192.36,62.36,204,48,204H44C29.64,204,18,192.36,18,178V112C18,97.64,29.64,86,44,86Z" android:fillColor="#9A5B95" />
+<path android:pathData="M272,86H276C290.36,86,302,97.64,302,112V178C302,192.36,290.36,204,276,204H272C257.64,204,246,192.36,246,178V112C246,97.64,257.64,86,272,86Z" android:fillColor="#7C447A" />
+<path android:pathData="M26,104C26,108.97,31.37,113,38,113C44.63,113,50,108.97,50,104C50,99.03,44.63,95,38,95C31.37,95,26,99.03,26,104Z" android:fillColor="#FFFFFF" android:fillAlpha="0.18" />
+<path android:pathData="M93,78C93,91.81,104.19,103,118,103C131.81,103,143,91.81,143,78C143,64.19,131.81,53,118,53C104.19,53,93,64.19,93,78Z" android:fillColor="#FFF8E6" />
+<path android:pathData="M177,78C177,91.81,188.19,103,202,103C215.81,103,227,91.81,227,78C227,64.19,215.81,53,202,53C188.19,53,177,64.19,177,78Z" android:fillColor="#FFF8E6" />
+<path android:pathData="M112,86C112,92.08,116.48,97,122,97C127.52,97,132,92.08,132,86C132,79.92,127.52,75,122,75C116.48,75,112,79.92,112,86Z" android:fillColor="#1C1022" />
+<path android:pathData="M188,86C188,92.08,192.48,97,198,97C203.52,97,208,92.08,208,86C208,79.92,203.52,75,198,75C192.48,75,188,79.92,188,86Z" android:fillColor="#1C1022" />
+<path android:pathData="M92,78C92,63.64,103.64,52,118,52C132.36,52,144,63.64,144,78ZM176,78C176,63.64,187.64,52,202,52C216.36,52,228,63.64,228,78Z" android:fillColor="#74406F" />
+<group android:rotation="-16" android:pivotX="44" android:pivotY="84">
+<path android:pathData="M40,50H48C51.31,50,54,52.69,54,56V94C54,97.31,51.31,100,48,100H40C36.69,100,34,97.31,34,94V56C34,52.69,36.69,50,40,50Z" android:fillColor="#1E1E26" />
+<path android:pathData="M40,62C40,64.21,41.79,66,44,66C46.21,66,48,64.21,48,62C48,59.79,46.21,58,44,58C41.79,58,40,59.79,40,62Z" android:fillColor="#E8482F" />
+<path android:pathData="M41,76C41,77.66,42.34,79,44,79C45.66,79,47,77.66,47,76C47,74.34,45.66,73,44,73C42.34,73,41,74.34,41,76Z" android:fillColor="#8B8B98" />
+<path android:pathData="M41,86C41,87.66,42.34,89,44,89C45.66,89,47,87.66,47,86C47,84.34,45.66,83,44,83C42.34,83,41,84.34,41,86Z" android:fillColor="#8B8B98" />
+</group>
+</vector>
