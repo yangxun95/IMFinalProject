@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 由遊戲原型的圖轉成 / Converted from the game prototype's drawing -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="175dp" android:height="150dp"
+    android:viewportWidth="350" android:viewportHeight="300">
+<path android:pathData="M0,0H350V300H0Z" android:fillColor="#3C2F4F" />
+<path android:pathData="M0,0H350V60Q175,110,0,60Z" android:fillColor="#4A3B61" />
+<path android:pathData="M24,28H78C80.21,28,82,29.79,82,32V102C82,104.21,80.21,106,78,106H24C21.79,106,20,104.21,20,102V32C20,29.79,21.79,28,24,28Z" android:fillColor="#20304F" android:strokeColor="#6B577F" android:strokeWidth="5" />
+<path android:pathData="M50,50C50,55.52,54.48,60,60,60C65.52,60,70,55.52,70,50C70,44.48,65.52,40,60,40C54.48,40,50,44.48,50,50Z" android:fillColor="#F7E9A8" />
+<path android:pathData="M51,30V104M22,68H80" android:strokeColor="#6B577F" android:strokeWidth="4" android:strokeLineCap="round" />
+<path android:pathData="M0,222H350V300H0Z" android:fillColor="#7A5638" />
+<path android:pathData="M0,222H350V230H0Z" android:fillColor="#5C3F28" />
+<path android:pathData="M15,262C15,276.36,86.63,288,175,288C263.37,288,335,276.36,335,262C335,247.64,263.37,236,175,236C86.63,236,15,247.64,15,262Z" android:fillColor="#A5533F" />
+<path android:pathData="M43,262C43,272.49,102.1,281,175,281C247.9,281,307,272.49,307,262C307,251.51,247.9,243,175,243C102.1,243,43,251.51,43,262Z" android:fillColor="#C56B50" />
+</vector>

@@ -16,7 +16,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.sportmap.app.R;
 import com.sportmap.app.auth.AuthApi;
 import com.sportmap.app.common.network.Api;
@@ -80,7 +79,7 @@ public class ProfileFragment extends Fragment {
 
         view.findViewById(R.id.btn_edit_profile).setOnClickListener(v -> startActivity(new Intent(c, ProfileEditActivity.class)));
         view.findViewById(R.id.link_all_badges).setOnClickListener(v ->
-                ((BottomNavigationView) requireActivity().findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements));
+                ((com.sportmap.app.MainActivity) requireActivity()).openAdventure(com.sportmap.app.game.AdventureFragment.BADGES));
         view.findViewById(R.id.btn_logout).setOnClickListener(v -> logout());
     }
 

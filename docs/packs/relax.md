@@ -19,5 +19,5 @@
 設計說明：
 - 任務份量設計成一個星期內就做得完。
 - 任務不指定地點，在哪裡運動都算。
-- 專屬徽章圖示是新的電池滿格圖示 `android/app/src/main/res/drawable/ic_pack_relax.xml`，代碼 `battery`，需要第 4 份登記進 `AchievementsFragment.iconRes`。
+- 專屬徽章圖示是新的電池滿格圖示 `android/app/src/main/res/drawable/ic_pack_battery.xml`，代碼 `battery`。檔名要用圖示代碼，運動清單（`goal/PackUi`）才找得到；成就頁需要第 4 份登記進 `AchievementsFragment.iconRes`。
 - 徽章代碼 PACK_RELAX、RELAX_FOREST_CALL，和 GamificationSeeder 現有的徽章不重複。

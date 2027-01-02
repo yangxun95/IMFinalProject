@@ -143,6 +143,12 @@ public class StatsFragment extends Fragment {
         LineChartView pace = view.findViewById(R.id.chart_pace);
         pace.setOnPointSelectedListener(this::showPace);
         showPeriod();
+    }
+
+    // 切回這一頁時更新，剛打的卡才會算進來 / Refresh whenever this page is shown again, so a new check-in counts
+    @Override
+    public void onResume() {
+        super.onResume();
         load();
     }
 

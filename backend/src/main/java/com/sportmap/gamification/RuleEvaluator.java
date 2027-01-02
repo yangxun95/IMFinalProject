@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.sportmap.place.Place;
 import com.sportmap.place.SportType;
 import com.sportmap.stats.CheckinRecord;
 
@@ -102,15 +103,40 @@ public final class RuleEvaluator {
         return new Progress((int) Math.min(target, Math.floor(value)), target, reachedAt);
     }
 
+    /**
+     * 條件是不是任何地點都算，例如只看時間或次數的「夜行者」。
+     * Whether any place counts, e.g. 夜行者, which only looks at the time and the number of check-ins.
+     */
+    static boolean anyPlace(Rule rule) {
+        return rule.getSport() == null && rule.getRegion() == null && rule.getMinElevation() == null
+                && rule.getRuleType() != RuleType.BAIYUE;
+    }
+
+    /**
+     * 這個地點和條件有沒有關係：只看運動、地區、海拔、百岳，不看月份和時段（徽章地圖用）。
+     * Whether a place is related to the rule: sport, region, elevation and 100-peaks only, not months or hours
+     * (used by the badge map).
+     */
+    static boolean placeMatches(Rule rule, Place p) {
+        return passesPlaceFilters(rule, p.getSportType(), p.getCounty(), p.getElevationM())
+                && (rule.getRuleType() != RuleType.BAIYUE || p.getBaiyueRank() != null);
+    }
+
+    // 條件裡和地點有關的篩選，打卡和徽章地圖共用，兩邊才不會不一樣
+    // The rule's place filters, shared by check-ins and the badge map so the two cannot drift apart
+    private static boolean passesPlaceFilters(Rule rule, SportType sport, String county, Integer elevationM) {
+        if (rule.getSport() != null && rule.getSport() != sport) {
+            return false;
+        }
+        if (rule.getRegion() != null && !rule.getRegion().equals(Counties.region(county))) {
+            return false;
+        }
+        return rule.getMinElevation() == null || (elevationM != null && elevationM >= rule.getMinElevation());
+    }
+
     /** 這次打卡符不符合條件的篩選 / Whether a check-in passes the rule's filters */
     static boolean matches(Rule rule, CheckinRecord c) {
-        if (rule.getSport() != null && rule.getSport() != c.sport()) {
-            return false;
-        }
-        if (rule.getRegion() != null && !rule.getRegion().equals(Counties.region(c.county()))) {
-            return false;
-        }
-        if (rule.getMinElevation() != null && (c.elevationM() == null || c.elevationM() < rule.getMinElevation())) {
+        if (!passesPlaceFilters(rule, c.sport(), c.county(), c.elevationM())) {
             return false;
         }
         if (rule.getMonths() != null && !rule.getMonths().isBlank()) {

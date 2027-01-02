@@ -64,7 +64,7 @@ public class FootprintsFragment extends Fragment {
                 : position == 1 ? new StatsFragment() : new WishlistFragment();
         getChildFragmentManager()
                 .beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .setCustomAnimations(R.anim.tab_in, 0)
                 .replace(R.id.footprints_container, child)
                 .commit();
     }

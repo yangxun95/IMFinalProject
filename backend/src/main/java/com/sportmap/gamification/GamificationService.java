@@ -3,20 +3,32 @@ package com.sportmap.gamification;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sportmap.auth.User;
+import com.sportmap.auth.UserRepository;
+import com.sportmap.auth.UsernameRules;
+import com.sportmap.common.ApiException;
 import com.sportmap.gamification.GamificationViews.AchievementsView;
+import com.sportmap.gamification.GamificationViews.BadgePlace;
+import com.sportmap.gamification.GamificationViews.BadgePlacesView;
 import com.sportmap.gamification.GamificationViews.BadgeView;
 import com.sportmap.gamification.GamificationViews.StampView;
 import com.sportmap.gamification.GamificationViews.StampsView;
 import com.sportmap.gamification.GamificationViews.TitleView;
 import com.sportmap.gamification.GamificationViews.TitlesView;
 import com.sportmap.gamification.GamificationViews.UnlockedView;
+import com.sportmap.place.Place;
+import com.sportmap.place.PlaceRepository;
+import com.sportmap.profile.PrivacyService;
+import com.sportmap.profile.PrivacySettings.Section;
 import com.sportmap.stats.CheckinRecord;
 import com.sportmap.stats.CheckinSource;
 
@@ -40,16 +52,24 @@ public class GamificationService {
     private final TitleRepository titleRepository;
     private final UserTitleRepository userTitleRepository;
     private final StampRepository stampRepository;
+    private final PlaceRepository placeRepository;
+    private final UserRepository userRepository;
+    private final PrivacyService privacyService;
 
     public GamificationService(CheckinSource source, AchievementRepository achievementRepository,
                                UserAchievementRepository userAchievementRepository, TitleRepository titleRepository,
-                               UserTitleRepository userTitleRepository, StampRepository stampRepository) {
+                               UserTitleRepository userTitleRepository, StampRepository stampRepository,
+                               PlaceRepository placeRepository, UserRepository userRepository,
+                               PrivacyService privacyService) {
         this.source = source;
         this.achievementRepository = achievementRepository;
         this.userAchievementRepository = userAchievementRepository;
         this.titleRepository = titleRepository;
         this.userTitleRepository = userTitleRepository;
         this.stampRepository = stampRepository;
+        this.placeRepository = placeRepository;
+        this.userRepository = userRepository;
+        this.privacyService = privacyService;
     }
 
     /**
@@ -119,6 +139,75 @@ public class GamificationService {
         return new AchievementsView(count, out.size(), out);
     }
 
+    /**
+     * 別人的徽章（畫面 35、成就的好友分頁）：只回傳已獲得的，不回傳進度。viewerId 是 null 代表沒登入。
+     * 找不到、已停用或互相封鎖回 404（和個人頁一樣，不透露這個人存在）；對方不公開徽章回 403。
+     * 只讀不寫：別人來看，不會改到本人的資料。
+     *
+     * Someone else's badges (screen 35 and the friends tab): earned ones only, never their progress. A null viewerId
+     * means signed out. Unknown, inactive or blocked users answer 404, like the profile page, so their existence is
+     * not revealed; badges kept private answer 403. Read-only: being viewed never changes the owner's data.
+     */
+    @Transactional(readOnly = true)
+    public AchievementsView achievementsOf(String username, Long viewerId) {
+        User owner = userRepository.findByUsername(UsernameRules.normalize(username))
+                .filter(u -> u.getStatus() == User.Status.ACTIVE)
+                .filter(u -> viewerId == null || viewerId.equals(u.getId())
+                        || !privacyService.isBlockedEitherWay(u.getId(), viewerId))
+                .orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND", "找不到這位使用者"));
+        if (!privacyService.canView(owner.getId(), viewerId, Section.BADGES)) {
+            throw ApiException.forbidden("BADGES_PRIVATE", "對方沒有公開徽章");
+        }
+        List<CheckinRecord> checkins = source.forUser(owner.getId());
+        Map<String, UserAchievement> stored = earnedBadges(owner.getId());
+        List<BadgeView> out = new ArrayList<>();
+        int total = 0;
+        for (Achievement a : achievementRepository.findAllByOrderBySortOrderAsc()) {
+            total++;
+            RuleEvaluator.Progress p = RuleEvaluator.evaluate(a.getRule(), a.getRarity().verifiedOnly(), checkins);
+            UserAchievement ua = stored.get(a.getCode());
+            if (ua == null && p.reached()) {
+                // 達成了但本人還沒打開過成就頁，所以還沒存 / Reached, but not stored until the owner opens their own page
+                ua = new UserAchievement(owner.getId(), a.getCode(), p.reachedAt());
+            }
+            if (ua != null) {
+                out.add(badgeView(a, p, ua));
+            }
+        }
+        return new AchievementsView(out.size(), total, out);
+    }
+
+    /**
+     * 一枚徽章和哪些地點有關、哪些已經算進去（徽章地圖）。進度和徽章頁用同一套規則，兩邊數字一樣。
+     * Which places relate to a badge and which already count (badge map). Uses the same rules as the badge
+     * progress, so both screens show the same numbers.
+     */
+    @Transactional(readOnly = true)
+    public BadgePlacesView places(long userId, String code) {
+        Achievement a = achievementRepository.findByCode(code)
+                .orElseThrow(() -> ApiException.notFound("BADGE_NOT_FOUND", "找不到這枚徽章"));
+        Rule rule = a.getRule();
+        boolean verifiedOnly = a.getRarity().verifiedOnly();
+        List<CheckinRecord> checkins = source.forUser(userId);
+        Set<Long> lit = new HashSet<>();
+        for (CheckinRecord c : checkins) {
+            if ((!verifiedOnly || c.verified()) && RuleEvaluator.matches(rule, c)) {
+                lit.add(c.placeId());
+            }
+        }
+        List<BadgePlace> places = new ArrayList<>();
+        for (Place p : placeRepository.search(null, null, null)) {   // 只有上架中的地點 / listed places only
+            if (RuleEvaluator.placeMatches(rule, p)) {
+                places.add(new BadgePlace(p.getId(), lit.contains(p.getId())));
+            }
+        }
+        RuleEvaluator.Progress p = RuleEvaluator.evaluate(rule, verifiedOnly, checkins);
+        boolean earned = p.reached() || earnedBadges(userId).containsKey(code);
+        return new BadgePlacesView(a.getCode(), a.getName(), a.getDescription(), a.getRarity().label(),
+                earned ? p.target() : p.current(), p.target(), rule.getRuleType().unit(), earned,
+                RuleEvaluator.anyPlace(rule), places);
+    }
+
     /** 集章冊分頁：22 縣市照固定順序 / Stamp-book tab: the 22 counties in fixed order */
     @Transactional
     public StampsView stamps(long userId, boolean evaluateFirst) {
@@ -182,7 +271,7 @@ public class GamificationService {
         boolean done = earned != null;
         return new BadgeView(a.getCode(), a.getName(), a.getDescription(), a.getRarity().name(),
                 a.getRarity().label(), a.getIcon(), done ? p.target() : p.current(), p.target(), done,
-                done ? earned.getUnlockedAt() : null);
+                done ? earned.getUnlockedAt() : null, a.getRule().getRuleType().unit());
     }
 
     private static StampView stampView(String county, Stamp s) {

@@ -22,12 +22,15 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
+import com.sportmap.app.MainActivity;
 import com.sportmap.app.R;
 import com.sportmap.app.common.model.Place;
 import com.sportmap.app.common.network.ApiClient;
 import com.sportmap.app.common.network.PlaceApi;
 import com.sportmap.app.common.ui.BaseActivity;
 import com.sportmap.app.common.ui.Ui;
+import com.sportmap.app.game.AdventureFragment;
+import com.sportmap.app.game.Game;
 import com.sportmap.app.postcard.PostcardWriteActivity;
 
 import java.io.InputStream;
@@ -83,6 +86,7 @@ public class CheckInActivity extends BaseActivity {
 
     private Place place;                // 從後端查到的地點 / The place looked up from the backend
     private CheckInApi.Request pending; // 檢查通過、可以送出的打卡 / A check-in that passed and can be sent
+    private Game.Reward reward;         // 這次打卡換到的遊戲獎勵 / What this check-in earned in the game
     private CheckInApi.Result result;   // 後端回傳的結果 / The backend's answer
     // 每次換步驟或重新檢查就加 1，過期的背景結果會被丟掉
     // Goes up on every step change or re-check, so stale background results are dropped
@@ -478,6 +482,8 @@ public class CheckInActivity extends BaseActivity {
                 }
                 if (response.isSuccessful() && response.body() != null) {
                     result = response.body();
+                    // 換成飼料和出招次數 / Turn it into food and attacks
+                    Game.get(CheckInActivity.this).checkedIn(result.id, place.sportType, result.verified, r -> reward = r);
                     goTo(2);
                 } else if (response.code() == 422) {
                     reject(rejectionReason(response));
@@ -560,11 +566,38 @@ public class CheckInActivity extends BaseActivity {
         ((TextView) findViewById(R.id.text_done_place)).setText(placeName + " · 第 " + result.visitNumber + " 次造訪");
         Ui.verifyTag(findViewById(R.id.text_done_tag), verified, verified ? "已驗證 · 列入排行榜" : "補登 · 不列入排行榜");
 
+        showReward();
+
         // 徽章要等第 4 份的 API，先用示範資料 / Badges wait for share 4's API; demo data for now
         ImageView badge = findViewById(R.id.image_badge);
         Ui.tint(badge, R.color.rarity_epic);
         Ui.tintBackground(badge, R.color.rarity_epic_bg);
         ((TextView) findViewById(R.id.text_badge_head)).setText(
                 verified ? "獲得新徽章（示範資料）" : "補登不會獲得稀有徽章，這枚徽章仍未解鎖（示範資料）");
+    }
+
+    // 遊戲獎勵：飼料、出招次數、蛋的進度，再帶去「冒險」/ Game rewards, with a button to the adventure tab
+    private void showReward() {
+        if (reward == null) {
+            return;
+        }
+        String head = "飼料 +" + reward.food + (reward.attacks > 0 ? "　出招 +" + reward.attacks : "");
+        String note = reward.hatched ? "蛋孵出來了，快去看看！"
+                : reward.eggCracked ? "蛋又裂開了一點。"
+                : reward.weakSport ? "這是魔王的弱點，傷害 1.5 倍。"
+                : reward.attacks > 0 ? "可以去打大魔王了。" : "補登只給飼料，不能換出招次數。";
+        if (reward.dailyLimit) {
+            head = "今天的獎勵領滿了";
+            note = "每天前 2 次打卡有獎勵，休息一下，明天再來。";
+        }
+        ((TextView) findViewById(R.id.text_reward)).setText(head);
+        ((TextView) findViewById(R.id.text_reward_note)).setText(note);
+        boolean toBoss = !reward.hatched && !reward.eggCracked && reward.attacks > 0;
+        MaterialButton go = findViewById(R.id.btn_open_adventure);
+        go.setText(toBoss ? "去打大魔王" : "去看夥伴");
+        go.setOnClickListener(v -> {
+            startActivity(MainActivity.adventure(this, toBoss ? AdventureFragment.BOSS : AdventureFragment.PAL));
+            finish();
+        });
     }
 }

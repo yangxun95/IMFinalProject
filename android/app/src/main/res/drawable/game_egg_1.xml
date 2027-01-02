@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 由遊戲原型的圖轉成 / Converted from the game prototype's drawing -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="240" android:viewportHeight="240">
+<path android:pathData="M58,230C58,234.97,85.76,239,120,239C154.24,239,182,234.97,182,230C182,225.03,154.24,221,120,221C85.76,221,58,225.03,58,230Z" android:fillColor="#1E2A20" android:fillAlpha="0.22" />
+<path android:pathData="M120,52C158,52,186,114,186,158C186,202,156,230,120,230C84,230,54,202,54,158C54,114,82,52,120,52" android:fillColor="#FBF3DC" />
+<path android:pathData="M186,158C186,202,156,230,120,230C94,230,70,215,60,188C112,214,164,192,174,112C182,128,186,144,186,158" android:fillColor="#E5D5AB" />
+<group android:rotation="18" android:pivotX="98" android:pivotY="104">
+<path android:pathData="M85,104C85,116.15,90.82,126,98,126C105.18,126,111,116.15,111,104C111,91.85,105.18,82,98,82C90.82,82,85,91.85,85,104Z" android:fillColor="#FFFFFF" android:fillAlpha="0.8" />
+</group>
+<path android:pathData="M83,164C83,169.52,87.03,174,92,174C96.97,174,101,169.52,101,164C101,158.48,96.97,154,92,154C87.03,154,83,158.48,83,164Z" android:fillColor="#2E8540" android:fillAlpha="0.75" />
+<path android:pathData="M137,140C137,145.52,141.03,150,146,150C150.97,150,155,145.52,155,140C155,134.48,150.97,130,146,130C141.03,130,137,134.48,137,140Z" android:fillColor="#2F6DA8" android:fillAlpha="0.75" />
+<path android:pathData="M117,196C117,201.52,121.03,206,126,206C130.97,206,135,201.52,135,196C135,190.48,130.97,186,126,186C121.03,186,117,190.48,117,196Z" android:fillColor="#D07A34" android:fillAlpha="0.75" />
+<path android:pathData="M143,182C143,187.52,147.03,192,152,192C156.97,192,161,187.52,161,182C161,176.48,156.97,172,152,172C147.03,172,143,176.48,143,182Z" android:fillColor="#8E5BB5" android:fillAlpha="0.75" />
+<path android:pathData="M62,128L80,140L92,126L108,142" android:strokeColor="#5D4A2A" android:strokeWidth="4" android:strokeLineCap="round" />
+</vector>

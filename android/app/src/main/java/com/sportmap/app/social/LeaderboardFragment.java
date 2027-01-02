@@ -77,6 +77,12 @@ public class LeaderboardFragment extends Fragment {
         list.addView(board);
         list.addView(demoCard());
         render(SocialDemo.leaderboard(metric));
+    }
+
+    // 切回這一頁時更新，剛打的卡才會算進來 / Refresh whenever this page is shown again, so a new check-in counts
+    @Override
+    public void onResume() {
+        super.onResume();
         load();
     }
 

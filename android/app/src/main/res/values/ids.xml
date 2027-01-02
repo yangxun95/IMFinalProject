@@ -91,4 +91,24 @@
     <item name="chips_wish_year" type="id" />
     <item name="chips_wish_month" type="id" />
     <item name="btn_save_wish" type="id" />
+    <!-- 冒險：夥伴、魔王、裝備、小隊 / Adventure: companion, boss, gear, squad -->
+    <item name="segment_adventure" type="id" />
+    <item name="adventure_container" type="id" />
+    <item name="btn_game_tools" type="id" />
+    <item name="image_pal" type="id" />
+    <item name="text_pal_name" type="id" />
+    <item name="text_pal_level" type="id" />
+    <item name="text_egg" type="id" />
+    <item name="btn_feed" type="id" />
+    <item name="btn_go_check_in" type="id" />
+    <item name="input_pal_name" type="id" />
+    <item name="card_boss" type="id" />
+    <item name="text_boss_hp" type="id" />
+    <item name="btn_attack" type="id" />
+    <item name="text_boss_message" type="id" />
+    <item name="btn_open_chest" type="id" />
+    <item name="btn_squad" type="id" />
+    <item name="row_gear" type="id" />
+    <item name="list_squad" type="id" />
+    <item name="btn_invite" type="id" />
 </resources>

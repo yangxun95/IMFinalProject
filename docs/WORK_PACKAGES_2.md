@@ -131,7 +131,7 @@
 - 徽章 `name` 最多 20 字、`description` 最多 100 字（資料表的欄位長度）。
 - `designer` 寫「第 N 份」，不要寫真名。
 - **改內容要把 `version` 加 1**。後端啟動時只匯入版本比較新的檔案，所以管理員在後台改過的目標不會被蓋掉。
-- 圖示：可以用現有的 `pin`、`mountain`、`snow`、`moon`、`bike`、`wave`、`sun`、`run`、`flag`、`target`、`route`、`star`。要新的圖示，就自己加一個 `android/app/src/main/res/drawable/ic_pack_<代碼>.xml`，再請第 4 份把代碼登記進 `AchievementsFragment.iconRes`。
+- 圖示：可以用現有的 `pin`、`mountain`、`snow`、`moon`、`bike`、`wave`、`sun`、`run`、`flag`、`target`、`route`、`star`。要新的圖示，就自己加一個 `android/app/src/main/res/drawable/ic_pack_<代碼>.xml`（代碼就是 `icon` 的值，不是主題包的代碼，不然會顯示成星星），再請第 4 份把代碼登記進 `AchievementsFragment.iconRes`。
 
 ---
 
@@ -139,11 +139,11 @@
 
 | 份 | 做好了 | 還沒做 | 在等誰 |
 |---|---|---|---|
-| 1 | 運動清單兩個畫面、進度計算、`body` 主題包 | 主題包頁面列出同主題的揪團（第 5 份的 `GET /api/groups?pack=` 已經好了）、`PackProgressSource`、`users.role`、刪除帳號時清掉 `user_packs` | — |
-| 2 | 爬升剖面圖、徽章地圖畫面、加入願望（已接上第 3 份）、`office` 主題包 | — | 第 4 份的徽章 API |
+| 1 | 運動清單兩個畫面、進度計算、`body` 主題包；另外多做了足跡明信片第 1 階段（規格見 `POSTCARDS.md`） | 主題包頁面列出同主題的揪團（第 5 份的 `GET /api/groups?pack=` 已經好了）、`PackProgressSource`、`users.role`、刪除帳號時清掉 `user_packs` | — |
+| 2 | 爬升剖面圖、徽章地圖畫面、加入願望（已接上第 3 份）、`office` 主題包 | — | 第 4 份的 `for-place` API（徽章地圖已經是真資料） |
 | 3 | 願望清單後端和畫面、`senior` 主題包 | — | — |
-| 4 | — | 三個徽章 API、匯入主題包徽章、登記圖示 `battery`（`ic_pack_relax`）、`tea`（`ic_pack_tea`）和 `briefcase`（`ic_pack_briefcase`）、認領主題包 | — |
-| 5 | 加好友、朋友的獎章畫面、揪團標主題、`GroupJoinCounter`（已接上第 1 份）、`friends` 主題包 | 刪除帳號時清掉 `friend_requests` | 第 4 份的「別人的徽章」API |
+| 4 | 別人的徽章、徽章和哪些地點有關兩個 API；成就多了「好友」分頁（和朋友比徽章）（2027-01-02） | 在這個地點能推進哪些徽章（`for-place`）、匯入主題包徽章、登記圖示 `battery`（`ic_pack_battery`）、`tea`（`ic_pack_tea`）和 `briefcase`（`ic_pack_briefcase`）、認領主題包 | — |
+| 5 | 加好友、朋友的獎章畫面、揪團標主題、`GroupJoinCounter`（已接上第 1 份）、`friends` 主題包 | 刪除帳號時清掉 `friend_requests` | —（朋友的獎章已經是真資料） |
 | 6 | 打卡審核、累積打卡、主題包管理畫面（數字還是示範）、`relax` 主題包 | 主題包管理改讀第 1 份的資料表（已經可以接）、後台登入、使用者管理 | 後台登入等第 1 份的 `users.role` |
 
 只剩 `date`（約會）還沒有人認領，留給第 4 份。

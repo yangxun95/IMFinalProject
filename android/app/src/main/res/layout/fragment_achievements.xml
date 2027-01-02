@@ -9,22 +9,72 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/page_padding"
         android:paddingTop="16dp">
 
-        <TextView
-            android:id="@+id/text_current_title"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="目前稱號 · 北台灣山友"
-            android:textAppearance="@style/TextAppearance.SportMap.Secondary" />
+            android:baselineAligned="false"
+            android:clipChildren="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="我的成就"
-            android:textAppearance="@style/TextAppearance.SportMap.PageTitle" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/text_current_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="目前稱號 · 北台灣山友"
+                    android:textAppearance="@style/TextAppearance.SportMap.Secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="我的成就"
+                    android:textAppearance="@style/TextAppearance.SportMap.PageTitle" />
+            </LinearLayout>
+
+            <!-- 加好友（開畫面 36），右上角是收到的邀請數 / Add friends (opens screen 36) with the number of received requests -->
+            <!-- 數字突出按鈕 6dp，所以往右多放 6dp，按鈕才會對齊下面的卡片 / The number sticks out 6dp; the margin keeps the button in line with the cards -->
+            <FrameLayout
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_marginEnd="-6dp">
+
+                <ImageButton
+                    android:id="@+id/btn_achievements_add_friend"
+                    android:layout_width="@dimen/min_touch"
+                    android:layout_height="@dimen/min_touch"
+                    android:layout_gravity="bottom|start"
+                    android:background="@drawable/bg_card"
+                    android:contentDescription="加好友"
+                    android:src="@drawable/ic_add_friend"
+                    app:tint="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/text_invite_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="20dp"
+                    android:layout_gravity="top|end"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:minWidth="20dp"
+                    android:paddingHorizontal="5dp"
+                    android:textColor="@color/text_on_dark"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/row_summary"

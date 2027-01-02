@@ -9,12 +9,25 @@
     android:paddingHorizontal="8dp"
     android:paddingVertical="12dp">
 
-    <ImageView
-        android:id="@+id/image_icon"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:importantForAccessibility="no"
-        android:padding="13dp" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp">
+
+        <ImageView
+            android:id="@+id/image_icon"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:padding="13dp" />
+
+        <!-- 有這枚、而我還沒有的朋友 / Friends who have this badge while I don't -->
+        <FrameLayout
+            android:id="@+id/slot_faces"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/text_name"

@@ -5,7 +5,7 @@
     <!-- 底部選單 / Bottom navigation -->
     <string name="nav_map">地圖</string>
     <string name="nav_footprints">足跡</string>
-    <string name="nav_achievements">成就</string>
+    <string name="nav_achievements">冒險</string>
     <string name="nav_social">社群</string>
     <string name="nav_profile">我的</string>
 

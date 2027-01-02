@@ -93,6 +93,22 @@ public class CheckInActivityTest {
         assertTrue(text(R.id.text_done_place).contains("第 7 次造訪"));
     }
 
+    // 打卡完成頁顯示遊戲獎勵，按鈕帶去「冒險」/ The done page shows the game reward and leads to the adventure tab
+    @Test
+    public void checkInEarnsGameRewards() {
+        com.sportmap.app.game.Game game = com.sportmap.app.game.Game.get(ApplicationProvider.getApplicationContext());
+        game.prepareDemo();
+        open(0);
+        next().performClick();
+        assertEquals("飼料 +3　出招 +3", text(R.id.text_reward));
+        assertTrue(text(R.id.text_reward_note).contains("孵出來"));
+        assertEquals("HIKE", game.state().species);     // 合歡山主峰是登山 / 合歡山主峰 is a hike
+        activity.findViewById(R.id.btn_open_adventure).performClick();
+        assertEquals("com.sportmap.app.MainActivity",
+                Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
+        game.restart();
+    }
+
     // 寄明信片只給通過驗證的 GPS 打卡，並帶上打卡 id / Postcards are for verified GPS check-ins and get the check-in id
     @Test
     public void onlyGpsOffersAPostcard() {

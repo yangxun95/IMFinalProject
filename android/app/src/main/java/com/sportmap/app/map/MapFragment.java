@@ -105,13 +105,18 @@ public class MapFragment extends Fragment {
         loadPlaces(view);
     }
 
-    // 從打卡或其他畫面回來時重新查點亮，剛打卡的地點會馬上亮
-    // Reload the lit places when returning from check-in or another screen, so a new check-in lights up at once
+    // 從打卡、其他畫面或其他分頁回來時重新查點亮，剛打卡的地點會馬上亮；上次是示範資料就再問一次後端
+    // Reload the lit places when returning from check-in, another screen or tab, so a new check-in lights up at once;
+    // after demo data, ask the backend again
     @Override
-    public void onStart() {
-        super.onStart();
-        if (!justCreated && reuseCache(cachedPlaces, cachedIsDemo)) {
-            loadLit(requireView());
+    public void onResume() {
+        super.onResume();
+        if (!justCreated) {
+            if (reuseCache(cachedPlaces, cachedIsDemo)) {
+                loadLit(requireView());
+            } else {
+                loadPlaces(requireView());
+            }
         }
         justCreated = false;   // 剛建立時 loadPlaces 已經查過 / On creation loadPlaces already asked
     }

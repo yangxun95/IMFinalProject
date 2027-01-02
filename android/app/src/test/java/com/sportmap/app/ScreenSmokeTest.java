@@ -109,7 +109,7 @@ public class ScreenSmokeTest {
     @Test
     public void achievementTabsOpen() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
+        activity.openAdventure(com.sportmap.app.game.AdventureFragment.BADGES);
         ShadowLooper.idleMainLooper();
         TabLayout tabs = activity.findViewById(R.id.tabs);
         for (int i = 0; i < tabs.getTabCount(); i++) {
@@ -213,7 +213,9 @@ public class ScreenSmokeTest {
         MainActivity activity = openFootprints();
         LinearLayout list = activity.findViewById(R.id.list_entries);
         int all = list.getChildCount();
-        ChipGroup chips = activity.findViewById(R.id.chip_group_sport);
+        // 地圖分頁也有同名的篩選，只在目前分頁裡找 / The hidden map tab has the same chips; look in this tab only
+        ChipGroup chips = activity.getSupportFragmentManager().findFragmentById(R.id.fragment_container)
+                .requireView().findViewById(R.id.chip_group_sport);
         chips.getChildAt(1).performClick();   // 登山 / hiking
         ShadowLooper.idleMainLooper();
         assertEquals(true, list.getChildCount() < all && list.getChildCount() > 0);
@@ -1084,10 +1086,10 @@ public class ScreenSmokeTest {
     @Test
     public void achievementsShowBackendData() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_achievements);
+        activity.openAdventure(com.sportmap.app.game.AdventureFragment.BADGES);
         ShadowLooper.idleMainLooper();
         AchievementsFragment fragment = (AchievementsFragment) activity.getSupportFragmentManager()
-                .findFragmentById(R.id.fragment_container);
+                .findFragmentByTag("tab_" + R.id.nav_achievements).getChildFragmentManager().findFragmentById(R.id.adventure_container);
 
         GamificationModels.Achievements a = new GamificationModels.Achievements();
         a.earned = 1;
