@@ -20,13 +20,37 @@ public final class GamificationViews {
      * @param icon        圖示代碼 / icon key
      * @param earned      已獲得 / earned
      * @param unlockedAt  獲得時間，沒獲得是 null / when earned, null if not
+     * @param unit        進度的單位：個地點、座百岳、個縣市、種運動、次、km、m / unit of the progress
      */
     public record BadgeView(String code, String name, String description, String rarity, String rarityLabel,
-                            String icon, int current, int target, boolean earned, LocalDateTime unlockedAt) {
+                            String icon, int current, int target, boolean earned, LocalDateTime unlockedAt,
+                            String unit) {
     }
 
-    /** GET /api/achievements */
+    /**
+     * GET /api/achievements；GET /api/users/{username}/achievements 也用這個格式，但 badges 只有已獲得的。
+     * Also the format of GET /api/users/{username}/achievements, where badges holds only the earned ones.
+     */
     public record AchievementsView(int earned, int total, List<BadgeView> badges) {
+    }
+
+    /**
+     * GET /api/achievements/{code}/places：一枚徽章和哪些地點有關（徽章地圖，畫面 34）。
+     * One badge and the places related to it (badge map, screen 34).
+     *
+     * @param anyPlace true＝任何地點都算 / true = any place counts
+     */
+    public record BadgePlacesView(String code, String name, String description, String rarityLabel, int current,
+                                  int target, String unit, boolean earned, boolean anyPlace,
+                                  List<BadgePlace> places) {
+    }
+
+    /**
+     * 一個有關的地點 / One related place.
+     *
+     * @param lit 我在那裡有符合全部條件的打卡 / I have a check-in there that meets every condition
+     */
+    public record BadgePlace(long placeId, boolean lit) {
     }
 
     /**

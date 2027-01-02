@@ -95,6 +95,15 @@ class RuleEvaluatorTest {
     }
 
     @Test
+    void anyPlaceIsOnlyForRulesWithoutAPlaceCondition() {
+        assertTrue(RuleEvaluator.anyPlace(new Rule(RuleType.CHECKINS, 3).hours(18, 4)));
+        assertTrue(RuleEvaluator.anyPlace(new Rule(RuleType.COUNTIES, 19)));
+        assertFalse(RuleEvaluator.anyPlace(new Rule(RuleType.PLACES, 10).region(Counties.NORTH)));
+        assertFalse(RuleEvaluator.anyPlace(new Rule(RuleType.CHECKINS, 1).months("12,1,2").minElevation(3000)));
+        assertFalse(RuleEvaluator.anyPlace(new Rule(RuleType.BAIYUE, 3)));
+    }
+
+    @Test
     void countyShortNames() {
         assertEquals("台北", Counties.shortName("臺北市"));
         assertEquals("新竹市", Counties.shortName("新竹市"));

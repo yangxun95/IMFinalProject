@@ -23,16 +23,22 @@ public final class GamificationModels {
         public int target;
         public boolean earned;
         public String unlockedAt;    // 2026-01-13T07:45:00，沒拿到是 null / null if not earned
+        public String unit;          // 進度的單位：個地點、座百岳、次、km… / unit of the progress
 
         public Badge() {
         }
 
-        Badge(String name, String rarityLabel, String icon, int current, int target) {
+        // 示範資料用 / For demo data
+        Badge(String code, String name, String description, String rarityLabel, String icon, int current, int target,
+              String unit) {
+            this.code = code;
             this.name = name;
+            this.description = description;
             this.rarityLabel = rarityLabel;
             this.icon = icon;
             this.current = current;
             this.target = target;
+            this.unit = unit;
             this.earned = current >= target;
         }
     }
@@ -42,6 +48,34 @@ public final class GamificationModels {
         public int earned;
         public int total;
         public List<Badge> badges;
+    }
+
+    /** GET /api/friends 的一位好友（第 5 份）/ One friend from GET /api/friends (share 5) */
+    public static class FriendAccount {
+        public String name;
+        public String avatarColor;   // #8E5BB5
+        public String username;      // 沒有帳號的示範好友是 null / null for demo friends without an account
+        public boolean hasAccount;
+
+        public FriendAccount() {
+        }
+
+        FriendAccount(String username, String name, String avatarColor) {
+            this.username = username;
+            this.name = name;
+            this.avatarColor = avatarColor;
+            this.hasAccount = true;
+        }
+    }
+
+    /** GET /api/friends/requests（第 5 份），只讀收到的 / (share 5); only the received ones are read */
+    public static class FriendRequests {
+        public List<FriendRequest> received;
+    }
+
+    /** 一則收到的好友邀請 / One received friend request */
+    public static class FriendRequest {
+        public long id;
     }
 
     /** 集章冊的一格 / One stamp-book cell */
