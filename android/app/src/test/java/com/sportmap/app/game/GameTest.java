@@ -209,9 +209,9 @@ public class GameTest {
         View button = a.findViewById(R.id.btn_attack);
         button.performClick();      // 動畫中再按不會多打 / A second tap during the animation does nothing
         assertEquals(3, game.state().attacksLeft());
-        wait(800);
+        wait(1500);
         assertTrue(game.state().bossHp() < 150);
-        assertTrue(text(a, R.id.text_boss_message).length() > 0);
+        assertTrue(text(a, R.id.text_boss_message).startsWith("小虎使出「"));
     }
 
     @Test

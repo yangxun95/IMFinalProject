@@ -1,5 +1,7 @@
 package com.sportmap.app.boss;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.content.Context;
 import android.content.Intent;
 import android.view.Gravity;
@@ -8,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.google.android.material.button.MaterialButton;
@@ -33,12 +36,15 @@ import java.util.List;
  */
 public class BossFragment extends GamePage {
 
-    private static final int HIT_MS = 420;      // 一招的動畫時間，期間不能再按 / Length of an attack; taps are ignored meanwhile
+    private static final int HIT_MS = 620;      // 一招的動作時間 / Length of the attack motion
+    private static final int SHOW_MS = 1100;    // 招式文字看得完的時間，期間不能再按 / Time to read the move; taps are ignored meanwhile
 
     private FrameLayout stage;
     private ImageView boss;
     private ImageView pal;
     private TimingBarView bar;
+    private TextView hpText;
+    private ProgressBar hpBar;
     private String message;
     private boolean busy;
 
@@ -65,13 +71,14 @@ public class BossFragment extends GamePage {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(GameUi.text(c, s.boss().name, 20, true, R.color.text_primary),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView left = GameUi.text(c, hp + " / " + s.boss().maxHp, 15, false, R.color.text_primary);
-        left.setId(R.id.text_boss_hp);
-        head.addView(left);
+        hpText = GameUi.text(c, hp + " / " + s.boss().maxHp, 15, false, R.color.text_primary);
+        hpText.setId(R.id.text_boss_hp);
+        head.addView(hpText);
         page.addView(head);
         LinearLayout.LayoutParams thick = GameUi.below(c, 4);
         thick.height = Ui.dp(c, 16);
-        page.addView(GameUi.progress(c, hp, s.boss().maxHp, R.color.boss_hp, 16), thick);
+        hpBar = GameUi.progress(c, hp, s.boss().maxHp, R.color.boss_hp, 16);
+        page.addView(hpBar, thick);
 
         stage = GameUi.stage(c, R.drawable.game_bg_room);
         boss = addArt(c, GameArt.boss(s), 250, 190, Gravity.CENTER_HORIZONTAL);
@@ -136,12 +143,28 @@ public class BossFragment extends GamePage {
     }
 
     private void showHit(Game.Hit h) {
-        message = (h.perfect ? "完美！" : h.good ? "打中了。" : "只擦到一點。") + (h.weak ? "弱點攻擊，傷害 1.5 倍。" : "");
-        float d = Ui.dp(requireContext(), 70);
-        pal.animate().translationX(-d).translationY(-d / 2).setDuration(HIT_MS / 2)
-                .withEndAction(() -> pal.animate().translationX(0).translationY(0).setDuration(HIT_MS / 2));
-        GameUi.shake(boss);
-        GameUi.pop(stage, (h.perfect ? "完美 " : "") + "-" + h.damage);
+        GameState s = game().state();
+        String move = Moves.name(s.species, h);
+        message = s.palName + "使出「" + move + "」，" + (h.perfect ? "完美！" : h.good ? "打中了。" : "只擦到一點。")
+                + (h.weak ? "弱點攻擊，傷害 1.5 倍。" : "");
+        lunge(s.species);
+        // 夥伴衝到的時候才打中 / The hit lands when the companion gets there
+        stage.postDelayed(() -> {
+            if (!isResumed()) {
+                return;
+            }
+            hpText.setText(s.bossHp() + " / " + s.boss().maxHp);
+            hpBar.setProgress(s.bossHp(), true);
+            GameUi.shake(boss);
+            HitEffectView effect = new HitEffectView(requireContext(), s.species, h.perfect);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.dp(requireContext(), 250), Ui.dp(requireContext(), 190),
+                    Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = Ui.dp(requireContext(), 20);
+            effect.setTranslationX(-Ui.dp(requireContext(), 14));
+            stage.addView(effect, lp);
+            effect.play(HIT_MS / 2);
+            GameUi.pop(stage, move + "\n" + (h.perfect ? "完美 " : "") + "-" + h.damage);
+        }, HIT_MS / 2);
         stage.postDelayed(() -> {
             if (!isResumed()) {
                 return;
@@ -151,7 +174,37 @@ public class BossFragment extends GamePage {
                 message = null;
                 ChestDialog.show(requireContext(), this::render);
             }
-        }, HIT_MS);
+        }, SHOW_MS);
+    }
+
+    // 每種動物衝過去的樣子不同 / Each animal attacks in its own way
+    private void lunge(String species) {
+        float d = Ui.dp(requireContext(), 74);
+        float[] x = {0, -d, -d, 0};
+        float[] y = {0, -d * 0.5f, -d * 0.5f, 0};
+        float[] turn = {0, -14, -14, 0};
+        switch (species) {
+            case "WATER":   // 縮著殼轉一圈滑過去 / Spins across in its shell
+                y = new float[]{0, -d * 0.2f, -d * 0.2f, 0};
+                turn = new float[]{0, -360, -360, -360};
+                break;
+            case "RUN":     // 撲兩下 / Pounces twice
+                x = new float[]{0, -d, -d * 0.5f, -d * 1.2f, 0};
+                y = new float[]{0, -d * 0.7f, -d * 0.2f, -d * 0.5f, 0};
+                turn = new float[]{0, -18, 0, -18, 0};
+                break;
+            case "BIKE":    // 先飛高再俯衝 / Climbs, then dives
+                x = new float[]{0, -d * 0.2f, -d * 1.2f, 0};
+                y = new float[]{0, -d * 1.7f, -d * 0.5f, 0};
+                turn = new float[]{0, 12, -28, 0};
+                break;
+            default:        // 黑熊往前重重一擊 / The bear slams forward
+                break;
+        }
+        ObjectAnimator.ofPropertyValuesHolder(pal,
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_X, x),
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, y),
+                PropertyValuesHolder.ofFloat(View.ROTATION, turn)).setDuration(HIT_MS).start();
     }
 
     private void renderWon(Context c, GameState s) {

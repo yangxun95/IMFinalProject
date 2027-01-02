@@ -109,6 +109,7 @@ public final class GameUi {
     /** 場景上往上飄的字，例如「飼料 +3」/ Text floating up over a scene, such as 飼料 +3 */
     public static void pop(FrameLayout stage, String s) {
         TextView t = text(stage.getContext(), s, 26, true, R.color.text_on_dark);
+        t.setGravity(Gravity.CENTER);
         t.setShadowLayer(6, 0, 3, Color.BLACK);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
